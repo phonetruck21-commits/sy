@@ -30,6 +30,14 @@ public static class SmokeTest
         PresentationTraceSources.Refresh();
         PresentationTraceSources.DataBindingSource.Listeners.Add(new BindingErrorListener());
         PresentationTraceSources.DataBindingSource.Switch.Level = SourceLevels.Error;
+        // Canary: one deliberately broken binding proves the listener works; otherwise "0 binding errors" would mean nothing.
+        var canary = new System.Windows.Controls.TextBlock { DataContext = new object() };
+        canary.SetBinding(System.Windows.Controls.TextBlock.TextProperty, new System.Windows.Data.Binding("SmokeCanaryMissingProperty"));
+        lock (Errors)
+        {
+            var caught = Errors.RemoveAll(e => e.Contains("SmokeCanaryMissingProperty"));
+            if (caught == 0) Errors.Add("Binding-error detection is not active (canary binding error was not reported).");
+        }
         try
         {
             Directory.CreateDirectory(outDir);
