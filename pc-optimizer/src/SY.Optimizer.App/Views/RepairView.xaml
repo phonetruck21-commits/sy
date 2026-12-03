@@ -1,0 +1,51 @@
+<UserControl x:Class="SY.Optimizer.App.Views.RepairView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:inf="clr-namespace:SY.Optimizer.App.Infrastructure" xmlns:vm="clr-namespace:SY.Optimizer.App.ViewModels">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="28,24">
+      <DockPanel>
+        <Button DockPanel.Dock="Right" Command="{Binding OpenEventViewerCommand}" Content="Event Viewer" VerticalAlignment="Top"/>
+        <TextBlock Style="{StaticResource H1}" Text="{Binding [repair.title], Source={x:Static inf:Loc.I}}"/>
+      </DockPanel>
+      <TextBlock Style="{StaticResource Muted}" Margin="0,0,0,14" Text="{Binding [repair.intro], Source={x:Static inf:Loc.I}}"/>
+      <ItemsControl ItemsSource="{Binding Cards}">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="{x:Type vm:ActionCard}">
+            <Border Style="{StaticResource Card}" Margin="0,0,12,12">
+              <DockPanel>
+                <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,10,0,0">
+                  <StackPanel Orientation="Horizontal" Visibility="{Binding NeedsDrive, Converter={StaticResource Vis}}" Margin="0,0,8,0">
+                    <TextBlock Style="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,6,0" Text="{Binding [repair.drive], Source={x:Static inf:Loc.I}}"/>
+                    <ComboBox MinWidth="60" ItemsSource="{Binding Drives}" SelectedItem="{Binding Drive}"/>
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Visibility="{Binding NeedsService, Converter={StaticResource Vis}}" Margin="0,0,8,0">
+                    <TextBlock Style="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,6,0" Text="{Binding [repair.service], Source={x:Static inf:Loc.I}}"/>
+                    <TextBox MinWidth="140" Text="{Binding Service, UpdateSourceTrigger=PropertyChanged}" FlowDirection="LeftToRight"/>
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Visibility="{Binding NeedsProfile, Converter={StaticResource Vis}}" Margin="0,0,8,0">
+                    <TextBlock Style="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,6,0" Text="{Binding [repair.profile], Source={x:Static inf:Loc.I}}"/>
+                    <ComboBox MinWidth="100" ItemsSource="{Binding Profiles}" SelectedItem="{Binding Profile}"/>
+                  </StackPanel>
+                  <Button Style="{StaticResource PrimaryButton}" Content="{Binding [repair.run], Source={x:Static inf:Loc.I}}" IsEnabled="{Binding Available}"
+                          Command="{Binding DataContext.RunCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                </StackPanel>
+                <StackPanel>
+                  <TextBlock FontSize="16" FontWeight="SemiBold" Text="{Binding Def.Title, Converter={StaticResource Bi}}"/>
+                  <TextBlock Style="{StaticResource Muted}" Margin="0,4" Text="{Binding Def.Purpose, Converter={StaticResource Bi}}"/>
+                  <Border Background="{DynamicResource Surface2}" CornerRadius="8" Padding="8,4" Margin="0,4" FlowDirection="LeftToRight">
+                    <TextBlock FontFamily="Cascadia Mono, Consolas" FontSize="12" Text="{Binding Def.CommandDisplay}"/>
+                  </Border>
+                  <WrapPanel Margin="0,4,0,0">
+                    <Border Style="{StaticResource Chip}" Background="{Binding Def.Reversibility, Converter={StaticResource SevBrush}}"><TextBlock Foreground="White" FontSize="12" Text="{Binding Def.Reversibility, Converter={StaticResource Bi}}"/></Border>
+                    <Border Style="{StaticResource Chip}" Background="{DynamicResource Surface2}"><TextBlock FontSize="12"><Run Text="{Binding [plan.rebootLabel], Source={x:Static inf:Loc.I}, Mode=OneWay}"/><Run Text=": "/><Run Text="{Binding Def.Reboot, Converter={StaticResource Bi}, Mode=OneWay}"/></TextBlock></Border>
+                    <Border Style="{StaticResource Chip}" Background="{DynamicResource Surface2}" Visibility="{Binding Def.RequiresAdmin, Converter={StaticResource Vis}}"><TextBlock FontSize="12" Text="{Binding [plan.needsAdmin], Source={x:Static inf:Loc.I}}"/></Border>
+                    <Border Style="{StaticResource Chip}" Background="{DynamicResource Surface2}" Visibility="{Binding Def.ProOnly, Converter={StaticResource Vis}}"><TextBlock FontSize="12" Text="PRO"/></Border>
+                  </WrapPanel>
+                </StackPanel>
+              </DockPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

@@ -1,0 +1,15 @@
+S.Y PC OPTIMIZER AI
+© S.Y Phone Truck – פתרונות טכנולוגיים חכמים. All rights reserved. כל הזכויות שמורות.
+https://phonetruck.co.il · 052-546-6304
+
+All rights in this software, its source code, name and original branding belong to S.Y Phone Truck,
+subject to the licences of the third-party components listed in THIRD-PARTY-NOTICES.md.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND. Diagnostic results and recommendations
+are informational. Changes to the computer are made only after the user reviews and approves them.
+Before significant changes the software attempts to create a System Restore point; a restore point is
+NOT a backup of personal files. Keep an independent backup of important data.
+
+התוכנה מסופקת "כפי שהיא" (AS IS), ללא אחריות מכל סוג. תוצאות האבחון וההמלצות הן למידע בלבד.
+שינויים במחשב מתבצעים רק אחרי שהמשתמש בדק ואישר אותם. נקודת שחזור אינה גיבוי של קבצים אישיים –
+יש לשמור גיבוי עצמאי של מידע חשוב.

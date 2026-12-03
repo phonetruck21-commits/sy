@@ -1,0 +1,21 @@
+<Application x:Class="SY.Optimizer.App.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:inf="clr-namespace:SY.Optimizer.App.Infrastructure"
+             ShutdownMode="OnMainWindowClose">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="Themes/Dark.xaml"/>
+        <ResourceDictionary Source="Themes/Controls.xaml"/>
+      </ResourceDictionary.MergedDictionaries>
+      <inf:BiConverter x:Key="Bi"/>
+      <inf:SeverityBrushConverter x:Key="SevBrush"/>
+      <inf:BoolToVisibility x:Key="Vis"/>
+      <inf:BoolToVisibility x:Key="VisNot" Invert="True"/>
+      <inf:BytesConverter x:Key="Bytes"/>
+      <inf:ScoreArcConverter x:Key="Arc"/>
+      <inf:FlowDirectionConverter x:Key="Flow"/>
+    </ResourceDictionary>
+  </Application.Resources>
+</Application>

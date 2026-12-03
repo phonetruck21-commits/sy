@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>SYOptimizer</AssemblyName>
+    <RootNamespace>SY.Optimizer.App</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <StartupObject>SY.Optimizer.App.Program</StartupObject>
+  </PropertyGroup>
+  <ItemGroup>
+    <ApplicationDefinition Remove="App.xaml" />
+    <Page Include="App.xaml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Assets\logo.png" />
+    <Resource Include="Assets\app.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\SY.Optimizer.Core\SY.Optimizer.Core.csproj" />
+    <ProjectReference Include="..\SY.Optimizer.Data\SY.Optimizer.Data.csproj" />
+    <ProjectReference Include="..\SY.Optimizer.Reports\SY.Optimizer.Reports.csproj" />
+    <ProjectReference Include="..\SY.Optimizer.Ai\SY.Optimizer.Ai.csproj" />
+    <ProjectReference Include="..\SY.Optimizer.Windows\SY.Optimizer.Windows.csproj" />
+  </ItemGroup>
+</Project>

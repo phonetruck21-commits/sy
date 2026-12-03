@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\SY.Optimizer.Core\SY.Optimizer.Core.csproj" />
+    <ProjectReference Include="..\SY.Optimizer.Data\SY.Optimizer.Data.csproj" />
+    <ProjectReference Include="..\SY.Optimizer.Reports\SY.Optimizer.Reports.csproj" />
+    <ProjectReference Include="..\SY.Optimizer.Windows\SY.Optimizer.Windows.csproj" />
+  </ItemGroup>
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <AssemblyName>SYOptimizerCli</AssemblyName>
+    <RootNamespace>SY.Optimizer.Cli</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\SY.Optimizer.App\Assets\app.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="..\SY.Optimizer.App\Assets\logo.png" LogicalName="SY.Optimizer.Cli.logo.png" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SY.Optimizer.Core/SY.Optimizer.Core.csproj" />
+    <Project Path="src/SY.Optimizer.Data/SY.Optimizer.Data.csproj" />
+    <Project Path="src/SY.Optimizer.Reports/SY.Optimizer.Reports.csproj" />
+    <Project Path="src/SY.Optimizer.Ai/SY.Optimizer.Ai.csproj" />
+    <Project Path="src/SY.Optimizer.Windows/SY.Optimizer.Windows.csproj" />
+    <Project Path="src/SY.Optimizer.Cli/SY.Optimizer.Cli.csproj" />
+    <Project Path="src/SY.Optimizer.App/SY.Optimizer.App.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SY.Optimizer.Tests/SY.Optimizer.Tests.csproj" />
+  </Folder>
+</Solution>
