@@ -71,12 +71,23 @@ if ($Smoke) {
   & "$stage\SYOptimizerCli.exe" scan --mode quick --no-save --out "$smokeDir\cli" --format html,pdf,json,csv --lang he
   # Exit 0 = OK, 1 = critical findings exist (still a successful scan). Anything else is a failure.
   if ($LASTEXITCODE -gt 1) { throw "CLI scan failed ($LASTEXITCODE)" }
+  $global:LASTEXITCODE = 0
   Step "UI smoke test ($native)"
   $p = Start-Process "$stage\SYOptimizer.exe" -ArgumentList @("--ui-smoke", "`"$smokeDir\ui`"", "--with-scan") -PassThru -Wait
-  if ($p.ExitCode -ne 0) { Get-Content "$smokeDir\ui\errors.txt" -ErrorAction SilentlyContinue; throw "UI smoke test failed ($($p.ExitCode))" }
+  # Print results into the CI log so they can be reviewed without downloading artifacts.
+  Write-Host "UI smoke result: $(Get-Content "$smokeDir\ui\result.txt" -ErrorAction SilentlyContinue) (exit $($p.ExitCode))"
+  Get-Content "$smokeDir\ui\scan-summary.txt" -ErrorAction SilentlyContinue
+  Write-Host "Screenshots: $((Get-ChildItem "$smokeDir\ui\*.png" -ErrorAction SilentlyContinue).Count)"
+  Get-ChildItem "$smokeDir\ui\*.png" -ErrorAction SilentlyContinue | ForEach-Object { "{0,10:N0}  {1}" -f $_.Length, $_.Name }
+  Get-ChildItem "$smokeDir\cli" | ForEach-Object { "{0,10:N0}  {1}" -f $_.Length, $_.Name }
+  Get-Content "$smokeDir\ui\errors.txt" -ErrorAction SilentlyContinue
+  $log = Get-ChildItem "$env:TEMP\SYOptimizerSmoke-*\Logs\*.log" -ErrorAction SilentlyContinue | Select-Object -First 1
+  if ($log) { Write-Host "--- app log ---"; Get-Content $log.FullName | Select-Object -Last 80 }
+  if ($p.ExitCode -ne 0) { throw "UI smoke test failed ($($p.ExitCode))" }
   Write-Host "Smoke screenshots: $smokeDir\ui"
 }
 
 Step "SHA-256"
-Get-ChildItem $Out -Recurse -Include *.zip, *.exe | Where-Object { $_.DirectoryName -notlike "*publish*" } |
+@(Get-ChildItem "$Out\portable\*.zip") + @(Get-ChildItem "$Out\installer\*.exe" -ErrorAction SilentlyContinue) |
   ForEach-Object { "{0}  {1}" -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower(), $_.Name } | Tee-Object "$Out\SHA256SUMS.txt"
+exit 0
