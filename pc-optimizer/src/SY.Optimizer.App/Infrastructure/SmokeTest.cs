@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using System.Windows.Media;
@@ -25,6 +26,10 @@ public static class SmokeTest
     {
         Active = true;
         var code = 0;
+        // WPF binding failures are silent at runtime; capture them so a typo in a binding path fails the smoke test.
+        PresentationTraceSources.Refresh();
+        PresentationTraceSources.DataBindingSource.Listeners.Add(new BindingErrorListener());
+        PresentationTraceSources.DataBindingSource.Switch.Level = SourceLevels.Error;
         try
         {
             Directory.CreateDirectory(outDir);
@@ -40,7 +45,7 @@ public static class SmokeTest
                 var outcome = await Task.Run(() => App.Services.Scanner.ScanAsync(new ScanOptions(ScanMode.Quick, 3, null, false), null, CancellationToken.None));
                 App.Services.CompleteScan(outcome);
                 File.WriteAllText(Path.Combine(outDir, "scan-summary.txt"),
-                    $"score={outcome.Result.Score}\nfindings={outcome.Result.Findings.Count}\ngaps={outcome.Snapshot.Gaps.Count}\n");
+                    $"score={outcome.Result.Score.Overall}\nfindings={outcome.Result.Findings.Count}\ngaps={outcome.Snapshot.Gaps.Count}\n");
             }
 
             var vm = window.Vm;
@@ -63,6 +68,18 @@ public static class SmokeTest
         }
         File.WriteAllText(Path.Combine(outDir, "result.txt"), code == 0 ? "PASS" : "FAIL");
         Application.Current.Shutdown(code);
+    }
+
+    sealed class BindingErrorListener : TraceListener
+    {
+        readonly System.Text.StringBuilder _line = new();
+        public override void Write(string? message) => _line.Append(message);
+        public override void WriteLine(string? message)
+        {
+            _line.Append(message);
+            var text = _line.ToString(); _line.Clear();
+            lock (Errors) Errors.Add("Binding: " + text);
+        }
     }
 
     static async Task Idle()
