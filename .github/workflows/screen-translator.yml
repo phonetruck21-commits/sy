@@ -23,13 +23,14 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt pyinstaller
       - name: Build ScreenTranslator.exe
-        run: pyinstaller --noconfirm --onefile --windowed --name ScreenTranslator --collect-all rapidocr_onnxruntime screen_translator.py
+        run: pyinstaller --noconfirm --onefile --windowed --name ScreenTranslator --collect-all rapidocr_onnxruntime --collect-all winrt screen_translator.py
       - name: Smoke test (OCR + translation on a sample screenshot)
         shell: pwsh
         run: |
           $p = Start-Process -FilePath dist\ScreenTranslator.exe -ArgumentList '--image','tests\sample.png','--out','tests\result.png' -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "exit code $($p.ExitCode)" }
           if (-not (Test-Path tests\result.png)) { throw "no output image" }
+          Get-Content -Encoding utf8 tests\result.png.txt
           Get-Item tests\result.png, dist\ScreenTranslator.exe | Format-Table Name, Length
       - uses: actions/upload-artifact@v4
         with:
