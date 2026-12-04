@@ -11,7 +11,8 @@ import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 
-data class TranslatedLine(val box: Rect, val english: String, val hebrew: String)
+data class TranslatedWord(val box: Rect, val english: String, val hebrew: String)
+data class TranslatedLine(val box: Rect, val words: List<TranslatedWord>)
 
 /** On-device OCR (ML Kit text recognition) + on-device English→Hebrew translation. */
 object TranslationEngine {
@@ -35,19 +36,30 @@ object TranslationEngine {
             .addOnFailureListener { onError(it) }
     }
 
-    /** Blocking – call from a background thread. */
+    private val punctuation = ".,:;!?\"'“”‘’()[]{}<>-–—…*•|/\\".toCharArray()
+
+    private fun translateWord(key: String): String? =
+        synchronized(cache) { cache[key] } ?: runCatching { Tasks.await(translator.translate(key)) }
+            .getOrNull()?.trim()?.also { synchronized(cache) { cache[key] = it } }
+
+    /** Blocking – call from a background thread. Word over word: every English word gets its own translation. */
     fun process(bitmap: Bitmap): List<TranslatedLine> {
         Tasks.await(translator.downloadModelIfNeeded(DownloadConditions.Builder().build()))
         val text = Tasks.await(recognizer.process(InputImage.fromBitmap(bitmap, 0)))
         val out = ArrayList<TranslatedLine>()
         for (block in text.textBlocks) for (line in block.lines) {
-            val src = line.text.trim()
-            val box = line.boundingBox ?: continue
-            if (!english.containsMatchIn(src)) continue
-            val he = synchronized(cache) { cache[src] } ?: runCatching {
-                Tasks.await(translator.translate(src))
-            }.getOrNull()?.also { synchronized(cache) { cache[src] = it } } ?: continue
-            if (he.isNotBlank() && !he.equals(src, ignoreCase = true)) out += TranslatedLine(box, src, he)
+            val lineBox = line.boundingBox ?: continue
+            if (!english.containsMatchIn(line.text)) continue
+            val words = ArrayList<TranslatedWord>()
+            for (el in line.elements) {
+                val box = el.boundingBox ?: continue
+                val src = el.text.trim()
+                val key = src.trim(*punctuation)
+                val he = if (english.containsMatchIn(key)) translateWord(key) else null
+                val ok = he != null && he.isNotBlank() && !he.equals(key, ignoreCase = true)
+                words += TranslatedWord(box, src, if (ok) he!! else "")
+            }
+            if (words.any { it.hebrew.isNotEmpty() }) out += TranslatedLine(lineBox, words)
         }
         return out
     }

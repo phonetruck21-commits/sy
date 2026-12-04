@@ -3,8 +3,8 @@
 
 Press Ctrl+Alt+H (or click the tray icon): the screen is captured, the English
 text is read with offline OCR, translated to Hebrew, and an overlay is drawn
-over the original text: the English line in small grey letters on top, the
-Hebrew translation underneath. Click anywhere / press Esc / press the hotkey
+over the original text, word over word: each English word in small grey letters
+with its Hebrew translation directly underneath. Click anywhere / press Esc / press the hotkey
 again to close the overlay. "Live mode" keeps refreshing the translation.
 
 Test without a screen:  python screen_translator.py --image shot.png --out result.png
@@ -37,28 +37,95 @@ HAS_ENGLISH = re.compile(r"[A-Za-z]{2,}")
 
 # --------------------------------------------------------------------------- OCR
 @dataclass
-class Line:
+class Word:
     rect: QRect          # position on the captured image (physical pixels)
     text: str
     hebrew: str = ""
 
 
+@dataclass
+class Line:
+    rect: QRect
+    words: list[Word]
+
+
+def word_key(text: str) -> str:
+    """The part of a word we translate: without surrounding punctuation."""
+    return text.strip(".,:;!?\"'“”‘’()[]{}<>-–—…*•|/\\")
+
+
 class Ocr:
-    _engine = None
+    """Windows' built-in OCR (exact word boxes) when available, otherwise RapidOCR (offline)."""
+    _rapid = None
+    _win = None
     _lock = threading.Lock()
+    name = "?"
 
     @classmethod
-    def engine(cls):
+    def warm_up(cls):
         with cls._lock:
-            if cls._engine is None:
+            if cls._win is None and IS_WINDOWS:
+                try:
+                    from winrt.windows.media.ocr import OcrEngine
+                    from winrt.windows.globalization import Language
+                    eng = None
+                    for tag in ("en-US", "en-GB", "en"):
+                        try:
+                            eng = OcrEngine.try_create_from_language(Language(tag))
+                        except Exception:
+                            eng = None
+                        if eng:
+                            break
+                    cls._win = eng or False
+                except Exception as e:
+                    print("Windows OCR unavailable:", e, file=sys.stderr)
+                    cls._win = False
+            if not cls._win and cls._rapid is None:
                 from rapidocr_onnxruntime import RapidOCR
-                cls._engine = RapidOCR()
-            return cls._engine
+                cls._rapid = RapidOCR()
+            cls.name = "windows" if cls._win else "rapidocr"
 
     @classmethod
-    def read(cls, rgb: np.ndarray) -> list[Line]:
-        result, _ = cls.engine()(rgb)
-        lines: list[Line] = []
+    def read(cls, img: QImage) -> list[Line]:
+        cls.warm_up()
+        lines = cls._read_windows(img) if cls._win else cls._read_rapid(img)
+        out = []
+        for line in lines:
+            words = [w for w in line.words if w.text.strip()]
+            if any(HAS_ENGLISH.search(w.text) for w in words):
+                out.append(Line(line.rect, words))
+        return out
+
+    @classmethod
+    def _read_windows(cls, img: QImage) -> list[Line]:
+        import asyncio
+        from winrt.windows.graphics.imaging import SoftwareBitmap, BitmapPixelFormat, BitmapAlphaMode
+        img = img.convertToFormat(QImage.Format.Format_ARGB32)   # = BGRA in memory
+        w, h = img.width(), img.height()
+        data = bytes(img.constBits())[: w * h * 4] if img.bytesPerLine() == w * 4 else b"".join(
+            bytes(img.constScanLine(y))[: w * 4] for y in range(h))
+        bmp = SoftwareBitmap.create_copy_from_buffer(data, BitmapPixelFormat.BGRA8, w, h, BitmapAlphaMode.PREMULTIPLIED)
+
+        async def run():
+            return await cls._win.recognize_async(bmp)
+        result = asyncio.run(run())
+        lines = []
+        for ln in result.lines:
+            words = []
+            for wd in ln.words:
+                r = wd.bounding_rect
+                words.append(Word(QRect(int(r.x), int(r.y), max(1, int(r.width)), max(1, int(r.height))), wd.text))
+            if words:
+                rect = words[0].rect
+                for wd in words[1:]:
+                    rect = rect.united(wd.rect)
+                lines.append(Line(rect, words))
+        return lines
+
+    @classmethod
+    def _read_rapid(cls, img: QImage) -> list[Line]:
+        result, _ = cls._rapid(qimage_to_rgb(img))
+        lines = []
         for box, text, score in result or []:
             text = text.strip()
             if float(score) < 0.5 or not HAS_ENGLISH.search(text):
@@ -66,8 +133,21 @@ class Ocr:
             xs = [p[0] for p in box]
             ys = [p[1] for p in box]
             r = QRect(int(min(xs)), int(min(ys)), int(max(xs) - min(xs)), int(max(ys) - min(ys)))
-            lines.append(Line(r, text))
+            lines.append(Line(r, split_words(text, r)))
         return lines
+
+
+def split_words(text: str, r: QRect) -> list[Word]:
+    """RapidOCR only gives line boxes: estimate each word's box from its share of the text width."""
+    f = QFont("Arial"); f.setPixelSize(max(8, r.height()))
+    fm = QFontMetrics(f)
+    total = max(1, fm.horizontalAdvance(text))
+    words = []
+    for m in re.finditer(r"\S+", text):
+        x0 = r.x() + r.width() * fm.horizontalAdvance(text[: m.start()]) / total
+        x1 = r.x() + r.width() * fm.horizontalAdvance(text[: m.end()]) / total
+        words.append(Word(QRect(int(x0), r.y(), max(1, int(x1 - x0)), r.height()), m.group()))
+    return words
 
 
 # --------------------------------------------------------------------- translate
@@ -120,50 +200,70 @@ def qimage_to_rgb(img: QImage) -> np.ndarray:
 
 
 def run_pipeline(img: QImage) -> list[Line]:
-    lines = Ocr.read(qimage_to_rgb(img))
-    for line, he in zip(lines, Translator.translate([l.text for l in lines])):
-        line.hebrew = he
-    return [l for l in lines if l.hebrew and l.hebrew != l.text]
+    lines = Ocr.read(img)
+    keys = sorted({word_key(w.text) for l in lines for w in l.words if HAS_ENGLISH.search(w.text)})
+    dictionary = dict(zip(keys, Translator.translate(keys)))
+    for line in lines:
+        for w in line.words:
+            he = dictionary.get(word_key(w.text), "")
+            w.hebrew = he if he and he.lower() != word_key(w.text).lower() else ""
+    return [l for l in lines if any(w.hebrew for w in l.words)]
 
 
 # ----------------------------------------------------------------------- drawing
 def paint_translations(p: QPainter, lines: list[Line], scale: float, bounds: QRect):
-    """Draw every line: English (small, grey) above the Hebrew translation."""
+    """Word over word: each English word (small, grey) directly above its Hebrew translation."""
     p.setRenderHint(QPainter.RenderHint.Antialiasing)
     p.setRenderHint(QPainter.RenderHint.TextAntialiasing)
+    he_opt = QTextOption(Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter)
+    he_opt.setTextDirection(Qt.LayoutDirection.RightToLeft)
+    he_opt.setWrapMode(QTextOption.WrapMode.NoWrap)
+    en_opt = QTextOption(Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter)
+    en_opt.setWrapMode(QTextOption.WrapMode.NoWrap)
+
+    def sc(r: QRect) -> QRect:
+        return QRect(int(r.x() / scale), int(r.y() / scale), max(1, int(r.width() / scale)), max(1, int(r.height() / scale)))
+
     for line in sorted(lines, key=lambda l: l.rect.top()):
-        r = QRect(int(line.rect.x() / scale), int(line.rect.y() / scale),
-                  max(1, int(line.rect.width() / scale)), max(1, int(line.rect.height() / scale)))
-        he_px = max(11, min(44, int(r.height() * 0.8)))
-        en_px = max(9, min(18, int(r.height() * 0.45)))
+        lr = sc(line.rect)
+        he_px = max(11, min(40, int(lr.height() * 0.75)))
+        en_px = max(9, min(18, int(lr.height() * 0.45)))
         he_font = QFont("Segoe UI", 10); he_font.setPixelSize(he_px)
         en_font = QFont("Segoe UI", 10); en_font.setPixelSize(en_px)
         he_fm, en_fm = QFontMetrics(he_font), QFontMetrics(en_font)
-        pad = 3
-        width = max(r.width(), he_fm.horizontalAdvance(line.hebrew), en_fm.horizontalAdvance(line.text)) + 2 * pad
-        height = en_fm.height() + he_fm.height() + pad
-        x = r.left() - pad
-        y = r.bottom() + pad - height          # Hebrew sits on the original line, English above
-        x = max(bounds.left(), min(x, bounds.right() - width))
-        y = max(bounds.top(), y)
-        box = QRect(x, y, width, height)
+        gap = max(7, he_px // 2)
 
+        # lay out word columns left to right, each centred over its original word
+        cols = []
+        cursor = bounds.left()
+        for w in sorted(line.words, key=lambda w: w.rect.x()):
+            wr = sc(w.rect)
+            col_w = max(wr.width(), en_fm.horizontalAdvance(w.text), he_fm.horizontalAdvance(w.hebrew or w.text))
+            x = max(wr.center().x() - col_w // 2, cursor)
+            cols.append((x, col_w, w))
+            cursor = x + col_w + gap
+        if not cols:
+            continue
+        overflow = cols[-1][0] + cols[-1][1] - bounds.right()
+        if overflow > 0:  # shift the whole line back onto the screen
+            cols = [(max(bounds.left(), x - overflow), cw, w) for x, cw, w in cols]
+
+        en_h, he_h = en_fm.height(), he_fm.height()
+        height = en_h + he_h + 2
+        y = max(bounds.top(), lr.bottom() + 2 - height)  # Hebrew row sits on the original text
+        box = QRect(cols[0][0] - 3, y, cols[-1][0] + cols[-1][1] - cols[0][0] + 6, height)
         p.setPen(QPen(QColor(0, 0, 0, 40), 1))
         p.setBrush(QColor(255, 255, 250))
         p.drawRoundedRect(box, 4, 4)
 
-        p.setFont(en_font)
-        p.setPen(QColor(110, 110, 110))
-        p.drawText(QRect(x + pad, y + 1, width - 2 * pad, en_fm.height()),
-                   int(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter), line.text)
-
-        p.setFont(he_font)
-        p.setPen(QColor(15, 15, 15))
-        opt = QTextOption(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
-        opt.setTextDirection(Qt.LayoutDirection.RightToLeft)
-        opt.setWrapMode(QTextOption.WrapMode.NoWrap)
-        p.drawText(QRect(x + pad, y + en_fm.height(), width - 2 * pad, he_fm.height()).toRectF(),
-                   line.hebrew, opt)
+        for x, cw, w in cols:
+            p.setFont(en_font)
+            p.setPen(QColor(110, 110, 110))
+            p.drawText(QRect(x, y, cw, en_h).toRectF(), w.text, en_opt)
+            p.setFont(he_font)
+            p.setPen(QColor(15, 15, 15) if w.hebrew else QColor(150, 150, 150))
+            p.drawText(QRect(x, y + en_h, cw, he_h).toRectF(), w.hebrew or w.text,
+                       he_opt if w.hebrew else en_opt)
 
 
 class Overlay(QWidget):
@@ -303,7 +403,7 @@ class App(QObject):
         ok = register_hotkey()
         msg = f"לחץ {HOTKEY_TEXT} כדי לתרגם את המסך" if ok else "לחץ על האייקון כדי לתרגם את המסך"
         self.tray.showMessage(APP_NAME, msg, make_icon(), 4000)
-        threading.Thread(target=Ocr.engine, daemon=True).start()  # warm up OCR model
+        threading.Thread(target=Ocr.warm_up, daemon=True).start()  # warm up OCR model
 
     # -- actions
     def toggle(self):
@@ -352,8 +452,11 @@ def render_to_file(image_path: str, out_path: str):
     """Offline test: run OCR+translation on an image and save the overlay result."""
     img = QImage(image_path)
     lines = run_pipeline(img)
-    for l in lines:
-        print(f"{l.text}  ->  {l.hebrew}")
+    report = ["OCR engine: " + Ocr.name]
+    report += ["  ".join(f"{w.text}={w.hebrew}" for w in l.words) for l in lines]
+    print("\n".join(report))
+    with open(out_path + ".txt", "w", encoding="utf-8") as f:  # readable even from the windowed .exe
+        f.write("\n".join(report) + "\n")
     out = QImage(img.size(), QImage.Format.Format_ARGB32)
     p = QPainter(out)
     p.drawImage(0, 0, img)
