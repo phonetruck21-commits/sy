@@ -1,0 +1,79 @@
+<UserControl x:Class="SY.Optimizer.App.Views.HistoryView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:inf="clr-namespace:SY.Optimizer.App.Infrastructure" xmlns:vm="clr-namespace:SY.Optimizer.App.ViewModels">
+  <UserControl.Resources>
+    <DataTemplate x:Key="ScanItem">
+      <TextBlock Margin="0,2"><Run Text="{Binding Timestamp, StringFormat=g, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding Mode, Converter={StaticResource Bi}, Mode=OneWay}"/><Run Text=" · "/><Run FontWeight="Bold" Text="{Binding Metrics.Score, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding ComputerLabel, Mode=OneWay}"/></TextBlock>
+    </DataTemplate>
+  </UserControl.Resources>
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="28,24">
+      <TextBlock Style="{StaticResource H1}" Text="{Binding [history.title], Source={x:Static inf:Loc.I}}"/>
+      <TextBlock Style="{StaticResource Muted}" Text="{Binding [history.empty], Source={x:Static inf:Loc.I}}" Visibility="{Binding Scans.Count, Converter={StaticResource VisNot}}"/>
+      <Border Style="{StaticResource Card}">
+        <StackPanel Orientation="Horizontal">
+          <TextBlock Style="{StaticResource Label}" VerticalAlignment="Center" Margin="0,0,8,0" Text="{Binding [history.before], Source={x:Static inf:Loc.I}}"/>
+          <ComboBox ItemsSource="{Binding Scans}" SelectedItem="{Binding Before}" MinWidth="260" ItemTemplate="{StaticResource ScanItem}"/>
+          <TextBlock Style="{StaticResource Label}" VerticalAlignment="Center" Margin="16,0,8,0" Text="{Binding [history.after], Source={x:Static inf:Loc.I}}"/>
+          <ComboBox ItemsSource="{Binding Scans}" SelectedItem="{Binding After}" MinWidth="260" ItemTemplate="{StaticResource ScanItem}"/>
+          <Button Style="{StaticResource BlueButton}" Margin="16,0,0,0" Command="{Binding CompareCommand}" Content="{Binding [history.compare], Source={x:Static inf:Loc.I}}"/>
+        </StackPanel>
+      </Border>
+      <StackPanel Visibility="{Binding Comparison, Converter={StaticResource Vis}}">
+        <Border Style="{StaticResource Card}">
+          <StackPanel>
+            <TextBlock Style="{StaticResource H2}" Text="{Binding [nav.history], Source={x:Static inf:Loc.I}}"/>
+            <Grid Margin="0,0,0,6">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="280"/><ColumnDefinition Width="200"/><ColumnDefinition Width="200"/></Grid.ColumnDefinitions>
+              <TextBlock Style="{StaticResource Label}" Text="{Binding [history.metric], Source={x:Static inf:Loc.I}}"/>
+              <TextBlock Grid.Column="1" Style="{StaticResource Label}" Text="{Binding [history.before], Source={x:Static inf:Loc.I}}"/>
+              <TextBlock Grid.Column="2" Style="{StaticResource Label}" Text="{Binding [history.after], Source={x:Static inf:Loc.I}}"/>
+            </Grid>
+            <ItemsControl ItemsSource="{Binding Comparison.Metrics}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Grid Margin="0,3">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="280"/><ColumnDefinition Width="200"/><ColumnDefinition Width="200"/></Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding Name, Converter={StaticResource Bi}}"/>
+                    <TextBlock Grid.Column="1" Text="{Binding Before}"/>
+                    <TextBlock Grid.Column="2" FontWeight="SemiBold" Text="{Binding After}">
+                      <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                          <Style.Triggers>
+                            <DataTrigger Binding="{Binding Improved}" Value="True"><Setter Property="Foreground" Value="{DynamicResource Ok}"/></DataTrigger>
+                            <DataTrigger Binding="{Binding Worsened}" Value="True"><Setter Property="Foreground" Value="{DynamicResource Critical}"/></DataTrigger>
+                          </Style.Triggers>
+                        </Style>
+                      </TextBlock.Style>
+                    </TextBlock>
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+        <UniformGrid Columns="3">
+          <Border Style="{StaticResource Card}" Margin="0,0,10,14">
+            <StackPanel>
+              <TextBlock Style="{StaticResource H2}" Foreground="{DynamicResource Ok}"><Run Text="{Binding [history.resolved], Source={x:Static inf:Loc.I}, Mode=OneWay}"/><Run Text=" ("/><Run Text="{Binding Comparison.Resolved.Count, Mode=OneWay}"/><Run Text=")"/></TextBlock>
+              <ItemsControl ItemsSource="{Binding Comparison.Resolved}"><ItemsControl.ItemTemplate><DataTemplate><TextBlock Margin="0,2" Text="{Binding Title, Converter={StaticResource Bi}}"/></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+            </StackPanel>
+          </Border>
+          <Border Style="{StaticResource Card}" Margin="0,0,10,14">
+            <StackPanel>
+              <TextBlock Style="{StaticResource H2}" Foreground="{DynamicResource Critical}"><Run Text="{Binding [history.new], Source={x:Static inf:Loc.I}, Mode=OneWay}"/><Run Text=" ("/><Run Text="{Binding Comparison.New.Count, Mode=OneWay}"/><Run Text=")"/></TextBlock>
+              <ItemsControl ItemsSource="{Binding Comparison.New}"><ItemsControl.ItemTemplate><DataTemplate><TextBlock Margin="0,2" Text="{Binding Title, Converter={StaticResource Bi}}"/></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+            </StackPanel>
+          </Border>
+          <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+            <StackPanel>
+              <TextBlock Style="{StaticResource H2}"><Run Text="{Binding [history.persisting], Source={x:Static inf:Loc.I}, Mode=OneWay}"/><Run Text=" ("/><Run Text="{Binding Comparison.Persisting.Count, Mode=OneWay}"/><Run Text=")"/></TextBlock>
+              <ItemsControl ItemsSource="{Binding Comparison.Persisting}"><ItemsControl.ItemTemplate><DataTemplate><TextBlock Margin="0,2" Text="{Binding Title, Converter={StaticResource Bi}}"/></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+            </StackPanel>
+          </Border>
+        </UniformGrid>
+      </StackPanel>
+      <Border Style="{StaticResource Card}">
+        <ItemsControl ItemsSource="{Binding Scans}" ItemTemplate="{StaticResource ScanItem}"/>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

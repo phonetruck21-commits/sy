@@ -1,0 +1,28 @@
+<UserControl x:Class="SY.Optimizer.App.Views.AiView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:inf="clr-namespace:SY.Optimizer.App.Infrastructure" xmlns:vm="clr-namespace:SY.Optimizer.App.ViewModels">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="28,24">
+      <TextBlock Style="{StaticResource H1}" Text="{Binding [ai.title], Source={x:Static inf:Loc.I}}"/>
+      <Border Style="{StaticResource Card}">
+        <StackPanel>
+          <TextBlock Style="{StaticResource H2}" Text="{Binding [ai.local], Source={x:Static inf:Loc.I}}"/>
+          <TextBox IsReadOnly="True" TextWrapping="Wrap" BorderThickness="0" Background="Transparent" Text="{Binding LocalAdvice, Mode=OneWay}"/>
+        </StackPanel>
+      </Border>
+      <Border Style="{StaticResource Card}">
+        <StackPanel>
+          <TextBlock Style="{StaticResource H2}" Text="{Binding [ai.cloud], Source={x:Static inf:Loc.I}}"/>
+          <TextBlock Style="{StaticResource Muted}" Text="{Binding ProviderText}"/>
+          <TextBlock Style="{StaticResource Muted}" Margin="0,4,0,8" Text="{Binding [ai.safety], Source={x:Static inf:Loc.I}}"/>
+          <TextBlock Style="{StaticResource Label}" Text="{Binding [ai.question], Source={x:Static inf:Loc.I}}"/>
+          <TextBox Text="{Binding Question}" AcceptsReturn="True" MinHeight="60" TextWrapping="Wrap" VerticalContentAlignment="Top"/>
+          <Button Style="{StaticResource BlueButton}" HorizontalAlignment="Left" Margin="0,10,0,0" Command="{Binding AskCommand}" IsEnabled="{Binding Busy, Converter={x:Static inf:NotConverter.I}}" Content="{Binding [ai.ask], Source={x:Static inf:Loc.I}}"/>
+          <TextBox Margin="0,10,0,0" IsReadOnly="True" TextWrapping="Wrap" BorderThickness="0" Background="Transparent" Text="{Binding CloudAdvice, Mode=OneWay}"/>
+          <StackPanel Visibility="{Binding Related, Converter={StaticResource Vis}}">
+            <TextBlock Style="{StaticResource Label}" Text="{Binding [ai.related], Source={x:Static inf:Loc.I}}"/>
+            <ItemsControl ItemsSource="{Binding Related}"><ItemsControl.ItemTemplate><DataTemplate><TextBlock><Run Text="• "/><Run Text="{Binding Mode=OneWay}"/></TextBlock></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

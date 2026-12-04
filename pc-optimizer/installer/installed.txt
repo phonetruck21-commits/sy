@@ -1,0 +1,1 @@
+Installed mode: data is stored in %LOCALAPPDATA%\SYOptimizer.
