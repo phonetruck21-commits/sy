@@ -1,0 +1,42 @@
+/* Word mode: each English word sits directly above its Hebrew translation */
+.yt-word {
+  ruby-position: over;
+  ruby-align: center;
+  unicode-bidi: isolate;
+  margin: 0 0.12em;
+}
+.yt-word > rt {
+  font-size: 0.6em !important;
+  line-height: 1.1 !important;
+  color: #777 !important;
+  direction: ltr !important;
+  font-weight: normal !important;
+  font-style: normal !important;
+  text-transform: none !important;
+  letter-spacing: normal !important;
+  user-select: text;
+}
+.yt-line {
+  direction: rtl;
+  unicode-bidi: isolate;
+}
+
+/* Sentence mode: English line above the Hebrew sentence */
+.yt-sent {
+  display: inline-flex;
+  flex-direction: column;
+  max-width: 100%;
+  vertical-align: bottom;
+  unicode-bidi: isolate;
+}
+.yt-sent > .yt-en {
+  font-size: 0.65em;
+  line-height: 1.2;
+  color: #777;
+  direction: ltr;
+  text-align: left;
+}
+.yt-sent > .yt-he {
+  direction: rtl;
+  text-align: right;
+}
