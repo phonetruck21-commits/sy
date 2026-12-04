@@ -7,7 +7,7 @@ S.Y PC OPTIMIZER AI uses the following components. All rights in the product and
 | .NET runtime, WPF, System.Management, System.ServiceProcess.ServiceController, System.Diagnostics.EventLog, System.Diagnostics.PerformanceCounter, System.Security.Cryptography.ProtectedData, Microsoft.Data.Sqlite | MIT (© .NET Foundation and Contributors) | https://github.com/dotnet |
 | SQLite (via SQLitePCLRaw / e_sqlite3) | Public domain (SQLite); Apache-2.0 (SQLitePCLRaw) | https://sqlite.org |
 | CommunityToolkit.Mvvm | MIT (© .NET Foundation) | https://github.com/CommunityToolkit/dotnet |
-| QuestPDF | QuestPDF Community License | Free for organisations with annual gross revenue under USD 1M (and other cases listed in the licence). **Verify eligibility; otherwise purchase a Professional/Enterprise licence.** https://www.questpdf.com/license/ |
+| QuestPDF | QuestPDF Community License | Free for organisations with annual gross revenue under USD 1M. **S.Y Phone Truck confirmed eligibility (annual revenue under USD 1M, December 2026).** If revenue reaches USD 1M, a Professional/Enterprise licence must be purchased. https://www.questpdf.com/license/ |
 | SkiaSharp / Skia (used by QuestPDF) | MIT / BSD-3-Clause | |
 | Lato font (bundled by QuestPDF) | SIL Open Font License 1.1 | |
 | DejaVu Sans fonts (embedded for Hebrew PDF output) | Bitstream Vera Fonts licence + public-domain changes | Licence text: `src/SY.Optimizer.Reports/Fonts/DejaVu-LICENSE.txt` |
