@@ -1,0 +1,63 @@
+name: Screen translator builds
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'screen-translator-windows/**'
+      - 'screen-translator-android/**'
+      - '.github/workflows/screen-translator.yml'
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: screen-translator-windows
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: pip install -r requirements.txt pyinstaller
+      - name: Build ScreenTranslator.exe
+        run: pyinstaller --noconfirm --onefile --windowed --name ScreenTranslator --collect-all rapidocr_onnxruntime screen_translator.py
+      - name: Smoke test (OCR + translation on a sample screenshot)
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath dist\ScreenTranslator.exe -ArgumentList '--image','tests\sample.png','--out','tests\result.png' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "exit code $($p.ExitCode)" }
+          if (-not (Test-Path tests\result.png)) { throw "no output image" }
+          Get-Item tests\result.png, dist\ScreenTranslator.exe | Format-Table Name, Length
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ScreenTranslator-Windows
+          path: screen-translator-windows/dist/ScreenTranslator.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-smoke-test-result
+          path: screen-translator-windows/tests/result.png
+
+  android:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: screen-translator-android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Build APK
+        run: ./gradlew --no-daemon assembleRelease
+      - name: Rename APK
+        run: cp app/build/outputs/apk/release/app-release.apk ScreenTranslator.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ScreenTranslator-Android
+          path: screen-translator-android/ScreenTranslator.apk
