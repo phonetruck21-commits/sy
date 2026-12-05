@@ -96,6 +96,25 @@
     });
   }
 
+  /* ---------- מודל החנות מבלנדר (נטען פעם אחת ומשוכפל) ---------- */
+  let popupP = null;
+  function popupModel() {
+    if (popupP) return popupP;
+    popupP = new Promise((res) => {
+      if (!THREE.GLTFLoader) return res(null);
+      new THREE.GLTFLoader().load('assets/models/mall/popup.glb', (gltf) => {
+        gltf.scene.traverse((o) => {
+          if (!o.isMesh) return;
+          const map = o.material.map;
+          if (map) { map.anisotropy = 8; map.colorSpace = THREE.SRGBColorSpace; }
+          o.material = new THREE.MeshBasicMaterial({ map, toneMapped: false });
+        });
+        res(gltf.scene);
+      }, undefined, (e) => { console.warn('popup model', e); res(null); });
+    });
+    return popupP;
+  }
+
   /* ---------- בניית חנות ---------- */
   const M = {};
   function mats() {
@@ -129,15 +148,24 @@
     const m = mats();
     const g = new THREE.Group();
     g.position.set(pose.x, 0, pose.z); g.rotation.y = pose.ry;
-    // מבנה: במת עץ, קירות לבנים, מסגרת אלומיניום שחורה דקה, תקרה מוארת
-    g.add(box(W + 0.3, 0.12, D + 0.5, m.floor, 0, 0.06, -D / 2 + 0.25));
-    g.add(box(W, H, 0.1, m.wall, 0, H / 2, -D));
+    // מבנה החנות: מודל מבלנדר עם תאורה אפויה (blender/sy_popup.py). עד שהוא נטען – גרסה פשוטה מהקוד
+    const shell = new THREE.Group(); g.add(shell);
+    shell.add(box(W + 0.3, 0.12, D + 0.5, m.floor, 0, 0.06, -D / 2 + 0.25));
+    shell.add(box(W, H, 0.1, m.wall, 0, H / 2, -D));
     [-1, 1].forEach((s2) => {
-      g.add(box(0.1, H, D, m.wall, s2 * W / 2, H / 2, -D / 2));
-      g.add(box(0.05, H + 0.02, 0.05, m.frame, s2 * (W / 2 + 0.03), H / 2, 0.02)); // עמוד חזית
+      shell.add(box(0.1, H, D, m.wall, s2 * W / 2, H / 2, -D / 2));
+      shell.add(box(0.05, H + 0.02, 0.05, m.frame, s2 * (W / 2 + 0.03), H / 2, 0.02)); // עמוד חזית
     });
-    g.add(box(W + 0.12, 0.08, D + 0.1, m.wall, 0, H + 0.04, -D / 2));
-    g.add(box(W + 0.12, 0.03, 0.05, m.frame, 0, H + 0.08, 0.02));
+    shell.add(box(W + 0.12, 0.08, D + 0.1, m.wall, 0, H + 0.04, -D / 2));
+    shell.add(box(W + 0.12, 0.03, 0.05, m.frame, 0, H + 0.08, 0.02));
+    shell.add(box(W + 0.12, W / 7 + 0.08, 0.06, m.frame, 0, H + 0.42, 0.0));
+    if (!free) { shell.add(box(1.2, 0.9, 0.5, m.white, W / 2 - 0.8, 0.57, -0.8)); shell.add(box(1.26, 0.04, 0.56, m.wood, W / 2 - 0.8, 1.04, -0.8)); }
+    popupModel().then((tpl) => {
+      if (!tpl) return;
+      const c = tpl.clone();
+      if (W !== 4.2) c.scale.x = W / 4.2;
+      g.remove(shell); g.add(c);
+    });
     const ceilLed = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.8, 0.12), m.led); ceilLed.rotation.x = Math.PI / 2; ceilLed.position.set(0, H - 0.02, -D * 0.55); g.add(ceilLed);
     // פס צבע המותג בקיר הצד – נגיעה, לא קיר שלם
     const accent = new THREE.MeshStandardMaterial({ color: free ? '#ffd21f' : store.color, roughness: 0.6 });
@@ -145,7 +173,6 @@
     // שלט: לוח לבן עם שם העסק, ופס אור מתחתיו
     const sign = new THREE.Mesh(new THREE.PlaneGeometry(W, W / 7), new THREE.MeshBasicMaterial({ map: signTex(store, free), toneMapped: false }));
     sign.position.set(0, H + 0.42, 0.04); g.add(sign);
-    g.add(box(W + 0.12, W / 7 + 0.08, 0.06, m.frame, 0, H + 0.42, 0.0));
     const led = new THREE.Mesh(new THREE.BoxGeometry(W - 0.2, 0.02, 0.03), m.led); led.position.set(0, H + 0.08 + 0.02, 0.06); g.add(led);
     // תוכן החנות
     const hits = [];
@@ -170,9 +197,6 @@
         tag.position.set(x, y - 0.59, -D + 0.12); g.add(tag);
         hits.push({ local: new THREE.Vector3(x, y - 0.1, -D + 0.16), w: 0.95, h: 1.2, act: () => Sheet.open(p.id) });
       });
-      // דלפק ושטיח בצבע המותג
-      g.add(box(1.2, 0.9, 0.5, m.white, W / 2 - 0.8, 0.57, -0.8));
-      g.add(box(1.26, 0.04, 0.56, m.wood, W / 2 - 0.8, 1.04, -0.8));
     }
     root.object3D.add(g);
     g.updateMatrixWorld(true);

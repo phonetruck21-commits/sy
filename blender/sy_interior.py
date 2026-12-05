@@ -217,4 +217,5 @@ def main():
         bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(get('--blend')))
 
 
-main()
+if __name__ == '__main__':
+    main()

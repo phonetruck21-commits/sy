@@ -59,3 +59,10 @@ blender -b -P blender/sy_interior.py -- --export assets/models/truck/sy-interior
 ```
 הקובץ `sy_interior.blend` – הסצנה לפתיחה ב-Blender.
 טקסטורות הבטון, הטיח והעץ: Poly Haven (CC0).
+
+## חנויות המתחם (S.Y Mall)
+`sy_popup.py` בונה חנות פופ-אפ אחת – במת אלון, קירות טיח, מסגרת אלומיניום שחורה, מסילת ספוטים ודלפק – ואופה את התאורה (ספוטים על הקיר האחורי, לד בתקרה, אור יום).
+האתר משכפל אותה ל-8 המקומות. השם, צבע המותג, המוצרים והפוסטר "להשכרה" מצוירים באתר לכל עסק.
+```
+blender -b -P blender/sy_popup.py -- --export assets/models/mall/popup.glb --size 2048 --samples 64
+```
