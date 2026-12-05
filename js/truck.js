@@ -348,16 +348,18 @@
   function buildInterior(g, M) {
     const { X0, X1, Z0, Z1, CEIL, OPEN_X, OPEN_TOP } = T;
     const L = X1 - X0 - 0.16, W = Z1 - Z0 - 0.16;
-    g.add(mesh(new THREE.PlaneGeometry(L, W), M.floor, [0, F + 0.001, 0], [-Math.PI / 2, 0, 0]));
-    g.add(mesh(new THREE.PlaneGeometry(L, W), M.ceiling, [0, CEIL, 0], [Math.PI / 2, 0, 0]));
+    // המשטחים (רצפה, קירות, מדפים, שולחן, דלפק) – מוחלפים במודל עם תאורה אפויה מבלנדר כשהוא נטען
+    const shell = new THREE.Group(); g.add(shell); Truck.interiorShell = shell;
+    shell.add(mesh(new THREE.PlaneGeometry(L, W), M.floor, [0, F + 0.001, 0], [-Math.PI / 2, 0, 0]));
+    shell.add(mesh(new THREE.PlaneGeometry(L, W), M.ceiling, [0, CEIL, 0], [Math.PI / 2, 0, 0]));
     // קירות פנימיים לבנים
     const H = CEIL - F;
-    g.add(mesh(new THREE.PlaneGeometry(L, H), M.inner, [0, F + H / 2, Z0 + 0.095]));
-    g.add(mesh(new THREE.PlaneGeometry(W, H), M.inner, [X0 + 0.095, F + H / 2, 0], [0, Math.PI / 2, 0]));
-    g.add(mesh(new THREE.PlaneGeometry(W, H), M.inner, [X1 - 0.095, F + H / 2, 0], [0, -Math.PI / 2, 0]));
+    shell.add(mesh(new THREE.PlaneGeometry(L, H), M.inner, [0, F + H / 2, Z0 + 0.095]));
+    shell.add(mesh(new THREE.PlaneGeometry(W, H), M.inner, [X0 + 0.095, F + H / 2, 0], [0, Math.PI / 2, 0]));
+    shell.add(mesh(new THREE.PlaneGeometry(W, H), M.inner, [X1 - 0.095, F + H / 2, 0], [0, -Math.PI / 2, 0]));
     const sideW = X1 - 0.08 - OPEN_X;
-    [-1, 1].forEach((s) => g.add(mesh(new THREE.PlaneGeometry(sideW, H), M.inner, [s * (OPEN_X + sideW / 2), F + H / 2, Z1 - 0.095], [0, Math.PI, 0])));
-    g.add(mesh(new THREE.PlaneGeometry(OPEN_X * 2, CEIL - OPEN_TOP), M.inner, [0, (CEIL + OPEN_TOP) / 2, Z1 - 0.095], [0, Math.PI, 0]));
+    [-1, 1].forEach((s) => shell.add(mesh(new THREE.PlaneGeometry(sideW, H), M.inner, [s * (OPEN_X + sideW / 2), F + H / 2, Z1 - 0.095], [0, Math.PI, 0])));
+    shell.add(mesh(new THREE.PlaneGeometry(OPEN_X * 2, CEIL - OPEN_TOP), M.inner, [0, (CEIL + OPEN_TOP) / 2, Z1 - 0.095], [0, Math.PI, 0]));
     // פסי לד בתקרה ותאורה פנימית
     [-1.0, 0, 1.0].forEach((z) => g.add(box(L - 0.6, 0.012, 0.045, M.led, 0, CEIL - 0.007, z)));
     [-2.6, 2.6].forEach((x) => {
@@ -370,18 +372,18 @@
 
     // קיר אביזרים: פאנל עץ במסגרת כהה, שלט, מדפים מוארים
     const wallX0 = -3.0, wallX1 = 1.6, wallLen = wallX1 - wallX0, wallC = (wallX0 + wallX1) / 2;
-    g.add(box(wallLen + 0.3, H - 0.1, 0.03, M.charcoal, wallC, F + (H - 0.1) / 2, Z0 + 0.105));
-    g.add(box(wallLen, 1.55, 0.02, M.oakWall, wallC, F + 1.25, Z0 + 0.125));
+    shell.add(box(wallLen + 0.3, H - 0.1, 0.03, M.charcoal, wallC, F + (H - 0.1) / 2, Z0 + 0.105));
+    shell.add(box(wallLen, 1.55, 0.02, M.oakWall, wallC, F + 1.25, Z0 + 0.125));
     g.add(mesh(new THREE.PlaneGeometry(2.2, 0.36), new THREE.MeshBasicMaterial({ map: signTex('אביזרים ואודיו', 'מטענים · סוללות · אוזניות · כיסויים', 2.2, 0.36, '#2a2b2e'), toneMapped: false }), [wallC, F + 2.32, Z0 + 0.122]));
     T.SHELVES.forEach((y) => {
-      g.add(box(wallLen - 0.15, 0.03, 0.3, M.white, wallC, y - 0.015, Z0 + 0.27));
+      shell.add(box(wallLen - 0.15, 0.03, 0.3, M.white, wallC, y - 0.015, Z0 + 0.27));
       g.add(box(wallLen - 0.25, 0.008, 0.02, M.ledWarm, wallC, y - 0.034, Z0 + 0.38));
     });
     // שולחן תצוגה מרכזי ושלט תלוי מעליו
     const tX0 = T.TABLE_X0, tX1 = T.TABLE_X1, tZ = T.TABLE_Z, tTop = F + 0.9;
     const tl = tX1 - tX0, tc = (tX0 + tX1) / 2;
-    g.add(box(tl - 0.2, 0.86, 0.72, M.white, tc, F + 0.43, tZ));
-    g.add(box(tl, 0.04, 0.9, M.oak, tc, tTop - 0.02, tZ));
+    shell.add(box(tl - 0.2, 0.86, 0.72, M.white, tc, F + 0.43, tZ));
+    shell.add(box(tl, 0.04, 0.9, M.oak, tc, tTop - 0.02, tZ));
     g.add(box(tl - 0.3, 0.01, 0.01, M.ledWarm, tc, F + 0.02, tZ + 0.37));
     const signY = CEIL - 0.55;
     const hang = new THREE.Group();
@@ -394,8 +396,8 @@
     g.add(hang);
 
     // דלפק קופה ושלט
-    g.add(box(0.6, 1.0, 1.55, M.white, 4.8, F + 0.5, -0.55));
-    g.add(box(0.66, 0.04, 1.6, M.oak, 4.8, F + 1.02, -0.55));
+    shell.add(box(0.6, 1.0, 1.55, M.white, 4.8, F + 0.5, -0.55));
+    shell.add(box(0.66, 0.04, 1.6, M.oak, 4.8, F + 1.02, -0.55));
   }
 
   /* שלט: כותרת ושורת משנה על רקע כהה */
@@ -478,6 +480,19 @@
           g.add(gltf.scene);
           Truck.model = gltf.scene;
         }, undefined, (e) => console.warn('truck model', e));
+        // פנים החנות עם תאורה אפויה: מוצג כמו שהוא (האור כבר בתוך הטקסטורה)
+        new THREE.GLTFLoader().load('assets/models/truck/sy-interior.glb', (gltf) => {
+          gltf.scene.traverse((o) => {
+            if (!o.isMesh) return;
+            const map = o.material.map;
+            if (map) { map.anisotropy = 8; map.colorSpace = THREE.SRGBColorSpace; }
+            o.material = new THREE.MeshBasicMaterial({ map, toneMapped: false });
+            o.receiveShadow = false; o.castShadow = false;
+          });
+          if (Truck.interiorShell) g.remove(Truck.interiorShell);
+          g.add(gltf.scene);
+          Truck.interior = gltf.scene;
+        }, undefined, (e) => console.warn('interior model', e));
       }
       buildInterior(g, M);
       Truck.M = M;

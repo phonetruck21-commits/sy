@@ -32,3 +32,6 @@ resized and converted to WebP for faster loading.
 
 ## רקע הרחבה המצולם
 - `assets/sky/plaza-*.webp` – צילום 360 של Schadowplatz (דיסלדורף) מ-[Poly Haven](https://polyhaven.com/a/schadowplatz), רישיון CC0.
+
+## פנים המשאית
+- `blender/textures/concrete_floor_02_diff.jpg`, `plastered_wall_04_diff.jpg`, `oak_veneer_01_diff.jpg` – Poly Haven, רישיון CC0.
