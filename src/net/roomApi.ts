@@ -57,9 +57,12 @@ export function lobbyAsRoom(ns: RoomNamespace): NamedRoom {
 }
 
 type ClaudeGlobal = { use?: (name: string) => Promise<unknown> };
+import { backend, clean, getFb, type Fb } from './fb';
 
 let roomPromise: Promise<RoomNamespace | null> | null = null;
 export let roomIsMock = false;
+/** how often a racing truck publishes its position (ms) */
+export let roomSendInterval = 50;
 
 export function getRoomApi(): Promise<RoomNamespace | null> {
   if (roomPromise) return roomPromise;
@@ -69,7 +72,10 @@ export function getRoomApi(): Promise<RoomNamespace | null> {
       .use('room')
       .then((ns) => (ns as RoomNamespace | null) ?? null)
       .catch(() => null);
-  } else if (typeof BroadcastChannel !== 'undefined') {
+  } else if (backend() === 'firebase') {
+    roomSendInterval = 100;
+    roomPromise = getFb().then((fb) => (fb ? createFirebaseRoomApi(fb) : null)).catch(() => null);
+  } else if (import.meta.env.DEV && typeof BroadcastChannel !== 'undefined') {
     roomIsMock = true;
     roomPromise = Promise.resolve(createMockRoomApi());
   } else {
@@ -161,4 +167,57 @@ function createMockRoomApi(): RoomNamespace {
   const getLobby = () => (lobbyP ??= api.join('__lobby__').then((l) => (lobbySync = l)));
   void getLobby();
   return api;
+}
+
+// ---------------------------------------------------------------------------
+// Firebase Realtime Database rooms: rooms/<room>/<uid_tab> = { p: presence, t }
+// The entry is removed automatically when the player disconnects (onDisconnect),
+// which is what makes "who's online" work.
+async function createFirebaseRoomApi(fb: Fb): Promise<RoomNamespace> {
+  const { db, m, uid } = fb;
+  const me = `${uid}_${Math.random().toString(36).slice(2, 6)}`;
+  const join = async (name: string): Promise<NamedRoom> => {
+    const mine = m.ref(db, `rooms/${name}/${me}`);
+    let state: Record<string, Json> = {};
+    let snapshot: Peer[] = [];
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    let live = true;
+    let connected = false;
+    const handlers = new Set<(c: PeersChange) => void>();
+    await m.onDisconnect(mine).remove();
+    const flush = () => { if (live) void m.set(mine, clean({ p: state, t: Date.now() })).catch(() => undefined); };
+    const unsubPeers = m.onValue(m.ref(db, `rooms/${name}`), (snap) => {
+      const val = (snap.val() ?? {}) as Record<string, { p?: Record<string, Json>; t?: number }>;
+      snapshot = Object.entries(val).map(([peer, v]) => ({
+        peer, isMe: peer === me, sameTab: peer === me, kind: 'viewer' as const, guest: false,
+        presence: Object.freeze({ ...(v?.p ?? {}) }), updatedAt: v?.t ?? 0,
+      }));
+      handlers.forEach((h) => h({ peers: snapshot }));
+    });
+    const unsubConn = m.onValue(m.ref(db, '.info/connected'), (s) => {
+      connected = s.val() === true;
+      if (connected && live) { void m.onDisconnect(mine).remove(); flush(); } // re-assert after a reconnect
+    });
+    flush();
+    return {
+      name,
+      async presence(patch) {
+        if (!live) return;
+        const next = { ...state };
+        for (const [k, v] of Object.entries(patch)) { if (v === null) delete next[k]; else next[k] = v; }
+        state = next;
+        if (!timer) timer = setTimeout(() => { timer = null; flush(); }, 60);
+      },
+      peers: () => snapshot,
+      onPeers(h) { handlers.add(h); setTimeout(() => h({ peers: snapshot }), 0); return () => handlers.delete(h); },
+      connected: () => connected,
+      async leave() {
+        live = false;
+        unsubPeers(); unsubConn(); handlers.clear();
+        await m.remove(mine).catch(() => undefined);
+      },
+    };
+  };
+  const lobby = await join('lobby');
+  return { join, presence: lobby.presence, peers: lobby.peers, onPeers: lobby.onPeers, connected: lobby.connected };
 }

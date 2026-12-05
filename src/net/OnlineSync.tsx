@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { race } from '../game/race/raceRuntime';
 import { readPlayers, useOnline } from './onlineStore';
+import { roomSendInterval } from './roomApi';
 import type { OnlineRaceInfo } from '../store/gameStore';
 
 const r2 = (v: number) => Math.round(v * 100) / 100;
@@ -70,7 +71,7 @@ export function OnlineSync({ info, ready, onGo }: { info: OnlineRaceInfo; ready:
 
     // publish our own truck
     const me = race.racers.find((r) => r.isPlayer);
-    if (me && now - lastSend.current > 50) {
+    if (me && now - lastSend.current > roomSendInterval) {
       lastSend.current = now;
       setPresence({
         car: { id: info.raceId, x: r2(me.x), y: r2(me.y), z: r2(me.z), yaw: r2(me.yaw), sp: r2(me.speed), tot: me.total, lap: me.lapsDone, fin: me.finished, ft: r2(me.finishTime), ni: me.nitroActive },

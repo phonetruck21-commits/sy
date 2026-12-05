@@ -107,6 +107,18 @@ function AccountInfo() {
   if (status !== 'on' || !cloud) {
     return <p className="text-sm text-slate-300">לא מחובר לחשבון — ההתקדמות נשמרת רק בדפדפן במכשיר הזה. פתח את המשחק מהקישור שלו ב־claude.ai כשאתה מחובר כדי לשמור בענן ולהופיע בדירוג העולמי.</p>;
   }
+  if (cloud.kind) {
+    return (
+      <div className="text-sm text-slate-300 flex flex-col gap-1">
+        <div>☁️ מחובר — ההתקדמות נשמרת בשרת המשחק</div>
+        {lastSync && <div className="text-emerald-300">✓ סונכרן לאחרונה {new Date(lastSync).toLocaleTimeString('he-IL')}</div>}
+        <div className="mt-2 text-xs">מזהה שחקן (לבעל המשחק): <code className="bg-slate-900 px-1.5 py-0.5 rounded select-all" dir="ltr" data-testid="player-uid">{cloud.uid}</code>
+          {' '}<button className="underline text-cyan-300" onClick={() => { void navigator.clipboard?.writeText(cloud.uid).catch(() => undefined); }}>העתק</button>
+        </div>
+        {cloud.isOwner && <div className="text-amber-300">👑 אתה מנהל המשחק</div>}
+      </div>
+    );
+  }
   return (
     <div className="text-sm text-slate-300 flex flex-col gap-1">
       <div>☁️ מחובר כ־<b className="text-white" dir="auto">{cloud.accountName || 'חשבון Claude'}</b></div>

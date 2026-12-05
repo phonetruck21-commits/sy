@@ -46,6 +46,25 @@ npm run preview
 - **יציעים עם קהל** (`src/game/track/Crowd.tsx`): מאות צופים מונפשים ב־shader שקופצים כשעוברים לידם, וקהל שמריע.
 - **איכות גבוהה**: Bloom ו־Vignette (`@react-three/postprocessing`).
 
+## גרסה ציבורית (בלי Claude) — קישור ללקוחות
+
+המשחק רץ גם כאתר רגיל עם שרת Firebase (חינמי): הלקוח נכנס לקישור, נרשם עם שם + טלפון (+ הסכמה לשיווק בנפרד),
+רואה מי מחובר ומזמין חברים למירוץ בלחיצה.
+
+- קישור: `https://phonetruck21-commits.github.io/sy/` (מתפרסם אוטומטית מ־`.github/workflows/pages.yml` לענף `gh-pages`).
+- שרת: Firebase Realtime Database + התחברות אנונימית למכשיר. הגדרות ב־`src/net/firebaseConfig.ts`, כללי גישה ב־`database.rules.json`.
+- בעל המשחק = מזהה שחקן שמופיע ב־`admins/<uid>: true` במסד הנתונים (מזהה השחקן מופיע בהגדרות → חשבון).
+- טלפונים נשמרים ב־`private/<uid>` — קריאה רק לשחקן עצמו ולבעל המשחק; ייצוא לאקסל במועדון → ניהול.
+
+### הקמה חד־פעמית
+1. **Firebase** (console.firebase.google.com): פרויקט חדש → Authentication → Anonymous = Enable →
+   Realtime Database → Create (europe-west1) → Rules: להדביק את `database.rules.json` → Publish →
+   Project settings → Your apps → Web → להעתיק את `firebaseConfig` לתוך `src/net/firebaseConfig.ts`.
+2. **GitHub**: Settings → Pages → Deploy from a branch → `gh-pages` / root → Save.
+3. פותחים את המשחק פעם אחת, מעתיקים את "מזהה שחקן" מההגדרות, ומוסיפים ב־Firebase: Realtime Database → Data → `admins` → `<מזהה>`: `true`.
+
+מגבלות התוכנית החינמית של Firebase: עד 100 חיבורים בו־זמנית ו־10GB תעבורה בחודש — מספיק להתחלה.
+
 ## צ׳אט אונליין
 
 - בלובי ובמהלך מירוץ אונליין (כפתור 💬): הודעות טקסט, משפטים מהירים ("🏁 בהצלחה!", "GG 🏆"…), התראה על הודעה חדשה.

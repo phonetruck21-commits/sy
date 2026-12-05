@@ -1,0 +1,59 @@
+{
+  "rules": {
+    "admins": {
+      "$uid": { ".read": "auth != null && auth.uid === $uid" }
+    },
+    "rooms": {
+      "$room": {
+        ".read": "auth != null",
+        "$peer": {
+          ".write": "auth != null && $peer.beginsWith(auth.uid + '_')",
+          ".validate": "!newData.exists() || newData.child('t').isNumber()"
+        }
+      }
+    },
+    "players": {
+      ".read": true,
+      "$uid": { ".write": "auth != null && (auth.uid === $uid || root.child('admins').child(auth.uid).val() === true)" }
+    },
+    "members": {
+      ".read": true,
+      "$uid": { ".write": "auth != null && (auth.uid === $uid || root.child('admins').child(auth.uid).val() === true)" }
+    },
+    "scores": {
+      ".read": true,
+      "$uid": { ".write": "auth != null && (auth.uid === $uid || root.child('admins').child(auth.uid).val() === true)" }
+    },
+    "tentries": {
+      ".read": true,
+      "$uid": { ".write": "auth != null && (auth.uid === $uid || root.child('admins').child(auth.uid).val() === true)" }
+    },
+    "tournaments": {
+      ".read": true,
+      ".write": "auth != null && root.child('admins').child(auth.uid).val() === true"
+    },
+    "prizes": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && root.child('admins').child(auth.uid).val() === true"
+      }
+    },
+    "private": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.child('phone').isString() && newData.child('phone').val().length <= 15"
+      }
+    },
+    "data": {
+      "users": {
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": "auth != null && auth.uid === $uid"
+        }
+      }
+    }
+  }
+}

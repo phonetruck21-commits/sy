@@ -7,6 +7,7 @@
  * features can be developed and tested locally (several tabs = one "server").
  */
 import { create } from 'zustand';
+import { backend, clean, getFb, type Fb } from './fb';
 
 export type Unsub = () => void;
 export interface DocSnap { id: string; exists: boolean; data(): Record<string, unknown> | undefined; metadata: { fromCache: boolean; hasPendingWrites: boolean } }
@@ -32,7 +33,7 @@ interface UserNs {
   can?(c: string): Promise<boolean | null>;
 }
 
-export interface Cloud { db: DB; uid: string; isOwner: boolean; accountName: string; mock: boolean }
+export interface Cloud { db: DB; uid: string; isOwner: boolean; accountName: string; mock: boolean; kind?: 'claude' | 'firebase' | 'mock' }
 
 type CloudStatus = 'loading' | 'on' | 'off';
 interface CloudState {
@@ -65,6 +66,9 @@ export function getCloud(): Promise<Cloud | null> {
       } catch {
         cloud = null;
       }
+    } else if (backend() === 'firebase') {
+      const fb = await getFb();
+      cloud = fb ? await createFirebaseCloud(fb) : null;
     } else if (import.meta.env.DEV) {
       cloud = createMockCloud();
     }
@@ -121,5 +125,43 @@ function createMockCloud(): Cloud {
       return () => listeners.delete(fire);
     },
   });
-  return { db: { doc, collection: (p) => coll(p) }, uid, isOwner: params.get('owner') === '1', accountName: 'מצב בדיקה', mock: true };
+  return { db: { doc, collection: (p) => coll(p) }, uid, isOwner: params.get('owner') === '1', accountName: 'מצב בדיקה', mock: true, kind: 'mock' };
+}
+
+// ---------------------------------------------------------------------------
+// Firebase Realtime Database adapter with the same doc/collection shape the game uses.
+// Admins (the business owner) are listed at admins/<uid> = true in the database.
+async function createFirebaseCloud(fb: Fb): Promise<Cloud> {
+  const { db, m, uid } = fb;
+  const snap = (id: string, val: unknown): DocSnap => ({
+    id, exists: val != null, data: () => (val ?? undefined) as Record<string, unknown> | undefined, metadata: { fromCache: false, hasPendingWrites: false },
+  });
+  const errOf = (e: Error) => ({ code: /permission/i.test(e.message) ? 'permission_denied' : 'unavailable' });
+  const doc = (path: string): DocRef => {
+    const id = path.split('/').pop()!;
+    const r = m.ref(db, path);
+    return {
+      id,
+      get: async () => snap(id, (await m.get(r)).val()),
+      set: (d) => m.set(r, clean(d)),
+      delete: () => m.remove(r),
+      onSnapshot: (next, err) => m.onValue(r, (s) => next(snap(id, s.val())), (e) => err?.(errOf(e))),
+    };
+  };
+  const coll = (path: string, n = 1000): CollRef => ({
+    doc: (id) => doc(`${path}/${id}`),
+    limit: (k) => coll(path, k),
+    onSnapshot: (next, err) =>
+      m.onValue(
+        m.query(m.ref(db, path), m.limitToFirst(n)),
+        (s) => {
+          const docs: DocSnap[] = [];
+          s.forEach((c) => { docs.push(snap(c.key!, c.val())); });
+          next({ docs });
+        },
+        (e) => err?.(errOf(e)),
+      ),
+  });
+  const isOwner = await m.get(m.ref(db, `admins/${uid}`)).then((s) => s.val() === true).catch(() => false);
+  return { db: { doc, collection: (p) => coll(p) }, uid, isOwner, accountName: '', mock: false, kind: 'firebase' };
 }

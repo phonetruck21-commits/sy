@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useGame } from '../../store/gameStore';
 import { useProfile } from '../../store/profileStore';
 import { useCloud } from '../../net/cloud';
@@ -249,6 +249,7 @@ function OwnerPanel({ data }: { data: ReturnType<typeof useClubData> }) {
       </details>
 
       <UsersAdmin />
+      <CustomersAdmin />
 
       <div className="mt-5">
         <h4 className="font-bold mb-2">🎟️ שוברים שהונפקו ({issued.length})</h4>
@@ -297,6 +298,65 @@ function UsersAdmin() {
                 <Button size="sm" variant="danger" onClick={() => setConfirm(p.uid)}>הסר</Button>
               </>
             ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+interface Customer { uid: string; name: string; phone: string; consent: boolean; consentAt: number | null; createdAt: number }
+
+/** Registered customers' contact details (owner only). */
+function CustomersAdmin() {
+  const cloud = useCloud((s) => s.cloud);
+  const [rows, setRows] = useState<Customer[] | null>(null);
+  const [onlyConsent, setOnlyConsent] = useState(false);
+  useEffect(() => {
+    if (!cloud || cloud.kind === undefined) return; // claude.ai version collects no phones
+    return cloud.db.collection('private').limit(1000).onSnapshot((s) => {
+      setRows(s.docs.filter((d) => d.exists).map((d) => {
+        const x = d.data() ?? {};
+        return {
+          uid: d.id,
+          name: typeof x.name === 'string' ? x.name.slice(0, 24) : '',
+          phone: typeof x.phone === 'string' ? x.phone.slice(0, 15) : '',
+          consent: x.consent === true,
+          consentAt: typeof x.consentAt === 'number' ? x.consentAt : null,
+          createdAt: typeof x.createdAt === 'number' ? x.createdAt : 0,
+        };
+      }).sort((a, b) => b.createdAt - a.createdAt));
+    }, () => setRows([]));
+  }, [cloud]);
+  if (!rows) return null;
+  const shown = onlyConsent ? rows.filter((r) => r.consent) : rows;
+  const exportCsv = () => {
+    const esc = (v: string) => `"${v.replace(/"/g, '""')}"`;
+    const lines = [['שם', 'טלפון', 'הסכמה לשיווק', 'תאריך הסכמה', 'נרשם'].map(esc).join(',')]
+      .concat(shown.map((r) => [r.name, r.phone, r.consent ? 'כן' : 'לא', r.consentAt ? new Date(r.consentAt).toLocaleString('he-IL') : '', r.createdAt ? new Date(r.createdAt).toLocaleString('he-IL') : ''].map(esc).join(',')));
+    const blob = new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `phonetruck-customers-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  };
+  return (
+    <div className="mt-5" data-testid="customers-admin">
+      <div className="flex items-center justify-between flex-wrap gap-2 mb-2">
+        <h4 className="font-bold">📇 לקוחות רשומים ({rows.length} · {rows.filter((r) => r.consent).length} הסכימו לשיווק)</h4>
+        <div className="flex gap-2 items-center">
+          <label className="text-xs flex items-center gap-1"><input type="checkbox" checked={onlyConsent} onChange={(e) => setOnlyConsent(e.target.checked)} /> רק מי שהסכים</label>
+          <Button size="sm" variant="neon" onClick={exportCsv} disabled={!shown.length}>⬇️ ייצוא לאקסל</Button>
+        </div>
+      </div>
+      <p className="text-[11px] text-slate-400 mb-2">שלח הודעות שיווקיות רק למי שסימן הסכמה (חוק התקשורת, "חוק הספאם").</p>
+      <div className="flex flex-col gap-1 max-h-72 overflow-y-auto">
+        {shown.map((r) => (
+          <div key={r.uid} className="flex items-center gap-3 rounded-lg bg-slate-900/50 p-2 text-sm">
+            <span className="flex-1 truncate" dir="auto">{r.name}</span>
+            <span dir="ltr" className="tabular-nums">{r.phone}</span>
+            <span className={r.consent ? 'text-emerald-300' : 'text-slate-500'}>{r.consent ? '✓ שיווק' : '—'}</span>
           </div>
         ))}
       </div>

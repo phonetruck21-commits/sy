@@ -82,6 +82,24 @@ export function usernameTaken(name: string, exceptUid?: string) {
 }
 
 /** Create or update my account. Also joins the friends club. */
+/** Israeli mobile/landline: 9–10 digits starting with 0 (dashes/spaces allowed). */
+export function normalizePhone(raw: string): string | null {
+  let d = raw.replace(/[\s\-()]/g, '');
+  if (d.startsWith('+972')) d = '0' + d.slice(4);
+  return /^0\d{8,9}$/.test(d) ? d : null;
+}
+
+/** Contact details kept private (only the player and the business owner can read them). */
+export async function saveMyContact(cloud: Cloud, c: { phone: string; consent: boolean; name: string }) {
+  const ref = cloud.db.doc(`private/${cloud.uid}`);
+  const prev = (await ref.get().catch(() => null))?.data();
+  await ref.set({
+    name: c.name, phone: c.phone, consent: c.consent,
+    consentAt: c.consent ? (prev?.consent === true && typeof prev.consentAt === 'number' ? prev.consentAt : Date.now()) : null,
+    createdAt: typeof prev?.createdAt === 'number' ? prev.createdAt : Date.now(), updatedAt: Date.now(),
+  });
+}
+
 export async function saveMyPlayer(cloud: Cloud, data: { username: string; avatar: string; color: string }) {
   const err = validateUsername(data.username);
   if (err) throw new Error(err);

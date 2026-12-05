@@ -8,6 +8,7 @@ import { ChatPanel } from '../components/ChatPanel';
 import { TRACK_LIST } from '../../data/tracks';
 import { Button, Panel, ScreenFrame } from '../components/UI';
 import { useCloud } from '../../net/cloud';
+import { backend } from '../../net/fb';
 import { TRACK_GRADIENT } from './RaceSetupScreen';
 import type { TrackId } from '../../types';
 
@@ -116,7 +117,7 @@ function ConnectProblem({ status, error }: { status: string; error: string | nul
     const me = usePlayers.getState().me;
     void connect(code, { name: p.playerName, look: { ...lookFromDesign(p.activeDesign()), av: me?.avatar, pc: me?.color }, truck: p.selectedTruck });
   };
-  const access = status === 'unavailable';
+  const access = status === 'unavailable' && backend() === 'claude';
   return (
     <Panel className="p-4 border-amber-400/50" >
       <div data-testid="connect-problem">
@@ -130,7 +131,7 @@ function ConnectProblem({ status, error }: { status: string; error: string | nul
             </ul>
           </>
         ) : (
-          <p className="text-sm text-slate-300 mt-1">ייתכן שהחיבור לאינטרנט חלש או שהשרת לא ענה. נסה שוב בעוד רגע.</p>
+          <p className="text-sm text-slate-300 mt-1">אין חיבור לשרת המשחק — ייתכן שהאינטרנט חלש. נסה שוב בעוד רגע.</p>
         )}
         <div className="flex items-center gap-3 mt-3">
           <Button variant="neon" size="sm" onClick={retry}>🔄 נסה שוב</Button>

@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { create } from 'zustand';
 import { useCloud } from '../../net/cloud';
-import { AVATARS, COLORS, levelOf, saveMyPlayer, usePlayers, usePublicStats, validateUsername, usernameTaken } from '../../net/players';
+import { AVATARS, COLORS, levelOf, normalizePhone, saveMyContact, saveMyPlayer, usePlayers, usePublicStats, validateUsername, usernameTaken } from '../../net/players';
+import { backend } from '../../net/fb';
+import { useEffect } from 'react';
 import { TRUCKS } from '../../data/trucks';
 import { TRACK_LIST } from '../../data/tracks';
 import { formatTime } from '../../utils/random';
@@ -86,8 +88,21 @@ export function PlayerForm({ onDone, submitLabel }: { onDone?: () => void; submi
   const [color, setColor] = useState(me?.color ?? '#35e0ff');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  // stand-alone (public link) version: customers also leave a phone number
+  const askPhone = backend() !== 'claude';
+  const [phone, setPhone] = useState('');
+  const [consent, setConsent] = useState(false);
+  useEffect(() => {
+    if (!askPhone || !cloud) return;
+    void cloud.db.doc(`private/${cloud.uid}`).get().then((s) => {
+      const d = s.data();
+      if (typeof d?.phone === 'string') setPhone(d.phone);
+      if (d?.consent === true) setConsent(true);
+    }).catch(() => undefined);
+  }, [askPhone, cloud]);
   if (!cloud) return null;
-  const invalid = validateUsername(username) ?? (usernameTaken(username, cloud.uid) ? 'השם הזה כבר תפוס' : null);
+  const phoneOk = !askPhone || !!normalizePhone(phone);
+  const invalid = validateUsername(username) ?? (usernameTaken(username, cloud.uid) ? 'השם הזה כבר תפוס' : null) ?? (phoneOk ? null : 'מספר טלפון לא תקין');
   return (
     <form
       className="flex flex-col gap-3"
@@ -97,6 +112,7 @@ export function PlayerForm({ onDone, submitLabel }: { onDone?: () => void; submi
         setBusy(true);
         setErr(null);
         try {
+          if (askPhone) await saveMyContact(cloud, { phone: normalizePhone(phone)!, consent, name: username.trim() });
           await saveMyPlayer(cloud, { username, avatar, color });
           onDone?.();
         } catch (ex) {
@@ -114,6 +130,19 @@ export function PlayerForm({ onDone, submitLabel }: { onDone?: () => void; submi
         <input id="player-username" className="mt-1 w-full rounded-lg bg-slate-900/80 border border-sky-500/30 px-3 py-2 outline-none focus:border-cyan-300" maxLength={16} value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="off" />
         {username && invalid && <span className="text-xs text-amber-300">{invalid}</span>}
       </label>
+      {askPhone && (
+        <>
+          <label className="block">
+            <span className="text-sm text-sky-200">טלפון נייד</span>
+            <input id="player-phone" type="tel" inputMode="tel" dir="ltr" className="mt-1 w-full rounded-lg bg-slate-900/80 border border-sky-500/30 px-3 py-2 outline-none focus:border-cyan-300 text-right" placeholder="050-0000000" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" />
+            <span className="text-[11px] text-slate-400">נשמר רק אצל PHONE TRUCK — ליצירת קשר עם זוכים בטורנירים. לא מוצג לשחקנים אחרים.</span>
+          </label>
+          <label className="flex items-start gap-2 text-sm cursor-pointer">
+            <input id="player-consent" type="checkbox" className="mt-1 w-4 h-4 accent-sky-500" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+            <span>אני מסכים/ה לקבל עדכונים ומבצעים מ־PHONE TRUCK בוואטסאפ/SMS (אפשר לבטל בכל עת)</span>
+          </label>
+        </>
+      )}
       <div>
         <span className="text-sm text-sky-200">אווטאר</span>
         <div className="grid grid-cols-8 gap-1.5 mt-1">
@@ -146,10 +175,10 @@ export function SignupModal() {
   return (
     <div className="fixed inset-0 z-40 bg-black/75 flex items-center justify-center p-4 overflow-y-auto" data-testid="signup">
       <Panel className="p-5 w-full max-w-md animate-in my-auto">
-        <h2 className="text-2xl font-black text-center neon-text">👤 צור את המשתמש שלך</h2>
-        <p className="text-sm text-slate-300 text-center mt-1 mb-3">שם משתמש ואווטאר שיופיעו בדירוג, בטורנירים ובאונליין. ההתקדמות נשמרת בחשבון שלך.</p>
+        <h2 className="text-2xl font-black text-center neon-text">{backend() === 'claude' ? '👤 צור את המשתמש שלך' : '🏁 ברוכים הבאים ל־PHONE TRUCK Racing!'}</h2>
+        <p className="text-sm text-slate-300 text-center mt-1 mb-3">{backend() === 'claude' ? 'שם משתמש ואווטאר שיופיעו בדירוג, בטורנירים ובאונליין. ההתקדמות נשמרת בחשבון שלך.' : 'נרשמים פעם אחת — ומתחילים לשחק עם כל מי שמחובר.'}</p>
         <PlayerForm submitLabel="✨ צור משתמש" />
-        <button className="w-full text-center text-xs text-slate-400 underline mt-3" onClick={() => usePlayers.setState({ dismissedSignup: true })}>אחר כך</button>
+        {backend() === 'claude' && <button className="w-full text-center text-xs text-slate-400 underline mt-3" onClick={() => usePlayers.setState({ dismissedSignup: true })}>אחר כך</button>}
       </Panel>
     </div>
   );
