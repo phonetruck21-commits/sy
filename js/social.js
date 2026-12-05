@@ -253,6 +253,7 @@
           this.quick = m.quick || this.quick;
           this.emoji = m.emoji || this.emoji;
           m.players.forEach((p) => this.addPlayer(p));
+          this.hall = m.hall || 1; this.onlineAll = m.online || 1;
           this.log = [];
           (m.chat || []).forEach((c) => this.pushChat(c, true));
           this.system(`ברוכים הבאים, ${m.name}! ${this.players.size ? `יש כאן עוד ${this.players.size} מבקרים.` : 'אתם הראשונים כאן היום.'} אפשר להזמין חברים לקנות ביחד מרשימת המבקרים.`);
@@ -262,6 +263,15 @@
         case 'join': this.addPlayer(m.player); this.system(`${m.player.name} נכנס/ה לחנות${m.player.pet !== 'none' ? (m.player.pet === 'dog' ? ' עם כלב' : ' עם חתול') : ''}`); break;
         case 'leave': { const p = this.players.get(m.id); if (p) this.system(`${p.info.name} יצא/ה`); this.removePlayer(m.id); break; }
         case 'player': { const p = this.players.get(m.player.id); if (p) { p.info = m.player; this.refreshLabel(p); } this.renderPeople(); break; }
+        case 'hall':
+          // עברנו לאולם של הקבוצה
+          [...this.players.keys()].forEach((id) => this.removePlayer(id));
+          m.players.forEach((p) => this.addPlayer(p));
+          this.hall = m.hall; this.onlineAll = m.online || this.onlineAll;
+          this.system(`עברתם לאולם ${m.hall}, יחד עם הקבוצה שלכם.`);
+          this.updateStatus();
+          break;
+        case 'online': this.onlineAll = m.n; this.updateStatus(); break;
         case 'tick':
           m.s.forEach(([id, x, y, z, r]) => { const p = this.players.get(id); if (p) { p.target.set(x, y, z); p.targetRy = r; } });
           break;
@@ -543,7 +553,8 @@
     },
     updateStatus() {
       const n = this.players.size + (this.online ? 1 : 0);
-      $('#hud-people-label').textContent = this.online ? `${n} בחנות${this.group ? ` · קבוצה ${this.group.code}` : ''}` : 'מבקרים';
+      const all = Math.max(n, this.onlineAll || 0);
+      $('#hud-people-label').textContent = this.online ? `${all > n ? `${all} בקניון · ${n} כאן` : `${n} בחנות`}${this.group ? ` · קבוצה ${this.group.code}` : ''}` : 'מבקרים';
       $('#live-dot').classList.toggle('on', this.online);
       this.renderQuick();
     },

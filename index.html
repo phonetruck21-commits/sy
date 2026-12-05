@@ -27,8 +27,42 @@
   <script src="js/play.js"></script>
   <script src="js/mall3d.js"></script>
   <script src="js/vrux.js"></script>
+  <script src="js/access.js"></script>
 </head>
 <body>
+  <a class="skip-link" href="#" id="skip-easy" onclick="event.preventDefault(); window.StoreA11y && window.StoreA11y.Easy.open();">דילוג לקנייה נגישה (בלי תלת-ממד)</a>
+  <p id="a11y-live" class="sr-only" aria-live="polite"></p>
+
+  <!-- נגישות: כפתור קבוע ותפריט -->
+  <button id="a11y-btn" type="button" aria-label="תפריט נגישות (Alt+A)" aria-controls="a11y-menu">
+    <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><circle cx="12" cy="4" r="2" fill="currentColor"/><path d="M5 8.5l7 1.2 7-1.2M12 9.7V14m0 0l-3.5 7M12 14l3.5 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  </button>
+  <aside id="a11y-menu" class="drawer" role="dialog" aria-labelledby="a11y-title" hidden>
+    <button class="drawer-x" type="button" aria-label="סגירת תפריט הנגישות">×</button>
+    <h2 id="a11y-title">נגישות</h2>
+    <button id="a11y-easy" class="easy-btn wide" type="button">קנייה נגישה – כל המוצרים ברשימה, בלי תלת-ממד</button>
+    <div class="a11y-opts"></div>
+    <p class="a11y-foot"><a href="accessibility.html" target="_blank" rel="noopener">הצהרת נגישות</a> · נתקלתם בבעיה? <a href="tel:0525466304">052-546-6304</a></p>
+  </aside>
+
+  <!-- קנייה נגישה -->
+  <section id="easy-shop" aria-labelledby="easy-title" hidden>
+    <header class="easy-head">
+      <h1 id="easy-title" tabindex="-1">קנייה נגישה · S.Y Mall</h1>
+      <p>כל המוצרים של משאית S.Y ושל חנויות המתחם, ברשימה אחת. מתאים לקורא מסך, למקלדת ולהגדלה. משלוח עד הבית.</p>
+      <div class="easy-tools">
+        <label class="easy-search"><span>חיפוש מוצר</span><input id="easy-search" type="search" placeholder="לדוגמה: אוזניות, מטען, פרחים"></label>
+        <button id="easy-cart" class="easy-btn" type="button" disabled>הסל ריק</button>
+        <button id="easy-seller" class="easy-btn ghost" type="button">שאלו את המוכרת</button>
+        <button id="easy-3d" class="easy-btn ghost" type="button">לחנות התלת-ממדית</button>
+        <button id="easy-close" class="easy-btn ghost" type="button">סגירה</button>
+      </div>
+      <nav id="easy-tabs" aria-label="חנויות וקטגוריות"></nav>
+      <p id="easy-count" class="easy-note" aria-live="polite"></p>
+    </header>
+    <ul id="easy-list" tabindex="-1" aria-label="מוצרים"></ul>
+  </section>
+
   <!-- מסך פתיחה -->
   <section id="intro" aria-labelledby="intro-title">
     <div class="intro-inner">
@@ -62,6 +96,7 @@
         <div class="intro-actions">
           <button id="intro-vr" class="btn" type="button" hidden>כניסה עם משקף VR</button>
           <button id="intro-enter" class="btn btn-primary" type="submit">כניסה לחנות ←</button>
+          <button id="intro-easy" class="btn" type="button">♿ קנייה נגישה (בלי תלת-ממד)</button>
         </div>
       </form>
       </div>

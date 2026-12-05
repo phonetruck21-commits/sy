@@ -351,13 +351,60 @@
     });
   }
 
+  /* ---------- קונים שמסתובבים בין חנויות המתחם: נעצרים מול חלון ראווה ומסתכלים ---------- */
+  function mallShoppers(g) {
+    const people = [
+      { avatar: 'Female_Adult_01', side: -1, z0: 5.2, pet: null },
+      { avatar: 'Male_Adult_16', side: 1, z0: -9.0, pet: ['dog', '#2b2b2b'] },
+      { avatar: 'Female_Adult_08', side: 1, z0: 1.0, pet: null },
+      { avatar: 'Male_Adult_08', side: -1, z0: -4.5, pet: null },
+      { avatar: 'Female_Child_01', side: -1, z0: -2.0, pet: ['dog', '#d8a35d'] },
+    ];
+    const STOPS = [-9.5, -5, -0.5, 5.6];
+    people.forEach((pp, i) => {
+      const p = C().person({ avatar: pp.avatar });
+      const x = pp.side * (9.6 + (i % 2) * 0.6);
+      p.object.position.set(x, 0.04, pp.z0);
+      g.add(p.object);
+      const petF = pp.pet ? (() => { const pet = C().pet(pp.pet[0], pp.pet[1]); g.add(pet.object); return C().follower(pet, (v) => v.copy(p.object.position), { offset: 0.7 }); })() : null;
+      let target = STOPS[(i + 1) % STOPS.length], pause = 1 + i, dir = 1;
+      const speed = 0.75 + (i % 3) * 0.12;
+      anims.push((dt) => {
+        let v = 0;
+        const o = p.object;
+        if (pause > 0) {
+          pause -= dt;
+          // מסתכלים על חלון הראווה
+          const face = pp.side < 0 ? -Math.PI / 2 : Math.PI / 2;
+          o.rotation.y += (Math.atan2(Math.sin(face - o.rotation.y), Math.cos(face - o.rotation.y))) * Math.min(1, dt * 3);
+          if (pause <= 0) {
+            const k = STOPS.indexOf(target);
+            let n = k + dir; if (n < 0 || n >= STOPS.length) { dir = -dir; n = k + dir; }
+            target = STOPS[n];
+          }
+        } else {
+          const dz = target - o.position.z;
+          if (Math.abs(dz) < 0.05) pause = 3 + Math.random() * 5;
+          else {
+            const step = Math.sign(dz) * Math.min(Math.abs(dz), speed * dt);
+            o.position.z += step; v = speed;
+            const want = dz > 0 ? 0 : Math.PI;
+            o.rotation.y += (Math.atan2(Math.sin(want - o.rotation.y), Math.cos(want - o.rotation.y))) * Math.min(1, dt * 6);
+          }
+        }
+        p.update(dt, v);
+        if (petF) petF.update(dt);
+      });
+    });
+  }
+
   AFRAME.registerComponent('plaza', {
     init() {
       const g = new THREE.Group();
       if (window.StoreCity) { window.StoreCity.build(g, this.el.sceneEl); OBST.push(...window.StoreCity.obstacles); }
       // ברחבה המצולמת: בלי אביזרי צעצוע (גינת כלבים, מגלשה, בלונים, בועות) – רק אנשים וכלבים אמיתיים
       if (!window.StoreCity || window.StoreCity.mode !== 'photo') { dogPark(g); kidsZone(g); meetingSpot(g); birds(g); bubbles(g); }
-      strollers(g); locals(g);
+      strollers(g); locals(g); mallShoppers(g);
       this.el.setObject3D('mesh', g);
       this.t = 0;
     },

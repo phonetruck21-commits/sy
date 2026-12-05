@@ -13,7 +13,10 @@
 const { WebSocketServer } = require('ws');
 const { PRODUCTS } = require('./js/products.js');
 
-const MAX_PLAYERS = 60;
+// אולמות: כשאולם מתמלא נפתח אולם חדש, כך שאין הגבלה על מספר המבקרים.
+// בכל אולם רואים את המבקרים וצ'אט משותף; קבוצות (משפחה וחברים) עוברות לאותו אולם.
+const HALL_SIZE = Number(process.env.LIVE_HALL_SIZE) || 40;
+const MAX_TOTAL = Number(process.env.LIVE_MAX) || 3000;
 const TICK_MS = 100;
 
 /* משפטים מוכנים (הלקוח שולח רק מזהה) */
@@ -56,13 +59,18 @@ function attach(server) {
   const wss = new WebSocketServer({ server, path: '/live', maxPayload: 8 * 1024 });
   const players = new Map(); // id -> player
   const groups = new Map();  // code -> { code, members:Set<id>, cart: {key: {qty, by:Set<name>}} }
-  const recent = [];         // הודעות אחרונות בצ'אט הכללי
+  const recentByHall = new Map(); // אולם -> הודעות אחרונות בצ'אט הכללי
+  const recentOf = (hall) => { if (!recentByHall.has(hall)) recentByHall.set(hall, []); return recentByHall.get(hall); };
+  const hallCount = (hall) => { let n = 0; players.forEach((o) => { if (o.hall === hall) n++; }); return n; };
+  const pickHall = () => { for (let h = 1; ; h++) if (hallCount(h) < HALL_SIZE) return h; };
+  const onlineTotal = () => { let n = 0; players.forEach((o) => { if (o.ready) n++; }); return n; };
   let nextId = 1;
 
   const send = (p, msg) => { if (p.ws.readyState === 1) p.ws.send(JSON.stringify(msg)); };
-  const broadcast = (msg, filter) => {
+  // שולח לכל מי שבאותו אולם (hall), או לכולם כשלא צוין אולם
+  const broadcast = (msg, filter, hall) => {
     const data = JSON.stringify(msg);
-    players.forEach((p) => { if (p.ready && p.ws.readyState === 1 && (!filter || filter(p))) p.ws.send(data); });
+    players.forEach((p) => { if (p.ready && p.ws.readyState === 1 && (hall === undefined || p.hall === hall) && (!filter || filter(p))) p.ws.send(data); });
   };
   const pub = (p) => ({ id: p.id, name: p.name, look: p.look, pet: p.pet, kid: p.kid, pos: p.pos, ry: p.ry, group: p.group });
 
@@ -92,7 +100,7 @@ function attach(server) {
     g.members.delete(p.id);
     if (!g.members.size) groups.delete(g.code);
     else { groupBroadcast(g); groupSay(g, `${p.name} יצא/ה מהקבוצה`); }
-    broadcast({ t: 'player', player: pub(p) });
+    broadcast({ t: 'player', player: pub(p) }, null, p.hall);
   }
 
   function joinGroup(p, code) {
@@ -101,11 +109,21 @@ function attach(server) {
     if (g.members.size >= 8) return send(p, { t: 'error', msg: 'הקבוצה מלאה (עד 8 חברים)' });
     if (p.group === g.code) return groupBroadcast(g);
     leaveGroup(p);
+    // עוברים לאולם של הקבוצה, כדי לראות את המשפחה והחברים
+    const other = [...g.members].map((id) => players.get(id)).find(Boolean);
+    if (other && other.hall !== p.hall) moveHall(p, other.hall);
     g.members.add(p.id);
     p.group = g.code;
     groupBroadcast(g);
     groupSay(g, `${p.name} הצטרף/ה לקבוצה 🎉`);
-    broadcast({ t: 'player', player: pub(p) });
+    broadcast({ t: 'player', player: pub(p) }, null, p.hall);
+  }
+
+  function moveHall(p, hall) {
+    broadcast({ t: 'leave', id: p.id }, null, p.hall);
+    p.hall = hall;
+    send(p, { t: 'hall', hall, online: onlineTotal(), players: [...players.values()].filter((o) => o.ready && o.id !== p.id && o.hall === hall).map(pub) });
+    broadcast({ t: 'join', player: pub(p) }, (o) => o.id !== p.id, hall);
   }
 
   function rateOk(p) {
@@ -117,8 +135,8 @@ function attach(server) {
   }
 
   wss.on('connection', (ws) => {
-    if (players.size >= MAX_PLAYERS) { ws.close(1013, 'full'); return; }
-    const p = { id: nextId++, ws, ready: false, name: 'אורח', look: {}, pet: 'none', kid: false, pos: [0, 0, 8], ry: 0, group: null, msgTimes: [], muted: new Set(), moved: false };
+    if (players.size >= MAX_TOTAL) { ws.close(1013, 'full'); return; }
+    const p = { id: nextId++, hall: pickHall(), ws, ready: false, name: 'אורח', look: {}, pet: 'none', kid: false, pos: [0, 0, 8], ry: 0, group: null, msgTimes: [], muted: new Set(), moved: false };
     players.set(p.id, p);
 
     ws.on('message', (raw) => {
@@ -145,11 +163,12 @@ function attach(server) {
         p.ready = true;
         send(p, {
           t: 'welcome', id: p.id, name: p.name,
-          players: [...players.values()].filter((o) => o.ready && o.id !== p.id).map(pub),
-          chat: p.kid ? recent.filter((c) => c.quick) : recent,
+          players: [...players.values()].filter((o) => o.ready && o.id !== p.id && o.hall === p.hall).map(pub),
+          chat: p.kid ? recentOf(p.hall).filter((c) => c.quick) : recentOf(p.hall),
+          hall: p.hall, online: onlineTotal(),
           quick: QUICK, emoji: EMOJI,
         });
-        broadcast({ t: 'join', player: pub(p) }, (o) => o.id !== p.id);
+        broadcast({ t: 'join', player: pub(p) }, (o) => o.id !== p.id, p.hall);
         return;
       }
       if (!p.ready) return;
@@ -178,20 +197,20 @@ function attach(server) {
             const g = groups.get(p.group);
             g.members.forEach((id) => { const o = players.get(id); if (o && !o.muted.has(p.id)) send(o, msg); });
           } else {
-            recent.push(msg); if (recent.length > 30) recent.shift();
+            { const rc = recentOf(p.hall); rc.push(msg); if (rc.length > 30) rc.shift(); }
             // ילדים לא מקבלים הודעות חופשיות מזרים
-            broadcast(msg, (o) => !o.muted.has(p.id) && (!o.kid || quick || o.id === p.id));
+            broadcast(msg, (o) => !o.muted.has(p.id) && (!o.kid || quick || o.id === p.id), msg.to === 'group' ? undefined : p.hall);
           }
           break;
         }
         case 'emoji': {
           if (!EMOJI.includes(m.e) || !rateOk(p)) return;
-          broadcast({ t: 'emoji', id: p.id, e: m.e }, (o) => !o.muted.has(p.id));
+          broadcast({ t: 'emoji', id: p.id, e: m.e }, (o) => !o.muted.has(p.id), p.hall);
           break;
         }
         case 'anim': {
           if (!['wave', 'dance', 'jump'].includes(m.a) || !rateOk(p)) return;
-          broadcast({ t: 'anim', id: p.id, a: m.a }, (o) => o.id !== p.id && !o.muted.has(p.id));
+          broadcast({ t: 'anim', id: p.id, a: m.a }, (o) => o.id !== p.id && !o.muted.has(p.id), p.hall);
           break;
         }
         case 'mute': { const id = Number(m.id); if (players.has(id)) p.muted.add(id); break; }
@@ -209,7 +228,7 @@ function attach(server) {
           groups.set(g.code, g);
           p.group = g.code;
           groupBroadcast(g);
-          broadcast({ t: 'player', player: pub(p) });
+          broadcast({ t: 'player', player: pub(p) }, null, p.hall);
           break;
         }
         case 'group-join': joinGroup(p, m.code); break;
@@ -220,7 +239,7 @@ function attach(server) {
           if (!p.group) {
             const g = { code: newCode(), members: new Set([p.id]), cart: {} };
             groups.set(g.code, g); p.group = g.code; groupBroadcast(g);
-            broadcast({ t: 'player', player: pub(p) });
+            broadcast({ t: 'player', player: pub(p) }, null, p.hall);
           }
           if (!rateOk(p)) return;
           send(o, { t: 'invite', from: p.id, name: p.name, code: p.group });
@@ -257,18 +276,19 @@ function attach(server) {
     ws.on('close', () => {
       leaveGroup(p);
       players.delete(p.id);
-      if (p.ready) broadcast({ t: 'leave', id: p.id });
+      if (p.ready) broadcast({ t: 'leave', id: p.id }, null, p.hall);
     });
     ws.on('error', () => {});
   });
 
   // עדכוני מיקום מרוכזים
   setInterval(() => {
-    const moved = [...players.values()].filter((p) => p.ready && p.moved);
-    if (!moved.length) return;
-    const s = moved.map((p) => { p.moved = false; return [p.id, ...p.pos, p.ry]; });
-    broadcast({ t: 'tick', s });
+    const byHall = new Map();
+    players.forEach((p) => { if (p.ready && p.moved) { p.moved = false; if (!byHall.has(p.hall)) byHall.set(p.hall, []); byHall.get(p.hall).push([p.id, ...p.pos, p.ry]); } });
+    byHall.forEach((s, hall) => broadcast({ t: 'tick', s }, null, hall));
   }, TICK_MS).unref();
+  // כמה מבקרים מחוברים בכל הקניון (לכולם, כל 10 שניות)
+  setInterval(() => { if (players.size) broadcast({ t: 'online', n: onlineTotal() }); }, 10000).unref();
 
   return { wss, players, groups };
 }
