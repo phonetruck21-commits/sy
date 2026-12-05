@@ -117,6 +117,7 @@
     <div class="hud-actions">
     <button id="hud-hunt" type="button" aria-label="חיפוש אוצרות"><span aria-hidden="true">🏆</span> <span id="hunt-count">0/5</span></button>
     <button id="hud-people" type="button" aria-label="מבקרים וקבוצה"><span class="dot" id="live-dot"></span><span id="hud-people-label">מבקרים</span></button>
+    <button id="explore-toggle" type="button" aria-pressed="false" aria-label="מצב הסתובבות: הסתרת כל הכפתורים"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>להסתובב</span></button>
     <button id="hud-sound" type="button" aria-label="צלילי רקע">🔊</button>
     <button id="hud-vr" type="button" hidden>כניסה ל-VR</button>
     <button id="hud-cart" type="button" aria-label="סל הקניות">
@@ -200,6 +201,8 @@
 
   <!-- ג'ויסטיק להליכה בנייד -->
   <div id="joystick" aria-hidden="true"><i></i></div>
+  <button id="explore-exit" type="button" hidden>✕ חזרה לקנייה</button>
+  <p id="explore-hint" hidden>ג׳ויסטיק – ללכת · גרירה על המסך – להסתכל</p>
 
   <!-- צ'אט -->
   <section id="chat" aria-label="צ׳אט" hidden>

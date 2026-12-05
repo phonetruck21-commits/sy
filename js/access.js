@@ -218,3 +218,30 @@
 
   window.StoreA11y = { prefs, apply, Easy, say, announce, openMenu };
 })();
+
+/* מצב "להסתובב": מסתיר את כל הכפתורים והחלונות, משאיר ג'ויסטיק ומסך נקי */
+(function () {
+  'use strict';
+  const $ = (s) => document.querySelector(s);
+  function set(on) {
+    document.body.classList.toggle('explore', on);
+    $('#explore-toggle').setAttribute('aria-pressed', String(on));
+    $('#explore-exit').hidden = !on;
+    const hint = $('#explore-hint');
+    hint.hidden = !on;
+    if (on) {
+      const V = window.VRStore;
+      if (V) { V.Sheet && V.Sheet.close(); V.CartDrawer && V.CartDrawer.close(); V.Catalog && V.Catalog.close(); }
+      if (window.StoreMall) { window.StoreMall.Sheet.close && window.StoreMall.Sheet.close(); }
+      clearTimeout(set.t); set.t = setTimeout(() => { hint.hidden = true; }, 4000);
+      $('#explore-exit').focus();
+    } else $('#explore-toggle').focus();
+  }
+  function init() {
+    $('#explore-toggle').addEventListener('click', () => set(!document.body.classList.contains('explore')));
+    $('#explore-exit').addEventListener('click', () => set(false));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.body.classList.contains('explore')) set(false); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+  window.StoreExplore = { set };
+})();

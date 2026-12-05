@@ -1321,6 +1321,8 @@
    * ------------------------------------------------------------------ */
   const Shelf = {
     title: '', list: [],
+    // בטלפון הפס מתחיל מקופל (שורה קטנה), כדי שהמסך יישאר פנוי להסתובב
+    collapsed: window.matchMedia && matchMedia('(max-width: 700px), (pointer: coarse)').matches,
     ZONES: {
       phones: ['טלפונים כאן', ['phones']],
       devices: ['טאבלט ושעון', ['tablets', 'wearables']],
@@ -1342,7 +1344,14 @@
       el.innerHTML = '';
       if (!this.list.length) { el.hidden = true; return; }
       el.hidden = false;
-      el.append(h('p', 'shelf-title', this.title));
+      el.classList.toggle('collapsed', this.collapsed);
+      document.body.classList.toggle('shelf-open', !this.collapsed);
+      const head = h('button', 'shelf-title'); head.type = 'button';
+      head.setAttribute('aria-expanded', String(!this.collapsed));
+      head.append(h('span', null, `${this.title} · ${this.list.length}`), h('i', null, this.collapsed ? 'הצגה ▴' : 'הסתרה ▾'));
+      head.addEventListener('click', () => { this.collapsed = !this.collapsed; this.render(); });
+      el.append(head);
+      if (this.collapsed) return;
       const row = h('div', 'shelf-row');
       this.list.forEach((p) => {
         const b = h('button', 'shelf-card'); b.type = 'button';
