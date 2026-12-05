@@ -463,7 +463,22 @@
       const M = materials();
       const g = new THREE.Group();
       buildWorld(g, M);
-      buildTruck(g, M, cfg);
+      // החלק החיצוני: מודל מקצועי מבלנדר (blender/sy_truck.py). עד שהוא נטען – הגרסה הבנויה בקוד
+      const ext = new THREE.Group();
+      buildTruck(ext, M, cfg);
+      g.add(ext);
+      if (THREE.GLTFLoader) {
+        new THREE.GLTFLoader().load('assets/models/truck/sy-truck.glb', (gltf) => {
+          gltf.scene.traverse((o) => {
+            if (!o.isMesh) return;
+            o.castShadow = true; o.receiveShadow = true;
+            [].concat(o.material).forEach((m) => { if (m.map) m.map.anisotropy = 8; if (m.transparent) o.castShadow = false; });
+          });
+          g.remove(ext);
+          g.add(gltf.scene);
+          Truck.model = gltf.scene;
+        }, undefined, (e) => console.warn('truck model', e));
+      }
       buildInterior(g, M);
       Truck.M = M;
       return g;
