@@ -544,7 +544,7 @@
     redraw() { redrawers.forEach((fn) => fn()); },
     /* נקודות עצירה לניווט: מיקום המבקר, כיוון מבט וזווית */
     VIEWS: [
-      { id: 'outside', label: 'הרחבה', x: 0, z: 8.2, yaw: 0, pitch: 0.03 },
+      { id: 'outside', label: 'רחוב הבסטות', x: 0, z: 11.6, yaw: 0, pitch: 0.02 },
       { id: 'phones', label: 'טלפונים', x: -0.25, z: 1.3, yaw: 0, pitch: -0.55 },
       { id: 'devices', label: 'טאבלט ושעון', x: -2.0, z: 1.3, yaw: 0, pitch: -0.55 },
       { id: 'accessories', label: 'אביזרים', x: -0.65, z: -0.48, yaw: 0, pitch: -0.12 },

@@ -66,3 +66,11 @@ blender -b -P blender/sy_interior.py -- --export assets/models/truck/sy-interior
 ```
 blender -b -P blender/sy_popup.py -- --export assets/models/mall/popup.glb --size 2048 --samples 64
 ```
+
+## הבסטות ברחבה (רחוב השוק)
+`sy_stall.py` בונה בסטה: דלפק מארגזי עץ, מדף אחורי, עמודי מתכת, סוכך בד משופע ושרשרת נורות – עם תאורה אפויה.
+האתר מציב 8 בסטות בשתי שורות משני צדי רחוב שמוביל אל המשאית. לכל עסק: שלט, שוליית סוכך בצבע המותג, מוצרים על הדלפק ועל המדף, ומוכר/ת מאחורי הדלפק.
+```
+blender -b -P blender/sy_stall.py -- --export assets/models/mall/stall.glb --size 2048 --samples 48
+```
+(`sy_popup.py` – גרסת "חנות פופ-אפ" הקודמת, נשארה לשימוש עתידי.)

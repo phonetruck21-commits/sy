@@ -300,8 +300,8 @@
   /* ---------- משפחות שמטיילות ברחבה (רקע בלבד) ---------- */
   function strollers(g) {
     const routes = [
-      [[-2, 6], [-6.5, 10.5], [-3.5, 11], [2, 7.5]],
-      [[3, 6.5], [7.5, 10.6], [4, 11], [1.5, 8]],
+      [[-2.5, 7.4], [-10.5, 8.0], [-3.5, 9.0], [2.0, 7.6]],
+      [[3.0, 8.6], [10.5, 8.2], [4.0, 7.2], [1.5, 8.4]],
     ];
     const families = [
       { adult: { avatar: 'Female_Adult_17' }, kid: { avatar: 'Female_Child_01' }, pet: ['dog', '#c49a6c'] },
@@ -353,43 +353,42 @@
 
   /* ---------- קונים שמסתובבים בין חנויות המתחם: נעצרים מול חלון ראווה ומסתכלים ---------- */
   function mallShoppers(g) {
+    // קונים שעוברים בין הבסטות ברחוב השוק, נעצרים מול דוכן ומסתכלים על הסחורה
     const people = [
-      { avatar: 'Female_Adult_01', side: -1, z0: 5.2, pet: null },
-      { avatar: 'Male_Adult_16', side: 1, z0: -9.0, pet: ['dog', '#2b2b2b'] },
-      { avatar: 'Female_Adult_08', side: 1, z0: 1.0, pet: null },
-      { avatar: 'Male_Adult_08', side: -1, z0: -4.5, pet: null },
-      { avatar: 'Female_Child_01', side: -1, z0: -2.0, pet: ['dog', '#d8a35d'] },
+      { avatar: 'Female_Adult_01', row: 'L', x0: -11.2 },
+      { avatar: 'Male_Adult_16', row: 'R', x0: 7.6, pet: ['dog', '#2b2b2b'] },
+      { avatar: 'Female_Adult_08', row: 'R', x0: -7.6 },
+      { avatar: 'Male_Adult_08', row: 'L', x0: 11.2 },
+      { avatar: 'Female_Child_01', row: 'L', x0: -7.6, pet: ['dog', '#d8a35d'] },
     ];
-    const STOPS = [-9.5, -5, -0.5, 5.6];
+    const STOPS = [-11.2, -7.6, 7.6, 11.2];
     people.forEach((pp, i) => {
       const p = C().person({ avatar: pp.avatar });
-      const x = pp.side * (9.6 + (i % 2) * 0.6);
-      p.object.position.set(x, 0.04, pp.z0);
+      const z = pp.row === 'L' ? 6.75 + (i % 2) * 0.25 : 9.45 - (i % 2) * 0.25;
+      p.object.position.set(pp.x0 + 0.3, 0.04, z);
       g.add(p.object);
       const petF = pp.pet ? (() => { const pet = C().pet(pp.pet[0], pp.pet[1]); g.add(pet.object); return C().follower(pet, (v) => v.copy(p.object.position), { offset: 0.7 }); })() : null;
-      let target = STOPS[(i + 1) % STOPS.length], pause = 1 + i, dir = 1;
-      const speed = 0.75 + (i % 3) * 0.12;
+      let target = pp.x0, pause = 2 + i * 1.5, dir = i % 2 ? 1 : -1;
+      const speed = 0.8 + (i % 3) * 0.12;
+      const face = pp.row === 'L' ? Math.PI : 0; // מול הבסטה
       anims.push((dt) => {
         let v = 0;
         const o = p.object;
         if (pause > 0) {
           pause -= dt;
-          // מסתכלים על חלון הראווה
-          const face = pp.side < 0 ? -Math.PI / 2 : Math.PI / 2;
-          o.rotation.y += (Math.atan2(Math.sin(face - o.rotation.y), Math.cos(face - o.rotation.y))) * Math.min(1, dt * 3);
+          o.rotation.y += Math.atan2(Math.sin(face - o.rotation.y), Math.cos(face - o.rotation.y)) * Math.min(1, dt * 3);
           if (pause <= 0) {
             const k = STOPS.indexOf(target);
             let n = k + dir; if (n < 0 || n >= STOPS.length) { dir = -dir; n = k + dir; }
             target = STOPS[n];
           }
         } else {
-          const dz = target - o.position.z;
-          if (Math.abs(dz) < 0.05) pause = 3 + Math.random() * 5;
+          const dx = target + 0.3 - o.position.x;
+          if (Math.abs(dx) < 0.05) pause = 4 + Math.random() * 6;
           else {
-            const step = Math.sign(dz) * Math.min(Math.abs(dz), speed * dt);
-            o.position.z += step; v = speed;
-            const want = dz > 0 ? 0 : Math.PI;
-            o.rotation.y += (Math.atan2(Math.sin(want - o.rotation.y), Math.cos(want - o.rotation.y))) * Math.min(1, dt * 6);
+            o.position.x += Math.sign(dx) * Math.min(Math.abs(dx), speed * dt); v = speed;
+            const want = dx > 0 ? Math.PI / 2 : -Math.PI / 2;
+            o.rotation.y += Math.atan2(Math.sin(want - o.rotation.y), Math.cos(want - o.rotation.y)) * Math.min(1, dt * 6);
           }
         }
         p.update(dt, v);

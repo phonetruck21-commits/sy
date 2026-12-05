@@ -1,4 +1,4 @@
-/* מתחם הקניות בתלת-ממד: 8 חנויות של עסקים משני צדי הרחבה.
+/* מתחם הקניות בתלת-ממד: רחוב שוק עם 8 בסטות של עסקים ברחבה, בדרך אל המשאית.
  * כל חנות: חזית זכוכית, שלט מואר בצבע המותג, ומוצרים בחלון הראווה שאפשר לקנות באותו סל.
  * מקום פנוי מציג "להשכרה" ומפנה לעמוד העסקים (merchant.html).
  * בלי שרת (תצוגה מקדימה) – מוצגות החנויות לדוגמה.
@@ -11,12 +11,13 @@
   const FONT = '"Heebo", "Segoe UI", Arial, sans-serif';
   const fmt = (n) => `${Number(n).toLocaleString('he-IL')} ₪`;
 
-  // מיקומי החנויות: צד שמאל (x שלילי) פונה ימינה, צד ימין פונה שמאלה
-  const SLOT_Z = { 1: -9.5, 2: -5, 3: -0.5, 4: 5.6 };
-  const SIDE_X = 13.6;
+  // רחוב השוק: שתי שורות של בסטות משני צדי מעבר (z≈8) שמוביל אל המשאית.
+  // L = השורה הקרובה למשאית (פונה לרחבה), R = השורה הרחוקה (פונה למשאית). המרכז (x בין -5 ל-5) פתוח להליכה אל המשאית.
+  const STALL_X = { 1: -11.2, 2: -7.6, 3: 7.6, 4: 11.2 };
+  const ROW_Z = { L: 5.3, R: 10.9 };
   const slotPose = (id) => {
-    const side = id[0] === 'L' ? -1 : 1;
-    return { x: side * SIDE_X, z: SLOT_Z[id[1]], ry: side < 0 ? Math.PI / 2 : -Math.PI / 2, side };
+    const near = id[0] === 'L';
+    return { x: STALL_X[id[1]], z: ROW_Z[id[0]], ry: near ? 0 : Math.PI, side: near ? 1 : -1 };
   };
   const SLOT_IDS = ['L1', 'L2', 'L3', 'L4', 'R1', 'R2', 'R3', 'R4'];
 
@@ -96,25 +97,6 @@
     });
   }
 
-  /* ---------- מודל החנות מבלנדר (נטען פעם אחת ומשוכפל) ---------- */
-  let popupP = null;
-  function popupModel() {
-    if (popupP) return popupP;
-    popupP = new Promise((res) => {
-      if (!THREE.GLTFLoader) return res(null);
-      new THREE.GLTFLoader().load('assets/models/mall/popup.glb', (gltf) => {
-        gltf.scene.traverse((o) => {
-          if (!o.isMesh) return;
-          const map = o.material.map;
-          if (map) { map.anisotropy = 8; map.colorSpace = THREE.SRGBColorSpace; }
-          o.material = new THREE.MeshBasicMaterial({ map, toneMapped: false });
-        });
-        res(gltf.scene);
-      }, undefined, (e) => { console.warn('popup model', e); res(null); });
-    });
-    return popupP;
-  }
-
   /* ---------- בניית חנות ---------- */
   const M = {};
   function mats() {
@@ -139,68 +121,90 @@
   }
   const box = (w, hh, d, m, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, hh, d), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; return o; };
 
+  /* ---------- בסטה (דוכן שוק) ---------- */
+  const VENDORS = ['Female_Adult_17', 'Male_Adult_09', 'Female_Adult_01', 'Male_Adult_16', 'Female_Adult_08', 'Male_Adult_08'];
+  const vendors = [];
+  let stallP = null;
+  function stallModel() {
+    if (stallP) return stallP;
+    stallP = new Promise((res) => {
+      if (!THREE.GLTFLoader) return res(null);
+      new THREE.GLTFLoader().load('assets/models/mall/stall.glb', (gltf) => {
+        gltf.scene.traverse((o) => {
+          if (!o.isMesh) return;
+          const map = o.material.map;
+          if (map) { map.anisotropy = 8; map.colorSpace = THREE.SRGBColorSpace; }
+          o.material = new THREE.MeshBasicMaterial({ map, toneMapped: false });
+          o.castShadow = true;
+        });
+        res(gltf.scene);
+      }, undefined, (e) => { console.warn('stall model', e); res(null); });
+    });
+    return stallP;
+  }
+
   function buildSlot(root, slot, plans) {
     const pose = slotPose(slot.id);
     const store = slot.status === 'open' ? slot.store : null;
     const free = !store;
-    const big = store && store.plan === 'flagship';
-    const W = big ? 4.6 : 4.2, D = 2.6, H = 3.1;
+    const W = 2.6, FRONT_H = 2.35, TOP = 0.975;
     const m = mats();
     const g = new THREE.Group();
     g.position.set(pose.x, 0, pose.z); g.rotation.y = pose.ry;
-    // מבנה החנות: מודל מבלנדר עם תאורה אפויה (blender/sy_popup.py). עד שהוא נטען – גרסה פשוטה מהקוד
+    // גרסה פשוטה עד שהמודל מבלנדר נטען
     const shell = new THREE.Group(); g.add(shell);
-    shell.add(box(W + 0.3, 0.12, D + 0.5, m.floor, 0, 0.06, -D / 2 + 0.25));
-    shell.add(box(W, H, 0.1, m.wall, 0, H / 2, -D));
-    [-1, 1].forEach((s2) => {
-      shell.add(box(0.1, H, D, m.wall, s2 * W / 2, H / 2, -D / 2));
-      shell.add(box(0.05, H + 0.02, 0.05, m.frame, s2 * (W / 2 + 0.03), H / 2, 0.02)); // עמוד חזית
-    });
-    shell.add(box(W + 0.12, 0.08, D + 0.1, m.wall, 0, H + 0.04, -D / 2));
-    shell.add(box(W + 0.12, 0.03, 0.05, m.frame, 0, H + 0.08, 0.02));
-    shell.add(box(W + 0.12, W / 7 + 0.08, 0.06, m.frame, 0, H + 0.42, 0.0));
-    if (!free) { shell.add(box(1.2, 0.9, 0.5, m.white, W / 2 - 0.8, 0.57, -0.8)); shell.add(box(1.26, 0.04, 0.56, m.wood, W / 2 - 0.8, 1.04, -0.8)); }
-    popupModel().then((tpl) => {
-      if (!tpl) return;
-      const c = tpl.clone();
-      if (W !== 4.2) c.scale.x = W / 4.2;
-      g.remove(shell); g.add(c);
-    });
-    const ceilLed = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.8, 0.12), m.led); ceilLed.rotation.x = Math.PI / 2; ceilLed.position.set(0, H - 0.02, -D * 0.55); g.add(ceilLed);
-    // פס צבע המותג בקיר הצד – נגיעה, לא קיר שלם
-    const accent = new THREE.MeshStandardMaterial({ color: free ? '#ffd21f' : store.color, roughness: 0.6 });
-    g.add(box(0.02, H - 0.6, 0.5, accent, -W / 2 + 0.06, H / 2 - 0.1, -D + 0.45));
-    // שלט: לוח לבן עם שם העסק, ופס אור מתחתיו
-    const sign = new THREE.Mesh(new THREE.PlaneGeometry(W, W / 7), new THREE.MeshBasicMaterial({ map: signTex(store, free), toneMapped: false }));
-    sign.position.set(0, H + 0.42, 0.04); g.add(sign);
-    const led = new THREE.Mesh(new THREE.BoxGeometry(W - 0.2, 0.02, 0.03), m.led); led.position.set(0, H + 0.08 + 0.02, 0.06); g.add(led);
-    // תוכן החנות
+    shell.add(box(W, 0.95, 0.6, m.wood, 0, 0.475, -0.3));
+    [-1, 1].forEach((s2) => shell.add(box(0.05, FRONT_H, 0.05, m.frame, s2 * W / 2, FRONT_H / 2, -0.05)));
+    stallModel().then((tpl) => { if (!tpl) return; g.remove(shell); g.add(tpl.clone()); });
+    // שוליית הסוכך בצבע המותג
+    const col = free ? '#ffd21f' : store.color;
+    const val = new THREE.Mesh(new THREE.PlaneGeometry(W + 0.3, 0.2), new THREE.MeshStandardMaterial({ map: valanceTex(col), transparent: true, side: THREE.DoubleSide, roughness: 0.8 }));
+    val.position.set(0, FRONT_H - 0.2, 0.41); g.add(val);
+    // שלט
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(W, W / 7.5), new THREE.MeshBasicMaterial({ map: signTex(store, free), toneMapped: false }));
+    sign.position.set(0, FRONT_H + 0.12, 0.45); g.add(sign);
     const hits = [];
     if (free) {
-      const poster = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 1.4), new THREE.MeshBasicMaterial({ map: posterTex(plans), toneMapped: false }));
-      poster.position.set(0, 1.55, -D + 0.08); g.add(poster);
-      hits.push({ local: new THREE.Vector3(0, 1.55, -D + 0.1), w: 2.0, h: 1.4, act: () => Rent.open() });
+      const poster = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.91), new THREE.MeshBasicMaterial({ map: posterTex(plans), toneMapped: false }));
+      poster.position.set(0, TOP + 0.5, -0.25); poster.rotation.x = -0.12; g.add(poster);
+      g.add(box(1.36, 0.97, 0.03, m.frame, 0, TOP + 0.5, -0.27));
+      hits.push({ local: new THREE.Vector3(0, TOP + 0.5, -0.2), w: 1.4, h: 1.0, act: () => Rent.open() });
     } else {
-      const ps = store.products.slice(0, 6);
-      const cols = Math.min(3, ps.length > 4 ? 3 : Math.max(2, ps.length));
       const loader = new THREE.TextureLoader();
+      const ps = store.products.slice(0, 6);
       ps.forEach((p, i) => {
-        const row = Math.floor(i / cols), col = i % cols;
-        const x = (col - (cols - 1) / 2) * 1.25, y = row ? 0.95 : 1.95;
-        const fr = box(0.92, 0.92, 0.05, m.white, x, y, -D + 0.1); g.add(fr);
-        g.add(box(1.0, 0.04, 0.18, m.wood, x, y - 0.74, -D + 0.14));
+        // עד 3 על הדלפק, עוד 3 על המדף העליון
+        const onCounter = i < 3;
+        const n = onCounter ? Math.min(3, ps.length) : ps.length - 3;
+        const k = onCounter ? i : i - 3;
+        const x = (k - (n - 1) / 2) * (onCounter ? 0.78 : 0.6);
+        const size = onCounter ? 0.5 : 0.34;
+        const y = onCounter ? TOP + 0.04 + size / 2 + 0.03 : 1.55 + 0.02 + size / 2;
+        const z = onCounter ? -0.12 : -1.3;
+        const card = new THREE.Group();
+        card.position.set(x, y, z); card.rotation.x = onCounter ? -0.22 : 0;
+        card.add(box(size + 0.04, size + 0.04, 0.03, m.white, 0, 0, -0.016));
         const mat = new THREE.MeshStandardMaterial({ roughness: 0.6 });
         if (p.image) loader.load(p.image, (t) => { if ('colorSpace' in t) t.colorSpace = THREE.SRGBColorSpace; mat.map = t; mat.needsUpdate = true; });
-        else mat.map = productTex(p, store.color);
-        const pic = new THREE.Mesh(new THREE.PlaneGeometry(0.82, 0.82), mat); pic.position.set(x, y, -D + 0.13); g.add(pic);
-        const tag = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 0.23), new THREE.MeshBasicMaterial({ map: tagTex(p), toneMapped: false }));
-        tag.position.set(x, y - 0.59, -D + 0.12); g.add(tag);
-        hits.push({ local: new THREE.Vector3(x, y - 0.1, -D + 0.16), w: 0.95, h: 1.2, act: () => Sheet.open(p.id) });
+        else mat.map = productTex(p, col);
+        const pic = new THREE.Mesh(new THREE.PlaneGeometry(size, size), mat); pic.position.z = 0.001; card.add(pic);
+        const tag = new THREE.Mesh(new THREE.PlaneGeometry(size + 0.04, (size + 0.04) / 4), new THREE.MeshBasicMaterial({ map: tagTex(p), toneMapped: false }));
+        tag.position.set(0, -size / 2 - (size + 0.04) / 8 - 0.01, 0.002); card.add(tag);
+        g.add(card);
+        hits.push({ local: new THREE.Vector3(x, y - 0.04, z + 0.05), w: size + 0.08, h: size + 0.2, act: () => Sheet.open(p.id) });
       });
+      // מוכר/ת מאחורי הדלפק
+      const C = window.StoreCharacters;
+      if (C && C.person) {
+        let hsh = 0; for (const ch of store.id) hsh = (hsh * 31 + ch.charCodeAt(0)) >>> 0;
+        const v = C.person({ avatar: VENDORS[hsh % VENDORS.length], idle: hsh % 2 ? 'talk' : 'look' });
+        v.object.position.set(0.35, 0, -0.85);
+        g.add(v.object);
+        vendors.push(v);
+      }
     }
     root.object3D.add(g);
     g.updateMatrixWorld(true);
-    // אזורי לחיצה (יישויות A-Frame כדי שהסמן והבקרים יזהו אותם)
     hits.forEach((ht) => {
       const e = document.createElement('a-entity');
       const wp = g.localToWorld(ht.local.clone());
@@ -212,13 +216,26 @@
       e.addEventListener('click', ht.act);
       root.appendChild(e);
     });
-    // קירות הצד חוסמים הליכה
+    // הבסטה חוסמת הליכה (דלפק, מדף ועמודים)
     const obst = window.StorePlaza && window.StorePlaza.obstacles;
     if (obst) {
-      [-1, 1].forEach((s) => { for (let d = 0.3; d < D; d += 0.6) { const p = g.localToWorld(new THREE.Vector3(s * W / 2, 0, -d)); obst.push([p.x, p.z, 0.35]); } });
-      const back = g.localToWorld(new THREE.Vector3(0, 0, -D - 0.2)); obst.push([back.x, back.z, 0.5]);
+      [-0.9, 0, 0.9].forEach((x) => { const p = g.localToWorld(new THREE.Vector3(x, 0, -0.55)); obst.push([p.x, p.z, 0.6]); });
+      [-0.9, 0, 0.9].forEach((x) => { const p = g.localToWorld(new THREE.Vector3(x, 0, -1.25)); obst.push([p.x, p.z, 0.5]); });
+      // קצה הסוכך – כדי שהמצלמה לא תיכנס לתוך הבסטה שממול
+      [-1.1, -0.4, 0.4, 1.1].forEach((x) => { const p = g.localToWorld(new THREE.Vector3(x, 0, 0.15)); obst.push([p.x, p.z, 0.45]); });
     }
     return g;
+  }
+  function valanceTex(col) {
+    return canvasTex(512, 64, (x, W, H) => {
+      x.clearRect(0, 0, W, H);
+      x.fillStyle = col;
+      x.beginPath(); x.moveTo(0, 0); x.lineTo(W, 0); x.lineTo(W, H * 0.45);
+      const n = 9, sw = W / n;
+      for (let i = n; i > 0; i--) x.quadraticCurveTo(i * sw - sw / 2, H * 1.0, (i - 1) * sw, H * 0.45);
+      x.closePath(); x.fill();
+      x.fillStyle = 'rgba(255,255,255,0.85)'; x.fillRect(0, H * 0.12, W, 3);
+    });
   }
 
   /* ---------- מוצרי המתחם בתוך הסל ---------- */
@@ -339,11 +356,13 @@
       if (slot && slot.store) V().Shelf.show(slot.store.name, slot.store.products.map((x) => Mall.product(x.id)).filter(Boolean));
       else V().Shelf.show('', []);
     }, 50);
-    // עומדים מול החזית ומסתכלים פנימה
-    V().Nav.go({ x: p.x - p.side * 3.4, z: p.z, yaw: p.side < 0 ? Math.PI / 2 : -Math.PI / 2, pitch: -0.08 });
+    // עומדים במעבר מול הבסטה ומסתכלים עליה
+    const near = slotId[0] === 'L';
+    V().Nav.go({ x: p.x, z: near ? p.z + 2.0 : p.z - 2.0, yaw: near ? 0 : Math.PI, pitch: -0.12 });
   }
 
   AFRAME.registerComponent('mall', {
+    tick(t, dt) { const s = Math.min(dt, 50) / 1000; vendors.forEach((v) => v.update(s, 0)); },
     init() {
       const build = (data) => {
         Mall.register(data);

@@ -1708,8 +1708,8 @@
       $('#intro').hidden = true;
       document.body.classList.add('in-store');
       if (vr) { scene.enterVR(); return; }
-      // נכנסים לחנות: הליכה אוטומטית מהרחבה, במעלה המדרגות, אל שולחן הטלפונים
-      setTimeout(() => Nav.go('phones', { walk: true, speed: 1.9 }), 350);
+      // מגיעים לרחבת הקניון: בתחילת רחוב הבסטות, עם המשאית בסוף הרחוב
+      setTimeout(() => Nav.go('outside', { walk: true, speed: 2.2 }), 350);
     };
     // טופס הפרופיל במסך הכניסה: שם, דמות וחיית מחמד
     const S = window.StoreSocial;
