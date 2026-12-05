@@ -121,7 +121,7 @@ function ConnectProblem({ status, error }: { status: string; error: string | nul
   return (
     <Panel className="p-4 border-amber-400/50" >
       <div data-testid="connect-problem">
-        <div className="font-black text-amber-300 text-lg">{access ? '🔒 אין גישה לחדרי האונליין' : '📶 החיבור לחדר נכשל'}</div>
+        <div className="font-black text-amber-300 text-lg">{access ? '🔒 אין גישה לחדרי האונליין' : backend() === 'none' ? '🛠️ האונליין עוד לא מחובר' : '📶 החיבור לשרת נכשל'}</div>
         {access ? (
           <>
             <p className="text-sm text-slate-300 mt-1">אונליין עובד רק למי שמחובר ל־Claude <b>וגם הוזמן לעמוד המשחק</b>. מי שנכנס רק מהקישור הפתוח יכול לשחק נגד המחשב, אבל לא להיכנס לחדרים.</p>
@@ -131,7 +131,9 @@ function ConnectProblem({ status, error }: { status: string; error: string | nul
             </ul>
           </>
         ) : (
-          <p className="text-sm text-slate-300 mt-1">אין חיבור לשרת המשחק — ייתכן שהאינטרנט חלש. נסה שוב בעוד רגע.</p>
+          backend() === 'none'
+            ? <p className="text-sm text-slate-300 mt-1">האונליין עוד לא הופעל בגרסה הזו — המשחק עדיין לא מחובר לשרת. בינתיים אפשר לשחק נגד המחשב. (לבעל המשחק: חסרים פרטי החיבור של Firebase.)</p>
+            : <p className="text-sm text-slate-300 mt-1">אין חיבור לשרת המשחק — ייתכן שהאינטרנט חלש. נסה שוב בעוד רגע.</p>
         )}
         <div className="flex items-center gap-3 mt-3">
           <Button variant="neon" size="sm" onClick={retry}>🔄 נסה שוב</Button>
