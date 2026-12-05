@@ -4,6 +4,7 @@ import { TRUCKS } from '../../data/trucks';
 import { TruckPreview } from '../../game/truck/TruckPreview';
 import { Button, Coins } from '../components/UI';
 import { AccountBadge } from '../components/AccountBadge';
+import { readPlayers, useOnline } from '../../net/onlineStore';
 
 const MENU = [
   { id: 'race-setup', icon: '🏁', label: 'התחל מירוץ', primary: true },
@@ -22,6 +23,8 @@ export function HomeScreen() {
   const stats = useProfile((s) => s.stats);
   const name = useProfile((s) => s.playerName);
   const champ = useProfile((s) => s.championship);
+  const peers = useOnline((s) => s.peers);
+  const onlineFriends = readPlayers(peers).filter((p) => !p.isMe).length;
 
   return (
     <div className="absolute inset-0 overflow-hidden" style={{ background: 'radial-gradient(ellipse at 30% 40%, #12306a 0%, #050b18 70%)' }} data-testid="home-screen">
@@ -58,6 +61,7 @@ export function HomeScreen() {
             data-testid={`menu-${m.id}`}
           >
             <span className="flex items-center gap-3"><span className="text-2xl">{m.icon}</span>{m.label}</span>
+            {m.id === 'online' && onlineFriends > 0 && <span className="text-xs bg-emerald-500 text-black rounded-full px-2 py-0.5 font-bold">🟢 {onlineFriends}</span>}
             {m.id === 'championship' && champ && !champ.finished && <span className="text-xs bg-amber-500 text-black rounded-full px-2 py-0.5">בתהליך</span>}
             <span className="opacity-60">‹</span>
           </Button>

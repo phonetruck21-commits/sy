@@ -67,7 +67,12 @@ export interface PlayerView {
   cfg: { track: TrackId; laps: number } | null;
   car: CarState | null;
   guest: boolean;
+  st: 'menu' | 'racing';
+  inv: Invite | null;
+  ans: { id: string; yes: boolean } | null;
 }
+
+export interface Invite { id: string; to: string[]; track: TrackId; laps: number; at: number }
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
 const num = (v: unknown, d = 0) => (typeof v === 'number' && isFinite(v) ? v : d);
@@ -111,7 +116,16 @@ export function readPlayer(p: Peer): PlayerView | null {
     cfg,
     car,
     guest: p.guest,
+    st: pr.st === 'racing' ? 'racing' : 'menu',
+    inv: parseInvite(pr.inv),
+    ans: (() => { const a = pr.ans as Record<string, unknown> | null | undefined; return a && typeof a.id === 'string' ? { id: a.id.slice(0, 24), yes: a.yes === true } : null; })(),
   };
+}
+
+function parseInvite(v: unknown): Invite | null {
+  const i = v as Record<string, unknown> | null | undefined;
+  if (!i || typeof i.id !== 'string' || !Array.isArray(i.to) || !(String(i.track) in TRACKS)) return null;
+  return { id: i.id.slice(0, 24), to: i.to.filter((x): x is string => typeof x === 'string').slice(0, MAX_ONLINE_PLAYERS), track: i.track as TrackId, laps: Math.max(1, Math.min(5, Math.round(num(i.laps, 2)))), at: num(i.at) };
 }
 
 export function readPlayers(peers: readonly Peer[]): PlayerView[] {
@@ -134,6 +148,9 @@ interface OnlineState {
   leave: () => Promise<void>;
   setPresence: (patch: Record<string, unknown>) => void;
   markRaceJoined: (id: string) => void;
+  /** the invite I sent and am waiting on */
+  myInvite: Invite | null;
+  setMyInvite: (i: Invite | null) => void;
 }
 
 const CODE_ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789';
@@ -193,4 +210,9 @@ export const useOnline = create<OnlineState>()((set, get) => ({
     void get().room?.presence(patch as Record<string, null>).catch(() => undefined);
   },
   markRaceJoined: (id) => set({ lastRaceId: id }),
+  myInvite: null,
+  setMyInvite: (myInvite) => {
+    set({ myInvite });
+    void get().room?.presence({ inv: myInvite as never }).catch(() => undefined);
+  },
 }));

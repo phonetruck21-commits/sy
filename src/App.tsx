@@ -15,6 +15,7 @@ import { OnlineScreen } from './ui/screens/OnlineScreen';
 import { ClubScreen } from './ui/screens/ClubScreen';
 import { ProfileScreen } from './ui/screens/ProfileScreen';
 import { PlayerCardModal, SignupModal } from './ui/components/PlayerUI';
+import { OnlineWatcher } from './ui/components/OnlineWatcher';
 import { startPlayersDirectory } from './net/players';
 import { startCloudSync } from './net/cloudSync';
 
@@ -46,6 +47,7 @@ export default function App() {
       {screen === 'profile' && <ProfileScreen />}
       {screen !== 'race' && <SignupModal />}
       <PlayerCardModal />
+      <OnlineWatcher />
       {screen === 'race' && <RaceScreen />}
       {screen === 'results' && <ResultsScreen />}
     </div>
