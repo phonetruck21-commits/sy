@@ -206,8 +206,8 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fmtD=s=>s?s.split('-').reverse().join('.'):'';
 const TAG={he:'פתרונות טכנולוגיים חכמים',en:'Smart technology solutions',ru:'Умные технологические решения',es:'Soluciones tecnológicas inteligentes',fr:'Solutions technologiques intelligentes'};
-const IDS=['scan','snap','reset','switch','ips','tv','streamer','router','card'];
-const PRE=[['scan','snap','reset','switch','ips','router','card'],['scan','tv','streamer','ips'],IDS];
+const IDS=['scan','snap','reset','switch','cams','ips','tv','streamer','router','card'];
+const PRE=[['scan','snap','reset','switch','ips','router','card'],['scan','tv','streamer','ips'],['scan','cams','ips','card'],IDS];
 const CONS=['wire','w5','w24','mesh'],STS=['ok','fixed','reconn','cleaned','check'];
 const DEVC=[['wire','.2'],['wire','.50'],['w5','.51'],['w24','.60'],['w24','.61'],['w24','.62'],['wire','.70'],['w5','.80']];
 const HEB={'כבל':'wire','5GHz':'w5','2.4GHz':'w24','דרך Mesh':'mesh','עובד':'ok','תוקן':'fixed','חובר מחדש':'reconn','נוקה':'cleaned','נוקתה':'cleaned','לבדוק':'check'};
