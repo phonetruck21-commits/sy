@@ -22,7 +22,14 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Heebo,Arial,sans-serif;overflow-x:clip}
 .sheet{max-width:1000px;margin:clamp(12px,3vw,40px) auto;background:var(--sheet);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .band{padding:clamp(20px,3.5vw,40px) max(4vw,16px)}
-.band+.band{border-top:1px solid var(--line)}
+.band+.band{border-top:1px solid var(--line)}.brand+.band{border-top:0}
+.brand{background:#05070d;color:#fff;display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;padding-block:18px;border-bottom:4px solid #ffc81e}
+.brand img{width:96px;height:96px;border-radius:12px;flex:none}
+.brand .bn{font-size:24px;font-weight:800;line-height:1.1;direction:ltr;unicode-bidi:isolate}
+.brand .bn span{color:#ffc81e}
+.brand .tl{margin:2px 0 0;color:#9fc3ff}
+.brand .ph{margin-inline-start:auto;text-align:end;font-size:15px}
+.brand .ph a{color:#ffc81e;font-weight:700;font-size:20px;text-decoration:none;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
 .top{background:var(--blue);color:#fff;display:flex;flex-wrap:wrap;gap:16px 40px;align-items:end;justify-content:space-between}
 h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0;font-weight:800;text-wrap:balance}
 h2{font-size:22px;margin:0 0 14px;font-weight:700}
@@ -66,6 +73,14 @@ code{direction:ltr;unicode-bidi:isolate;font-size:14px;background:var(--soft);pa
 </head>
 <body>
 <main class="sheet">
+  <div class="band brand">
+    <img src="logo.webp" alt="לוגו PhoneTruck S.Y">
+    <div>
+      <div class="bn">PhoneTruck <span>S.Y</span></div>
+      <p class="tl">פתרונות טכנולוגיים חכמים</p>
+    </div>
+    <div class="ph">שאולי יוסף<br><a href="tel:0525466304">052-546-6304</a></div>
+  </div>
   <header class="band top">
     <div>
       <h1>כרטיס רשת ביתית</h1>
@@ -73,8 +88,6 @@ code{direction:ltr;unicode-bidi:isolate;font-size:14px;background:var(--soft);pa
     </div>
     <div class="meta">
       <b>תאריך</b><span>06.12.2026</span>
-      <b>טכנאי</b><span>______________</span>
-      <b>טלפון</b><span>______________</span>
     </div>
   </header>
   <p class="sample">דוגמה: כל הנתונים בדף הם לדוגמה בלבד, לבית שעבר ספק.</p>
