@@ -103,6 +103,7 @@ details ul{margin:8px 0 0;padding-inline-start:20px}
 .tabs{overflow-x:auto}.tabs button{flex:1 0 auto;padding:0 10px}
 .bar{flex-wrap:wrap}@media(max-width:600px){.langs{width:100%;margin:0}.langs button{flex:1}}
 .restore{margin-top:22px;border:2px solid var(--yel);border-radius:14px;padding:4px 14px 10px}.restore h2{margin-top:10px}
+#fCats button[aria-pressed=true]{background:var(--blue);color:#fff;border-style:solid}.fst{font-size:12px;padding:1px 8px;border-radius:99px;background:var(--soft);white-space:nowrap}#fList li{align-items:flex-start}#fList small{display:block}
 .chk{display:flex;gap:10px;align-items:center;color:var(--ink);font-size:16px;min-height:44px}.chk input{width:22px;min-height:22px;margin:0}
 </style>
 </head>
@@ -174,6 +175,14 @@ details ul{margin:8px 0 0;padding-inline-start:20px}
   <p class="status" id="dlmsg" data-t="dlHint"></p>
   <div id="card"></div>
 </section>
+<section class="pane" id="v-faults" hidden>
+  <h2 data-t="fH"></h2><p class="lead" data-t="fLead"></p>
+  <div class="chips" id="fCats"></div>
+  <div class="acts"><button class="btn yel" id="fMic" hidden></button><span class="status" id="fMicSt"></span></div>
+  <textarea id="fTx" data-ph="fPh" style="min-height:140px"></textarea><p class="status" id="fPart"></p>
+  <div class="acts"><button class="btn pri" id="fSend" data-t="fSend"></button><span class="status" id="fMsg"></span></div>
+  <h2 data-t="fList"></h2><ul class="jobs" id="fList"></ul><p class="empty" id="fNone" data-t="fNone"></p>
+</section>
 <section class="pane" id="v-set" hidden>
   <h2 data-t="hSet"></h2>
   <div class="grid">
@@ -231,10 +240,10 @@ function renderPrompt(){const T=L();
   const parts=IDS.filter(id=>on.has(id));
   $('#prompt').textContent=[T.head,...parts.map((id,i)=>`${T.step} ${i+1}: `+T.M[id][2].replace('{biz}',S.biz).replace('{tech}',S.tech).replace('{phone}',S.phone)),T.tail].join('\n\n');
   $('#msg').textContent=parts.length?T.nSel(parts.length):T.selOne;ls('pt-modes',[...on])}
-function show(v){view=v;const T=L(),names=['prompt','jobs','edit','card','set'];
-  $('#tabs').innerHTML=names.map((k,i)=>`<button role="tab" data-v="${k}" aria-selected="${k===v}"${(k==='edit'||k==='card')&&!cur?' disabled':''}>${T.tabs[i]}</button>`).join('');
+function show(v){view=v;const T=L(),names=['prompt','jobs','edit','card','faults','set'];
+  $('#tabs').innerHTML=names.map((k,i)=>`<button role="tab" data-v="${k}" aria-selected="${k===v}"${(k==='edit'||k==='card')&&!cur?' disabled':''}>${k==='faults'?T.tabF:k==='set'?T.tabs[4]:T.tabs[i]}</button>`).join('');
   for(const k of names)$('#v-'+k).hidden=k!==v;
-  if(v==='card')$('#card').innerHTML=card(cur,logoData);if(v==='jobs')renderList();if(v==='edit')rows()}
+  if(v==='faults')renderFaults();if(v==='card')$('#card').innerHTML=card(cur,logoData);if(v==='jobs')renderList();if(v==='edit')rows()}
 const cname=j=>[j.cFirst,j.cLast].filter(Boolean).join(' ');
 function renderList(){const T=L(),q=($('#q').value||'').trim().toLowerCase(),dq=q.replace(/\D/g,'');
   const s=[...jobs].sort((a,b)=>(b.updated||0)-(a.updated||0)).filter(j=>!q||[cname(j),j.cId,j.place,j.isp].join(' ').toLowerCase().includes(q)||(dq&&String(j.cPhone||'').replace(/\D/g,'').includes(dq)));
@@ -305,6 +314,17 @@ $('#quick').onclick=e=>{const k=e.target.dataset.pre;if(k!==undefined){on=new Se
 $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#prompt').textContent);$('#msg').textContent=L().copied}
   catch(_){const r=document.createRange();r.selectNodeContents($('#prompt'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('#msg').textContent=L().copyFail}};
 $('#q').addEventListener('input',renderList);
+let faults=[],fCat=0,dict=null;
+function renderFaults(){const T=L();$('#fCats').innerHTML=T.fCats.map((c,i)=>`<button data-fc="${i}" aria-pressed="${i===fCat}">${esc(c)}</button>`).join('');
+  if(dict&&!dict.active())$('#fMic').textContent=T.fMic;$('#fNone').hidden=faults.length>0;
+  $('#fList').innerHTML=[...faults].sort((a,b)=>(b.created||0)-(a.created||0)).map(f=>`<li><div style="flex:1"><small>${esc(new Date(f.created||0).toLocaleDateString(S.lang))} · ${esc(T.fCats[f.cat]??'')}</small>${esc(f.text)}${f.reply?`<small style="color:var(--blue)">${esc(f.reply)}</small>`:''}</div><span class="fst">${f.status==='done'?T.fDone:T.fNew}</span></li>`).join('')}
+$('#fCats').onclick=e=>{const c=e.target.dataset.fc;if(c!==undefined){fCat=+c;renderFaults()}};
+$('#fMic').onclick=()=>{if(!dict)return;if(dict.active()){dict.stop();return}
+  dict.start().catch(err=>{$('#fMicSt').textContent=err&&err.code==='not_granted'?L().fMicNo:''})};
+$('#fSend').onclick=async()=>{const T=L();if(dict&&dict.active())await dict.stop();const text=$('#fTx').value.trim();
+  if(!text){$('#fMsg').textContent=T.fEmpty;return}if(!db){$('#fMsg').textContent=T.fNoDb;return}
+  const doc={text:text.slice(0,8000),cat:fCat,catName:I18N.he.fCats[fCat],lang:S.lang,created:Date.now(),status:'new'};
+  try{await db.collection('situations').add(doc);$('#fTx').value='';$('#fMsg').textContent=T.fSent}catch(_){$('#fMsg').textContent=T.fNoDb}};
 $('#addPf').onclick=()=>{cur.pf=cur.pf||[];cur.pf.push({name:'',ext:'',ip:'',int:'',proto:'TCP'});rows();touch()};
 document.querySelector('.restore').onclick=async e=>{const k=e.target.dataset.rs;if(!k)return;const T=L(),p=restorePrompt(k);if(!p){$('#rsMsg').textContent=T.noSnap;return}
   try{await navigator.clipboard.writeText(p);$('#rsMsg').textContent=T.rCopied}catch(_){$('#impTx').value=p;$('#impTx').closest('details').open=true;$('#impTx').select();$('#rsMsg').textContent=T.copyFail}};
@@ -338,9 +358,14 @@ $('#dl').onclick=async()=>{const T=L(),css=$('#cardcss').textContent;
 storeKey='stLocal';applyLang();
 fetch('logo.webp').then(r=>r.blob()).then(b=>new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(b)})).then(d=>{logoData=d}).catch(()=>{});
 (async()=>{try{if(!window.claude)return;
+  claude.use('dictation').then(d=>{dict=d;const b=$('#fMic');if(!d){$('#fMicSt').textContent=L().fNoMic;return}b.hidden=false;b.textContent=L().fMic;
+    d.onPartial(({text})=>{$('#fPart').textContent=text});
+    d.onFinal(({text})=>{const t=$('#fTx');t.value=t.value?t.value+text:text.trimStart()});
+    d.onState(({state})=>{const T=L();b.textContent=state==='idle'?T.fMic:T.fStop;$('#fMicSt').textContent=state==='listening'?T.fListen:'';if(state==='idle')$('#fPart').textContent=''})});
   claude.use('downloads').then(d=>{dlns=d;$('#dl').hidden=!d});
   const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(!d||!u)return;
-  const id=await u.id();if(!id)return;db=d;uid=id;storeKey='stSync';applySet();
+  db=d;d.collection('situations').onSnapshot(s=>{faults=s.docs.map(x=>x.data());if(view==='faults')renderFaults()},()=>{});
+  const id=await u.id();if(!id)return;uid=id;storeKey='stSync';applySet();
   const timer=setTimeout(()=>{storeKey='stOff';applySet()},10000);let first=true;
   col().onSnapshot(s=>{if(!s.metadata.fromCache){clearTimeout(timer);storeKey='stCloud'}
     const sd=s.docs.find(x=>x.id==='settings');if(sd&&first&&!s.metadata.fromCache){const v={...sd.data()};delete v.kind;const ch=v.lang!==S.lang;S=Object.assign(S,v);ls('pt-set',S);if(ch)applyLang();else{applySet();renderPrompt()}}
