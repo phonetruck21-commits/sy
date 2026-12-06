@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>כרטיס רשת לדוגמה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a technician's printed service card — calm, exact, trustworthy
+   IDEA: the laminated sheet you leave stuck to the router
+   PICTURE: a drawn map of the home network, internet down to each device
+   COLOUR and TYPE: white sheet, near-black ink, one cable blue; Heebo
+   LAYOUT: header strip, map, device table, changes, blank password fields */
+:root{color-scheme:light dark;
+  --bg:light-dark(#eef0f3,#0d0e18);--sheet:light-dark(#ffffff,#161827);
+  --ink:light-dark(#14110f,#eceaf2);--mute:light-dark(#5d6470,#a2a6b8);
+  --line:light-dark(#d9dde3,#2b2e44);--blue:light-dark(#1d2bd8,#8c96ff);
+  --soft:light-dark(#eef0ff,#22264a);--ok:light-dark(#1e7a46,#5fd08f);--fix:light-dark(#b35c00,#ffb257)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Heebo,Arial,sans-serif;overflow-x:clip}
+.sheet{max-width:1000px;margin:clamp(12px,3vw,40px) auto;background:var(--sheet);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.band{padding:clamp(20px,3.5vw,40px) max(4vw,16px)}
+.band+.band{border-top:1px solid var(--line)}
+.top{background:var(--blue);color:#fff;display:flex;flex-wrap:wrap;gap:16px 40px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0;font-weight:800;text-wrap:balance}
+h2{font-size:22px;margin:0 0 14px;font-weight:700}
+.top p{margin:6px 0 0;opacity:.9}
+.meta{display:grid;grid-template-columns:auto auto;gap:4px 18px;font-size:15px}
+.meta b{font-weight:500;opacity:.8}
+.sample{font-size:13px;color:var(--mute);margin:0;padding:10px max(4vw,16px);background:var(--soft)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.fact{border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.fact span{display:block;font-size:13px;color:var(--mute)}
+.fact strong{font-size:19px;white-space:nowrap}
+.fact em{font-style:normal;font-size:14px;color:var(--ok);white-space:nowrap}
+.map{width:100%;min-width:640px;height:auto;display:block}.scroll{overflow-x:auto}
+.map text{font-family:Heebo,Arial,sans-serif;fill:var(--ink)}
+.map .sub{fill:var(--mute);font-size:13px}
+.map rect{fill:var(--sheet);stroke:var(--line);stroke-width:1.5}
+.map .hub rect{fill:var(--blue);stroke:none}.map .hub text{fill:#fff}
+.map .wire{stroke:var(--ink);stroke-width:2.5;fill:none}
+.map .wifi5{stroke:var(--blue);stroke-width:2.5;fill:none;stroke-dasharray:8 6}
+.map .wifi24{stroke:var(--fix);stroke-width:2.5;fill:none;stroke-dasharray:3 5}
+.legend{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:28px;border-top:3px solid;vertical-align:middle;margin-inline-end:6px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:start;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:500}
+td.ip,td.mac{direction:ltr;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font-size:13px;padding:1px 9px;border-radius:99px;white-space:nowrap}
+.t-ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.t-fix{color:var(--fix);background:color-mix(in srgb,var(--fix) 14%,transparent)}
+code{direction:ltr;unicode-bidi:isolate;font-size:14px;background:var(--soft);padding:1px 6px;border-radius:5px;overflow-wrap:anywhere}
+.pw{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px 40px}
+.pw div{border-bottom:2px solid var(--ink);padding-bottom:30px;font-size:15px}
+.pw small{display:block;color:var(--mute);font-size:13px}
+.note{color:var(--mute);font-size:14px;margin:12px 0 0}
+.copy{font:inherit;font-size:15px;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--sheet);color:var(--ink);cursor:pointer}
+.copy:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}.stack td:empty{display:none}}
+@media print{body{background:#fff}.sheet{border:0;margin:0}.copy,.sample{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<main class="sheet">
+  <header class="band top">
+    <div>
+      <h1>כרטיס רשת ביתית</h1>
+      <p>השאירו את הכרטיס ליד הראוטר. הטכנאי הבא מתחיל מכאן.</p>
+    </div>
+    <div class="meta">
+      <b>תאריך</b><span>06.12.2026</span>
+      <b>טכנאי</b><span>______________</span>
+      <b>טלפון</b><span>______________</span>
+    </div>
+  </header>
+  <p class="sample">דוגמה: כל הנתונים בדף הם לדוגמה בלבד, לבית שעבר ספק.</p>
+
+  <section class="band">
+    <h2>החיבור בבית</h2>
+    <div class="facts">
+      <div class="fact"><span>ספק אינטרנט</span><strong>סלקום סיבים</strong></div>
+      <div class="fact"><span>ראוטר</span><strong>ראוטר הספק</strong><span>בארון התקשורת במסדרון</span></div>
+      <div class="fact"><span>כתובת ראוטר</span><strong dir="ltr">192.168.1.1</strong></div>
+      <div class="fact"><span>מהירות הורדה</span><strong dir="ltr">690 Mbps</strong> <em>לפני: 180</em></div>
+      <div class="fact"><span>זמן תגובה (ping)</span><strong dir="ltr">9 ms</strong> <em>לפני: 38</em></div>
+      <div class="fact"><span>CGNAT</span><strong>אין</strong><span>כתובת ציבורית רגילה</span></div>
+    </div>
+  </section>
+
+  <section class="band">
+    <h2>מפת הרשת</h2>
+    <div class="scroll"><svg class="map" viewBox="-10 0 935 400" role="img" aria-label="מפת הרשת: סיב, ראוטר, יחידת Mesh ומכשירי הבית">
+      <path class="wire" d="M450 76V122"/>
+      <path class="wire" d="M490 178V205H840V262M688 205V262M536 205V262"/>
+      <path class="wifi5" d="M450 178V220H384V262"/>
+      <path class="wifi24" d="M410 178V235H80V262M232 235V262"/>
+      <path class="wifi5" d="M840 318V340"/>
+      <g class="hub"><rect x="370" y="20" width="160" height="56" rx="10"/><text x="450" y="54" text-anchor="middle" font-size="18" font-weight="700">סיב / אינטרנט</text></g>
+      <g class="hub"><rect x="350" y="122" width="200" height="56" rx="10"/><text x="450" y="148" text-anchor="middle" font-size="18" font-weight="700">ראוטר</text><text x="450" y="168" text-anchor="middle" font-size="13" style="fill:#fff;opacity:.85">192.168.1.1</text></g>
+      <g id="nodes"></g>
+    </svg></div>
+    <div class="legend"><span><i style="border-color:var(--ink)"></i>כבל</span><span><i style="border-color:var(--blue);border-top-style:dashed"></i>Wi‑Fi 5GHz</span><span><i style="border-color:var(--fix);border-top-style:dotted"></i>Wi‑Fi 2.4GHz</span></div>
+  </section>
+
+  <section class="band">
+    <h2>מכשירים וכתובות קבועות</h2>
+    <table class="stack">
+      <thead><tr><th>מכשיר</th><th>מיקום</th><th>כתובת IP</th><th>MAC (סוף)</th><th>חיבור</th><th>מצב</th></tr></thead>
+      <tbody id="dev"></tbody>
+    </table>
+    <p class="note">כל הכתובות שמורות בראוטר (DHCP Reservation) ונמצאות מחוץ לטווח הרגיל ‎.100–.200.</p>
+  </section>
+
+  <section class="band">
+    <h2>מה שונה ואיך מחזירים</h2>
+    <table class="stack">
+      <thead><tr><th>שינוי</th><th>היה קודם</th><th>איך מחזירים</th></tr></thead>
+      <tbody id="chg"></tbody>
+    </table>
+    <p class="note">ניפוי הבאגים (ADB) כובה בכל המכשירים בסוף העבודה.</p>
+  </section>
+
+  <section class="band">
+    <h2>סיסמאות (למילוי בכתב יד)</h2>
+    <div class="pw">
+      <div>שם רשת Wi‑Fi<small>זהה לשם שהיה בראוטר הקודם</small></div>
+      <div>סיסמת Wi‑Fi<small>&nbsp;</small></div>
+      <div>שם משתמש לראוטר<small>&nbsp;</small></div>
+      <div>סיסמת ראוטר<small>&nbsp;</small></div>
+    </div>
+  </section>
+
+  <section class="band">
+    <h2>לטכנאי הבא</h2>
+    <p style="margin:0 0 12px">אל תאפסו בלי לבדוק קודם: השואב והדוד מחוברים ל־2.4GHz בלבד, וה־DVR של המצלמות עובד עם כתובת קבועה ‎.70 והפניית פורט 8000.</p>
+    <button class="copy" id="cp" type="button">העתק את טבלת המכשירים</button>
+  </section>
+</main>
+<script>
+{
+const dev=[
+ ["יחידת Mesh","חדר שינה","192.168.1.2","…:4C:91","כבל","עובד","ok"],
+ ["טלוויזיה Android TV","סלון","192.168.1.50","…:3A:7F","כבל","נוקתה","fix"],
+ ["סטרימר Google TV","סלון","192.168.1.51","…:E2:08","5GHz","נוקה","fix"],
+ ["טלוויזיה","חדר שינה","192.168.1.52","…:19:B4","5GHz דרך Mesh","עובד","ok"],
+ ["שואב רובוטי","מטבח","192.168.1.60","…:7D:2C","2.4GHz","חובר מחדש","fix"],
+ ["דוד חכם","מרפסת שירות","192.168.1.61","…:A0:55","2.4GHz","עובד","ok"],
+ ["DVR מצלמות","ארון תקשורת","192.168.1.70","…:C8:13","כבל","תוקן","fix"]];
+const chg=[
+ ["הראוטר של הספק הקודם הועבר למצב Access Point","ראוטר שני שחילק כתובות (NAT כפול)","בממשק הראוטר הישן: מצב עבודה ← Router"],
+ ["שם הרשת והסיסמה הועתקו לראוטר החדש","שם רשת חדש של הספק","לשנות בהגדרות Wi‑Fi בראוטר"],
+ ["ערוץ 5GHz קבוע 149","אוטומטי (עמוס, 36)","הגדרות Wi‑Fi ← ערוץ ← Auto"],
+ ["DNS ‏1.1.1.1 / 8.8.8.8","DNS של הספק","הגדרות LAN ← DNS ← אוטומטי"],
+ ["טווח כתובות הוחזר ל־192.168.1.x","‏10.0.0.x (שבר את ה־DVR)","הגדרות LAN ← DHCP"],
+ ["טלוויזיה: כובו 6 אפליקציות פרסום ויצרן","פעילות",'<code>adb shell pm enable &lt;שם החבילה&gt;</code>'],
+ ["סטרימר: אנימציות 0.5","‏1.0",'<code>settings put global window_animation_scale 1</code>']];
+const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+document.getElementById('dev').innerHTML=dev.map(d=>`<tr><td>${esc(d[0])}</td><td>${esc(d[1])}</td><td class="ip">${d[2]}</td><td class="mac">${d[3]}</td><td>${esc(d[4])}</td><td><span class="tag t-${d[6]}">${esc(d[5])}</span></td></tr>`).join('');
+document.getElementById('chg').innerHTML=chg.map(c=>`<tr><td>${esc(c[0])}</td><td>${esc(c[1])}</td><td>${c[2]}</td></tr>`).join('');
+const nodes=[[840,"Mesh",".2 · כבל"],[688,"DVR מצלמות",".70 · כבל"],[536,"טלוויזיה סלון",".50 · כבל"],[384,"סטרימר",".51"],[232,"דוד חכם",".61"],[80,"שואב",".60"]];
+let g=nodes.map(([x,n,ip])=>`<rect x="${x-70}" y="262" width="140" height="56" rx="10"/><text x="${x}" y="287" text-anchor="middle" font-size="16" font-weight="500">${n}</text><text class="sub" x="${x}" y="306" text-anchor="middle">${ip}</text>`).join('');
+g+=`<rect x="765" y="340" width="150" height="52" rx="10"/><text x="840" y="363" text-anchor="middle" font-size="15">טלוויזיה חדר שינה</text><text class="sub" x="840" y="382" text-anchor="middle">.52</text>`;
+document.getElementById('nodes').innerHTML=g;
+document.getElementById('cp').addEventListener('click',async e=>{
+  const t=['מכשיר\tמיקום\tIP\tחיבור'].concat(dev.map(d=>[d[0],d[1],d[2],d[4]].join('\t'))).join('\n');
+  try{await navigator.clipboard.writeText(t);e.target.textContent='הועתק'}catch(_){e.target.textContent='ההעתקה לא זמינה כאן'}
+});
+}
+</script>
+</body>
+</html>
