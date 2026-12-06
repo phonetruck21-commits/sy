@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>כרטיס רשת · PhoneTruck</title>
+<title>טכנאי רשת · PhoneTruck</title>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a technician's tool in the van — quick, sure, nothing extra
@@ -48,6 +48,23 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .empty{color:var(--mute);padding:24px 0;text-align:center}
 .status{font-size:13px;color:var(--mute);margin:8px 0 0}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+#v-prompt h1{font-size:clamp(26px,5vw,34px);line-height:1.1;margin:6px 0 4px}
+.lead{color:var(--mute);margin:0 0 16px}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.mode{display:flex;gap:12px;align-items:flex-start;text-align:start;font:inherit;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;min-height:44px}
+.mode[aria-pressed=true]{border-color:var(--blue);background:var(--soft)}
+.mode .ck{flex:none;width:26px;height:26px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;font-weight:800;color:#fff;margin-top:2px}
+.mode[aria-pressed=true] .ck{background:var(--blue);border-color:var(--blue)}
+.mode b{display:block;font-size:17px}.mode small{color:var(--mute);font-size:14px}
+.mode:focus-visible,.btn:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+#v-prompt .btn.yel{background:var(--yel);border-color:var(--yel);color:#111;font-weight:700;font-size:18px;min-height:54px;padding:0 26px}
+#v-prompt .out{position:sticky;bottom:0;background:var(--panel);padding:12px 0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-top:1px solid var(--line);margin-top:16px}
+.out span{color:var(--mute);font-size:14px}
+#v-prompt pre{white-space:pre-wrap;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;font:15px/1.6 Heebo,Arial,sans-serif;margin:10px 0 0;overflow-wrap:anywhere}
+details{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+summary{cursor:pointer;font-weight:700;min-height:32px}
+details ul{margin:8px 0 0;padding-inline-start:20px}
 [hidden]{display:none!important}
 </style>
 <style id="cardcss">
@@ -79,14 +96,37 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 </style>
 </head>
 <body>
-<div class="bar"><img src="logo.webp" alt=""><div><b>PhoneTruck <span>S.Y</span></b><small>כרטיס רשת ללקוח</small></div></div>
+<div class="bar"><img src="logo.webp" alt=""><div><b>PhoneTruck <span>S.Y</span></b><small>כלי טכנאי</small></div></div>
 <nav class="tabs" role="tablist">
-  <button role="tab" id="t-jobs" aria-selected="true">עבודות</button>
+  <button role="tab" id="t-prompt" aria-selected="true">פרומפט</button>
+  <button role="tab" id="t-jobs" aria-selected="false">עבודות</button>
   <button role="tab" id="t-edit" aria-selected="false" disabled>פרטים</button>
   <button role="tab" id="t-card" aria-selected="false" disabled>כרטיס</button>
 </nav>
 <main>
-<section class="pane" id="v-jobs">
+<section class="pane" id="v-prompt">
+  <h1>מה עושים היום?</h1>
+  <p class="lead">בוחרים מצבים, לוחצים "העתק", ומדביקים ב־Claude Code במחשב שמחובר לרשת של הלקוח.</p>
+  <div class="quick">
+    <button class="btn" data-pre="switch">הלקוח החליף ספק</button>
+    <button class="btn" data-pre="tv">ניקוי טלוויזיה וסטרימר</button>
+    <button class="btn" data-pre="all">הכל</button>
+  </div>
+  <div class="modes" id="modes"></div>
+  <div class="out"><button class="btn yel" id="copy">העתק פרומפט</button><span id="msg"></span></div>
+  <pre id="prompt"></pre>
+  <details>
+    <summary>איך מדליקים ניפוי באגים בטלוויזיה ובסטרימר</summary>
+    <ul>
+      <li><b>טלוויזיית אנדרואיד:</b> הגדרות ← אודות ← לוחצים 7 פעמים על "גרסת Build".</li>
+      <li><b>Google TV / Chromecast:</b> מערכת ← מידע ← לוחצים 7 פעמים על "גרסת מערכת ההפעלה".</li>
+      <li><b>Fire TV:</b> My Fire TV ← About ← לוחצים 7 פעמים על שם המכשיר.</li>
+      <li><b>Mi Box ו־Shield:</b> העדפות מכשיר ← מידע ← לוחצים 7 פעמים על "Build".</li>
+      <li>אחר כך: אפשרויות מפתחים ← ניפוי באגים (וגם ברשת, אם יש). כשמופיעה ההודעה "לאפשר ניפוי באגים?" לוחצים "אפשר".</li>
+    </ul>
+  </details>
+</section>
+<section class="pane" id="v-jobs" hidden>
   <div class="acts"><button class="btn yel" id="new">+ עבודה חדשה</button></div>
   <ul class="jobs" id="list"></ul>
   <p class="empty" id="none">עוד אין עבודות. לחצו "עבודה חדשה" כדי להתחיל כרטיס.</p>
@@ -127,6 +167,81 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 </main>
 <script>
 {
+const M=[
+{id:'scan',t:'סריקה ומיפוי',d:'ראוטר, ספק, CGNAT, כל המכשירים, NAT כפול',p:`סריקה ומיפוי (תמיד ראשון):
+- כתובת הראוטר, היצרן והדגם שלו.
+- ספק האינטרנט וסוג החיבור (סיב, נחושת או סלולרי).
+- האם יש CGNAT: להשוות את כתובת ה־WAN לכתובת הציבורית. כתובת שמתחילה ב־100.64 עד 100.127 היא CGNAT.
+- טבלת כל המכשירים ברשת: שם, יצרן לפי ה־MAC, IP, MAC, ומה כל מכשיר לדעתך. לסמן מכשירים לא מזוהים.
+- לחפש בלאגן נסתר: NAT כפול, יותר משרת DHCP אחד, התנגשויות כתובות, מכשירים עם כתובת ידנית, Mesh ומגדילי טווח ומי מחובר לאן.
+- להגיד לי אם אפשר לתקן בלי איפוס.`},
+{id:'reset',t:'לפני איפוס',d:'מה יישבר, גיבוי הגדרות ראוטר',p:`לפני איפוס:
+- רשימה של מה יישבר: שואב, דוד, מצלמות, מזגן, מדפסת, סטרימרים, הפניות פורטים, DDNS.
+- להדריך אותי לייצא קובץ גיבוי של הגדרות הראוטר ולצלם את מסכי הפורטים, ה־DHCP וה־DDNS.`},
+{id:'switch',t:'הלקוח החליף ספק',d:'ראוטר ישן, אותו שם רשת, טווח כתובות',p:`הלקוח החליף ספק:
+- האם הראוטר הישן עדיין מחובר ומחלק כתובות. אם כן: לנתק אותו או להעביר אותו למצב Access Point.
+- הטריק: לתת לראוטר החדש את אותו שם רשת ואותה סיסמה שהיו בישן, כדי שכל המכשירים יתחברו לבד. את הסיסמה אני מקליד בעצמי.
+- אם טווח הכתובות השתנה (למשל מ־192.168.1.x ל־10.0.0.x): למצוא מכשירים עם כתובת ידנית (DVR, מדפסת, NAS) ולהגיד איך לתקן, או להחזיר בראוטר החדש את הטווח הישן.
+- להכין רשימה של מה שהלך לאיבוד ולהגדיר מחדש: הפניות פורטים, DDNS, שיוכי כתובות.
+- לחבר מחדש מגדילי טווח ו־Mesh, ולבדוק אם יש ממיר ישן של הספק הקודם שתופס כתובת.
+- סיכום: טבלה של כל מכשיר: עובד, תוקן או צריך חיבור ידני.`},
+{id:'ips',t:'כתובות קבועות',d:'טלוויזיה, סטרימר, שואב, דוד, מצלמות',p:`כתובות קבועות למכשירים:
+- להציע תוכנית כתובות: ‎.50 טלוויזיה, ‎.51 סטרימר, ‎.60 שואב, ‎.61 דוד, ‎.70 מצלמות/DVR. כל כתובת מחוץ לטווח ה־DHCP הרגיל.
+- אני מבצע את השיוך בראוטר (DHCP Reservation לפי MAC), ואתה מדריך אותי צעד אחרי צעד.
+- אחרי הפעלה מחדש: לוודא שכל מכשיר קיבל את הכתובת שלו ושהוא עובד באפליקציה.`},
+{id:'tv',t:'ניקוי טלוויזיה',d:'פרסומות ואפליקציות מיותרות ב־ADB',p:`ניקוי טלוויזיה חכמה (אנדרואיד):
+- להתחבר ב־ADB. אם יש כמה מכשירים, לשאול איזה לנקות. לזהות יצרן, דגם וגרסת מערכת.
+- למצוא אפליקציות פרסומות, אפליקציות חשודות ותוכנות מיותרות של היצרן, ולהסביר בעברית פשוטה מה כל אחת עושה.
+- אפליקציות מערכת רק מכבים (pm disable-user --user 0), לא מוחקים.
+- אחרי הניקוי: להפעיל מחדש ולבדוק אם משהו התקין את עצמו שוב, ומי מתקין אותו.
+- אם מחליפים מסך בית: קודם מתקינים את החלופי ובודקים שהוא עובד. לא לשבור HDMI‑CEC, את השלט או את הקול.`},
+{id:'streamer',t:'שיפור סטרימרים',d:'Google TV, Chromecast, Fire TV, Mi Box, Shield',p:`שיפור סטרימרים (Google TV, Chromecast, Mi Box, Fire TV, Shield):
+- לבדוק זיכרון ואחסון פנויים, ומה רץ ברקע ותופס משאבים.
+- להציע לקצר אנימציות ל־0.5 (window_animation_scale, transition_animation_scale, animator_duration_scale).
+- להציע לנקות מטמון (pm trim-caches).
+- ב־Google TV: מצב "אפליקציות בלבד" או מסך בית חלופי.
+- ב־Fire TV: לכבות פרסומות, הפעלה אוטומטית של סרטונים ואיסוף נתונים.`},
+{id:'router',t:'מהירות וראוטר',d:'קליטה, ערוצים, DNS, לפני ואחרי',p:`מהירות וראוטר:
+- מהטלוויזיה (dumpsys wifi): עוצמת קליטה, מהירות חיבור, ו־2.4GHz או 5GHz.
+- מהמחשב: בדיקת מהירות ו־ping, ערוצים עמוסים של שכנים, בדיקת DNS ואם כדאי לעבור ל־1.1.1.1 או ל־8.8.8.8.
+- המלצות לראוטר: ערוץ, רוחב ערוץ, הפרדה בין 2.4GHz ל־5GHz, DNS, קושחה ומיקום.
+- שואבים ודודים לפעמים עובדים רק ב־2.4GHz: לא להשאיר אותם בלי רשת.
+- אני נכנס לממשק הראוטר בעצמי, ואתה מדריך אותי. לפני כל שינוי לרשום את ההגדרה המקורית.
+- בסוף: בדיקת מהירות חוזרת וטבלה של לפני ואחרי.`},
+{id:'card',t:'כרטיס רשת ללקוח',d:'קובץ HTML להדפסה בסוף העבודה',p:`כרטיס רשת ללקוח (בסוף):
+- ליצור קובץ HTML מסודר בעברית, שאפשר להדפיס או לשמור כ־PDF, עם: PhoneTruck S.Y, שאולי יוסף, 052-546-6304, תאריך, ספק, ראוטר ודגם, שרטוט פשוט של הרשת, טבלת מכשירים וכתובות, מה שונה ואיך מחזירים, ושדות ריקים לסיסמאות למילוי בכתב יד.
+- לא לכתוב בכרטיס שם או כתובת של הלקוח.`}];
+const HEAD=`אני טכנאי בבית של לקוח, ובעל הבית אישר לי לעבוד על הרשת ועל המכשירים. דבר איתי בעברית פשוטה.
+
+כללי ברזל, תמיד:
+- לפני כל שינוי לשאול אותי, ולרשום מה היה קודם.
+- אסור לראות, לבקש או לשמור סיסמאות. סיסמאות אני מקליד בעצמי.
+- אסור איפוס למפעל בלי אישור מפורש ממני.
+- אסור לחסום או לנתק מכשירים של הלקוח, ובמיוחד לא לגעת בדוד ובלוחות הזמנים שלו.
+- אסור לשנות הגדרות ספק (PPPoE או VLAN) או לפתוח פורטים בלי אישור.
+- אסור לגעת במה שאתה לא בטוח מה הוא עושה.
+- כלים: רק platform-tools מהאתר הרשמי של גוגל, וכלי סריקה סטנדרטיים.`;
+const TAIL=`סיום:
+- בכל מכשיר שעבדנו עליו ב־ADB: לכבות ניפוי באגים (settings put global adb_enabled 0) ולוודא שהחיבור סגור.
+- לתת לי סיכום עם פקודות להחזרה (pm enable, ערכי אנימציה מקוריים, ההגדרות הקודמות בראוטר).`;
+const PRE={switch:['scan','reset','switch','ips','router','card'],tv:['scan','tv','streamer','ips'],all:M.map(m=>m.id)};
+let on=new Set(['scan']);try{const s=JSON.parse(localStorage.getItem('pt-modes')||'null');if(Array.isArray(s))on=new Set(s)}catch(_){}
+const $=s=>document.querySelector(s);
+function render(){
+  $('#modes').innerHTML=M.map(m=>`<button class="mode" data-id="${m.id}" aria-pressed="${on.has(m.id)}"><span class="ck">${on.has(m.id)?'✓':''}</span><span><b>${m.t}</b><small>${m.d}</small></span></button>`).join('');
+  const parts=M.filter(m=>on.has(m.id));
+  $('#prompt').textContent=[HEAD,...parts.map((m,i)=>`שלב ${i+1}: ${m.p}`),TAIL].join('\n\n');
+  $('#msg').textContent=parts.length?`${parts.length} מצבים נבחרו`:'בחרו לפחות מצב אחד';
+  try{localStorage.setItem('pt-modes',JSON.stringify([...on]))}catch(_){}}
+$('#modes').onclick=e=>{const b=e.target.closest('.mode');if(!b)return;const id=b.dataset.id;on.has(id)?on.delete(id):on.add(id);render()};
+document.querySelector('.quick').onclick=e=>{const k=e.target.dataset.pre;if(k){on=new Set(PRE[k]);render()}};
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#prompt').textContent);$('#msg').textContent='הועתק. מדביקים ב־Claude Code.'}
+  catch(_){const r=document.createRange();r.selectNodeContents($('#prompt'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('#msg').textContent='ההעתקה האוטומטית חסומה כאן. הטקסט סומן, העתיקו ידנית.'}};
+render();
+}
+</script>
+<script>
+{
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -147,7 +262,7 @@ const lsLoad=()=>{try{return JSON.parse(localStorage.getItem(LS)||'[]')}catch(_)
 const lsSave=()=>{try{localStorage.setItem(LS,JSON.stringify(jobs))}catch(_){}};
 const col=()=>db.collection('data/users/'+uid);
 
-function tab(v){for(const k of['jobs','edit','card']){$('#v-'+k).hidden=k!==v;$('#t-'+k).setAttribute('aria-selected',k===v)}
+function tab(v){for(const k of['prompt','jobs','edit','card']){$('#v-'+k).hidden=k!==v;$('#t-'+k).setAttribute('aria-selected',k===v)}
   $('#t-edit').disabled=$('#t-card').disabled=!cur;if(v==='card')$('#card').innerHTML=card(cur,logoData);if(v==='jobs')renderList();scrollTo(0,0)}
 function renderList(){const s=[...jobs].sort((a,b)=>(b.updated||0)-(a.updated||0));$('#none').hidden=s.length>0;
   $('#list').innerHTML=s.map(j=>`<li><button class="open" data-id="${esc(j.id)}"><b>${esc(j.place||'עבודה ללא תיאור')}</b><small>${esc(fmtD(j.date))} · ${esc(j.isp||'ספק לא צוין')} · ${j.devices.length} מכשירים</small></button></li>`).join('')}
@@ -204,7 +319,7 @@ function card(j,logo){
 
 $('#devAdd').innerHTML=DEVP.map((d,i)=>`<button data-dp="${i}">+ ${esc(d[0])}</button>`).join('')+'<button data-dp="-1">+ אחר</button>';
 $('#chgAdd').innerHTML=CHGP.map((c,i)=>`<button data-cp="${i}">+ ${esc(c[0].split(':')[0].slice(0,26))}</button>`).join('')+'<button data-cp="-1">+ אחר</button>';
-$('#t-jobs').onclick=()=>tab('jobs');$('#t-edit').onclick=()=>tab('edit');$('#t-card').onclick=()=>tab('card');$('#toCard').onclick=()=>tab('card');
+$('#t-prompt').onclick=()=>tab('prompt');$('#t-jobs').onclick=()=>tab('jobs');$('#t-edit').onclick=()=>tab('edit');$('#t-card').onclick=()=>tab('card');$('#toCard').onclick=()=>tab('card');
 $('#new').onclick=()=>{const j=blank();jobs.push(j);open(j);touch()};
 $('#list').onclick=e=>{const b=e.target.closest('[data-id]');if(b)open(jobs.find(j=>j.id===b.dataset.id))};
 $('#del').onclick=async e=>{if(e.target.dataset.sure!=='1'){e.target.dataset.sure='1';e.target.textContent='לחצו שוב למחיקה';return}
