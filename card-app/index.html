@@ -108,6 +108,12 @@ details ul{margin:8px 0 0;padding-inline-start:20px}
 </style>
 </head>
 <body>
+<div id="lock" hidden style="position:fixed;inset:0;z-index:99;background:#05070d;color:#fff;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;padding:20px">
+  <img src="logo.webp" alt="" style="width:72px;height:72px;border-radius:12px">
+  <div id="lockMsg" style="font-size:18px"></div>
+  <input id="lockIn" type="password" inputmode="numeric" maxlength="6" style="font-size:24px;text-align:center;letter-spacing:8px;width:160px;min-height:50px;border-radius:10px;border:1px solid #2c3350;background:#121521;color:#fff">
+  <button class="btn yel" id="lockBtn" style="min-height:48px"></button>
+</div>
 <div class="bar"><img id="barLogo" src="logo.webp" alt=""><div><b id="barBiz"></b><small id="barSub"></small></div><div class="langs" id="langs"></div></div>
 <nav class="tabs" role="tablist" id="tabs"></nav>
 <main>
@@ -195,6 +201,10 @@ details ul{margin:8px 0 0;padding-inline-start:20px}
   </div>
   <label class="chk"><input type="checkbox" id="sLogo"><span data-t="showLogo"></span></label>
   <label class="chk"><input type="checkbox" id="sCust"><span data-t="showCust"></span></label>
+  <label class="chk"><input type="checkbox" id="sTeach"><span data-t="teach"></span></label>
+  <h2 data-t="pinH" style="font-size:17px"></h2>
+  <label><span data-t="pinSet"></span><input id="sPin" class="ltr" inputmode="numeric" maxlength="6" autocomplete="off"></label>
+  <h2 data-t="install" style="font-size:17px"></h2><p class="status" data-t="installNote"></p>
   <p class="status" data-t="setNote"></p>
 </section>
 </main>
@@ -202,7 +212,8 @@ details ul{margin:8px 0 0;padding-inline-start:20px}
 <script>
 {
 const $=s=>document.querySelector(s);
-const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pinHash=v=>{let h=5381;for(const c of (v+'pt'))h=((h<<5)+h+c.charCodeAt(0))>>>0;return'h'+h};
+  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fmtD=s=>s?s.split('-').reverse().join('.'):'';
 const TAG={he:'פתרונות טכנולוגיים חכמים',en:'Smart technology solutions',ru:'Умные технологические решения',es:'Soluciones tecnológicas inteligentes',fr:'Solutions technologiques intelligentes'};
@@ -212,7 +223,7 @@ const CONS=['wire','w5','w24','mesh'],STS=['ok','fixed','reconn','cleaned','chec
 const DEVC=[['wire','.2'],['wire','.50'],['w5','.51'],['w24','.60'],['w24','.61'],['w24','.62'],['wire','.70'],['w5','.80']];
 const HEB={'כבל':'wire','5GHz':'w5','2.4GHz':'w24','דרך Mesh':'mesh','עובד':'ok','תוקן':'fixed','חובר מחדש':'reconn','נוקה':'cleaned','נוקתה':'cleaned','לבדוק':'check'};
 const ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(_){return null}};
-let S=Object.assign({lang:'he',country:'IL',biz:'PhoneTruck S.Y',tagline:'',tech:'שאולי יוסף',phone:'052-546-6304',logo:true,cust:true},ls('pt-set')||{});
+let S=Object.assign({lang:'he',country:'IL',biz:'PhoneTruck S.Y',tagline:'',tech:'שאולי יוסף',phone:'052-546-6304',logo:true,cust:true,teach:true},ls('pt-set')||{});
 let on=new Set(ls('pt-modes')||['scan']),jobs=(ls('pt-cards')||[]).map(fix),cur=null,view='prompt',db=null,uid=null,dlns=null,logoData='logo.webp',saveT=null,setT=null,writing=Promise.resolve(),storeKey='stLoad';
 const L=()=>I18N[S.lang]||I18N.he;
 function fix(j){j.pf=j.pf||[];for(const d of j.devices||[]){d.con=HEB[d.con]||d.con;d.st=HEB[d.st]||d.st}const cg={'לא נבדק':'','אין':'no','יש':'yes'};if(j.cgnat in cg)j.cgnat=cg[j.cgnat];return j}
@@ -234,11 +245,11 @@ function applyLang(){const T=L();document.documentElement.lang=S.lang;document.d
 function applySet(){const T=L();$('#barBiz').innerHTML=bizHtml();$('#barSub').textContent=T.sub;$('#barLogo').hidden=!S.logo;
   $('#isps').innerHTML=(ISPS[S.country]||[]).map(x=>`<option>${esc(x)}</option>`).join('');
   for(const el of document.querySelectorAll('[data-s]'))if(document.activeElement!==el)el.value=S[el.dataset.s]||'';
-  if(document.activeElement!==$('[data-s=tagline]'))$('[data-s=tagline]').placeholder=TAG[S.lang];$('#sLogo').checked=S.logo;$('#sCust').checked=S.cust;$('#store').textContent=L()[storeKey]}
+  if(document.activeElement!==$('[data-s=tagline]'))$('[data-s=tagline]').placeholder=TAG[S.lang];$('#sLogo').checked=S.logo;$('#sCust').checked=S.cust;$('#sTeach').checked=S.teach!==false;try{$('#sPin').value=localStorage.getItem('pt-pin-plain')||''}catch(_){}$('#store').textContent=L()[storeKey]}
 function renderPrompt(){const T=L();
   $('#modes').innerHTML=IDS.map(id=>`<button class="mode" data-id="${id}" aria-pressed="${on.has(id)}"><span class="ck">${on.has(id)?'✓':''}</span><span><b>${T.M[id][0]}</b><small>${T.M[id][1]}</small></span></button>`).join('');
   const parts=IDS.filter(id=>on.has(id));
-  $('#prompt').textContent=[T.head,...parts.map((id,i)=>`${T.step} ${i+1}: `+T.M[id][2].replace('{biz}',S.biz).replace('{tech}',S.tech).replace('{phone}',S.phone)),T.tail].join('\n\n');
+  $('#prompt').textContent=[T.head+(S.teach!==false?'\n\n'+T.teachLine:''),...parts.map((id,i)=>`${T.step} ${i+1}: `+T.M[id][2].replace('{biz}',S.biz).replace('{tech}',S.tech).replace('{phone}',S.phone)),T.tail].join('\n\n');
   $('#msg').textContent=parts.length?T.nSel(parts.length):T.selOne;ls('pt-modes',[...on])}
 function show(v){view=v;const T=L(),names=['prompt','jobs','edit','card','faults','set'];
   $('#tabs').innerHTML=names.map((k,i)=>`<button role="tab" data-v="${k}" aria-selected="${k===v}"${(k==='edit'||k==='card')&&!cur?' disabled':''}>${k==='faults'?T.tabF:k==='set'?T.tabs[4]:T.tabs[i]}</button>`).join('');
@@ -267,7 +278,7 @@ function restorePrompt(kind){const T=L(),j=cur,R=T.rs,v=(l,x)=>x?`- ${l}: ${x}`:
   const dv=j.devices.filter(d=>d.mac||d.ip).map(d=>`- ${d.n||'?'}: ${d.mac||'?'} → ${d.ip||'?'} (${T.con[d.con]||d.con})`);
   const pf=(j.pf||[]).filter(p=>p.ext||p.ip).map(p=>`- ${p.name||'?'}: ${p.ext} → ${p.ip}:${p.int||p.ext} ${p.proto||'TCP'}`);
   if(!data.length&&!dv.length)return null;
-  return[R.head,R.data+':\n'+data.join('\n'),dv.length?R.devs+':\n'+dv.join('\n'):'',pf.length?R.pf+':\n'+pf.join('\n'):'',R[kind]].filter(Boolean).join('\n\n')}
+  return[R.head+(S.teach!==false?'\n\n'+T.teachLine:''),R.data+':\n'+data.join('\n'),dv.length?R.devs+':\n'+dv.join('\n'):'',pf.length?R.pf+':\n'+pf.join('\n'):'',R[kind]].filter(Boolean).join('\n\n')}
 function base(){const ip=(cur.routerIp||'192.168.1.1').split('.');ip.pop();return ip.join('.')}
 function touch(){cur.updated=Date.now();$('#saved').textContent=L().saving;clearTimeout(saveT);saveT=setTimeout(persist,700)}
 function persist(){ls('pt-cards',jobs);const j=JSON.parse(JSON.stringify(cur));if(!db||!uid){$('#saved').textContent=L().stLocal;return}
@@ -308,7 +319,7 @@ function card(j,logo){const T=L();
 $('#langs').onclick=e=>{const l=e.target.dataset.l;if(l){S.lang=l;saveSet();applyLang()}};
 $('#sLang').onchange=e=>{S.lang=e.target.value;saveSet();applyLang()};
 $('#v-set').addEventListener('input',e=>{const k=e.target.dataset.s;if(k){S[k]=e.target.value;saveSet()}});
-$('#sLogo').onchange=e=>{S.logo=e.target.checked;saveSet()};$('#sCust').onchange=e=>{S.cust=e.target.checked;saveSet()};
+$('#sLogo').onchange=e=>{S.logo=e.target.checked;saveSet()};$('#sCust').onchange=e=>{S.cust=e.target.checked;saveSet()};$('#sTeach').onchange=e=>{S.teach=e.target.checked;saveSet()};$('#sPin').oninput=e=>{const v=e.target.value.replace(/\D/g,'').slice(0,6);e.target.value=v;try{if(v.length>=4){localStorage.setItem('pt-pin',pinHash(v));localStorage.setItem('pt-pin-plain',v)}else{localStorage.removeItem('pt-pin');localStorage.removeItem('pt-pin-plain')}}catch(_){}};
 $('#tabs').onclick=e=>{const v=e.target.dataset.v;if(v&&!e.target.disabled)show(v)};
 $('#modes').onclick=e=>{const b=e.target.closest('.mode');if(!b)return;const id=b.dataset.id;on.has(id)?on.delete(id):on.add(id);renderPrompt()};
 $('#quick').onclick=e=>{const k=e.target.dataset.pre;if(k!==undefined){on=new Set(PRE[+k]);renderPrompt()}};
@@ -338,7 +349,7 @@ $('#impBtn').onclick=()=>{const T=L(),t=$('#impTx').value,a=t.indexOf('{'),b=t.l
   if(Array.isArray(d.pf))cur.pf=d.pf.slice(0,100).map(p=>({name:str(p.name),ext:str(p.ext),ip:str(p.ip),int:str(p.int),proto:['TCP','UDP','TCP/UDP'].includes(p.proto)?p.proto:'TCP'}));
   if(d.cameras&&typeof d.cameras==='object'){const c=d.cameras;cur.cameras={brand:str(c.brand),model:str(c.model),firmware:str(c.firmware),channels:str(c.channels),app:str(c.app),ports:str(c.ports),exposed:str(c.exposed),recording:str(c.recording),retentionDays:str(c.retentionDays)}}
   for(const el of document.querySelectorAll('[data-f]'))el.value=cur[el.dataset.f]??'';rows();touch();
-  $('#impMsg').textContent=T.impOk+T.nDev(cur.devices.length)+(cur.pf.length?' · '+T.hPf+': '+cur.pf.length:'')};
+  $('#impMsg').textContent=T.impOk+T.nDev(cur.devices.length)+(cur.pf.length?' · '+T.hPf+': '+cur.pf.length:'')+(cur.cameras&&cur.cameras.channels&&cur.cameras.channels!=='0'?' · '+T.camCount(cur.cameras.channels):'')};
 $('#toCard').onclick=()=>{show('card');scrollTo(0,0)};
 $('#new').onclick=()=>{const j=blank();jobs.push(j);open(j);touch()};
 $('#list').onclick=e=>{const b=e.target.closest('[data-id]');if(b)open(jobs.find(j=>j.id===b.dataset.id))};
@@ -357,6 +368,11 @@ $('#dl').onclick=async()=>{const T=L(),css=$('#cardcss').textContent;
   try{await dlns.save({filename:T.file+'-'+(cur.date||today())+'.html',data:html});$('#dlmsg').textContent=T.dlOk}
   catch(err){$('#dlmsg').textContent=err&&err.code==='declined'?T.dlNo:err&&err.code==='host_unavailable'?T.dlHost:T.dlFail}};
 
+(function(){let pin='';try{pin=localStorage.getItem('pt-pin')||''}catch(_){}if(!pin)return;
+  const lk=$('#lock'),inp=$('#lockIn'),bt=$('#lockBtn');lk.hidden=false;document.body.style.overflow='hidden';
+  const T=()=>I18N[S.lang]||I18N.he;$('#lockMsg').textContent=T().pinLock;bt.textContent=T().unlock;
+  const tryOpen=()=>{if(pinHash(inp.value)===pin){lk.hidden=true;document.body.style.overflow=''}else{$('#lockMsg').textContent=T().pinBad;inp.value='';inp.focus()}};
+  bt.onclick=tryOpen;inp.onkeydown=e=>{if(e.key==='Enter')tryOpen()};inp.focus()})();
 storeKey='stLocal';applyLang();
 fetch('logo.webp').then(r=>r.blob()).then(b=>new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(b)})).then(d=>{logoData=d}).catch(()=>{});
 (async()=>{try{if(!window.claude)return;
