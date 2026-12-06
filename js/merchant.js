@@ -5,7 +5,8 @@
   const h = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
   const fmt = (n) => `${Number(n).toLocaleString('he-IL')} ₪`;
   const TOKEN_KEY = 'symall-token';
-  const SLOT_NAMES = { L1: 'שמאל 1', L2: 'שמאל 2', L3: 'שמאל 3', L4: 'שמאל 4 (ליד הרחבה)', R1: 'ימין 1', R2: 'ימין 2', R3: 'ימין 3', R4: 'ימין 4 (ליד הרחבה)' };
+  const SLOT_NAMES = { L1: 'רחבה · שורה קרובה 1', L2: 'רחבה · שורה קרובה 2', L3: 'רחבה · שורה קרובה 3', L4: 'רחבה · שורה קרובה 4', R1: 'רחבה · שורה רחוקה 1', R2: 'רחבה · שורה רחוקה 2', R3: 'רחבה · שורה רחוקה 3', R4: 'רחבה · שורה רחוקה 4' };
+  for (let i = 1; i <= 6; i++) { SLOT_NAMES['A' + i] = `קומה 1 · שורה א׳ ${i}`; SLOT_NAMES['B' + i] = `קומה 1 · שורה ב׳ ${i}`; }
 
   async function api(url, { method = 'GET', body, token } = {}) {
     const res = await fetch(url, {
@@ -44,8 +45,8 @@
     });
   }
   function renderMap() {
-    ['L', 'R'].forEach((side) => {
-      const col = $(`#col-${side}`); col.innerHTML = '';
+    ['L', 'R', 'A', 'B'].forEach((side) => {
+      const col = $(`#col-${side}`); if (!col) return; col.innerHTML = '';
       mall.slots.filter((s) => s.id[0] === side).forEach((s) => {
         const demo = s.status === 'open' && s.store && s.store.demo;
         const free = s.status === 'free' || demo;
@@ -250,7 +251,7 @@
           { id: 'flagship', name: 'חנות דגל', price: 749, maxProducts: 150, features: ['מיקום מרכזי ושלט מואר', 'עד 150 מוצרים', 'קידום בעמוד הפתיחה', 'הזמנות ומשלוחים דרך המתחם', 'ביטול בכל חודש'] },
         ],
         categories: ['אופנה', 'אוכל ומשקאות', 'בית ועיצוב', 'ילדים וצעצועים', 'יופי וטיפוח', 'ספורט', 'חיות מחמד', 'מתנות ופרחים', 'אלקטרוניקה', 'שירותים', 'אחר'],
-        slots: ['L1', 'L2', 'L3', 'L4', 'R1', 'R2', 'R3', 'R4'].map((id) => ({ id, status: 'free' })),
+        slots: ['L1', 'L2', 'L3', 'L4', 'R1', 'R2', 'R3', 'R4', 'A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'B1', 'B2', 'B3', 'B4', 'B5', 'B6'].map((id) => ({ id, status: 'free' })),
       };
       const note = h('p', 'summary', 'זוהי תצוגה מקדימה: ההרשמה והתשלום פועלים באתר עצמו, כשהשרת של המתחם רץ.');
       $('#signup').prepend(note);

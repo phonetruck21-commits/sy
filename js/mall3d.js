@@ -15,11 +15,15 @@
   // L = השורה הקרובה למשאית (פונה לרחבה), R = השורה הרחוקה (פונה למשאית). המרכז (x בין -5 ל-5) פתוח להליכה אל המשאית.
   const STALL_X = { 1: -11.2, 2: -7.6, 3: 7.6, 4: 11.2 };
   const ROW_Z = { L: 5.3, R: 10.9 };
+  // קומה 1: אולם סגור ב-(0, 0, -60), שורה A פונה ל-+z ושורה B ל-‎-z
+  const F1_X = { 1: -8, 2: -4.8, 3: -1.6, 4: 1.6, 5: 4.8, 6: 8 };
+  const isF1 = (id) => id[0] === 'A' || id[0] === 'B';
   const slotPose = (id) => {
+    if (isF1(id)) { const a = id[0] === 'A'; return { x: F1_X[id[1]], z: -60 + (a ? -3 : 3), ry: a ? 0 : Math.PI, side: a ? 1 : -1, floor: 1 }; }
     const near = id[0] === 'L';
     return { x: STALL_X[id[1]], z: ROW_Z[id[0]], ry: near ? 0 : Math.PI, side: near ? 1 : -1 };
   };
-  const SLOT_IDS = ['L1', 'L2', 'L3', 'L4', 'R1', 'R2', 'R3', 'R4'];
+  const SLOT_IDS = ['L1', 'L2', 'L3', 'L4', 'R1', 'R2', 'R3', 'R4', 'A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'B1', 'B2', 'B3', 'B4', 'B5', 'B6'];
 
   // אותו מידע כמו בשרת – לתצוגה בלי שרת
   const DEMO = {
@@ -29,6 +33,8 @@
   [
     { id: 'demo-flowers', slot: 'L2', plan: 'store', name: 'פרחי השדרה', tagline: 'זרים טריים כל בוקר', color: '#e0457b', products: [['p1', 'זר ורדים אדומים', 189, 'זר של 15 ורדים אדומים עם עלוות אקליפטוס.', '🌹'], ['p2', 'זר פרחי שדה', 149, 'זר עונתי צבעוני, משלוח עד הבית.', '💐'], ['p3', 'עציץ סחלב', 129, 'סחלב לבן בכלי קרמיקה.', '🌸']] },
     { id: 'demo-coffee', slot: 'R2', plan: 'store', name: 'קלייה ברחבה', tagline: 'פולי קפה טריים', color: '#b7793f', products: [['p1', 'קפה אספרסו 500 גרם', 69, 'תערובת בית קלויה בינונית-כהה.', '☕'], ['p2', 'מקינטה 6 כוסות', 119, 'מקינטה אלומיניום קלאסית.', '🫖'], ['p3', 'מארז טעימות', 99, '4 זנים × 125 גרם.', '🎁']] },
+    { id: 'demo-fashion', slot: 'A2', plan: 'store', name: 'סטייל אורבני', tagline: 'אופנת רחוב ואקססוריז', color: '#6c4cf0', products: [['p1', 'כובע מצחייה', 79, 'כובע כותנה מתכוונן.', '🧢'], ['p2', 'תיק צד', 149, 'תיק צד קומפקטי ועמיד במים.', '👜'], ['p3', 'משקפי שמש', 119, 'מסגרת קלה עם הגנת UV400.', '🕶️']] },
+    { id: 'demo-home', slot: 'B4', plan: 'store', name: 'בית ונוי', tagline: 'עיצוב ומתנות לבית', color: '#2a9d8f', products: [['p1', 'נר ריחני', 59, 'נר סויה בניחוח וניל.', '🕯️'], ['p2', 'כרית נוי', 89, 'כרית פשתן 45×45.', '🛋️'], ['p3', 'עציץ קקטוס', 39, 'קקטוס קטן בכלי קרמיקה.', '🌵']] },
     { id: 'demo-toys', slot: 'L3', plan: 'kiosk', name: 'צעצועי עץ', tagline: 'משחקים שנשארים לדור הבא', color: '#3aa76d', products: [['p1', 'רכבת עץ', 159, 'רכבת עם 3 קרונות וצבעים טבעיים.', '🚂'], ['p2', 'קוביות בנייה', 89, '50 קוביות עץ מלא.', '🧱']] },
   ].forEach((d) => {
     const s = DEMO.slots.find((x) => x.id === d.slot);
@@ -337,7 +343,8 @@
       (Mall.data ? Mall.data.slots : []).forEach((s) => {
         const b = h('button', 'dir-item'); b.type = 'button';
         const sw = h('i'); sw.style.background = s.store ? s.store.color : 'transparent'; if (!s.store) sw.className = 'free';
-        const txt = h('span'); txt.append(h('b', null, s.store ? s.store.name : 'מקום פנוי להשכרה'), h('small', null, s.store ? (s.store.tagline || '') : 'פתחו כאן חנות במנוי חודשי'));
+        const floorName = isF1(s.id) ? 'קומה 1' : 'רחבה';
+        const txt = h('span'); txt.append(h('b', null, s.store ? s.store.name : 'מקום פנוי להשכרה'), h('small', null, `${floorName} · ${s.store ? (s.store.tagline || '') : 'פתחו כאן בסטה במנוי חודשי'}`));
         b.append(sw, txt);
         b.addEventListener('click', () => { this.close(); go(s.id); });
         list.append(b);
@@ -356,8 +363,8 @@
       if (slot && slot.store) V().Shelf.show(slot.store.name, slot.store.products.map((x) => Mall.product(x.id)).filter(Boolean));
       else V().Shelf.show('', []);
     }, 50);
-    // עומדים במעבר מול הבסטה ומסתכלים עליה
-    const near = slotId[0] === 'L';
+    // עומדים במעבר מול הבסטה ומסתכלים עליה (מעבר בין קומות – במעלית)
+    const near = slotId[0] === 'L' || slotId[0] === 'A';
     V().Nav.go({ x: p.x, z: near ? p.z + 2.0 : p.z - 2.0, yaw: near ? 0 : Math.PI, pitch: -0.12 });
   }
 
@@ -378,5 +385,5 @@
     },
   });
 
-  window.StoreMall = { Mall, Sheet, Directory, Rent, go, slotPose };
+  window.StoreMall = { Mall, Sheet, Directory, Rent, go, slotPose, isF1 };
 })();

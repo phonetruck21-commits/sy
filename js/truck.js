@@ -545,6 +545,7 @@
     /* נקודות עצירה לניווט: מיקום המבקר, כיוון מבט וזווית */
     VIEWS: [
       { id: 'outside', label: 'רחוב הבסטות', x: 0, z: 11.6, yaw: 0, pitch: 0.02 },
+      { id: 'floor1', label: 'קומה 1', x: -12.3, z: -60, yaw: -Math.PI / 2, pitch: 0.0, floor: 1 },
       { id: 'phones', label: 'טלפונים', x: -0.25, z: 1.3, yaw: 0, pitch: -0.55 },
       { id: 'devices', label: 'טאבלט ושעון', x: -2.0, z: 1.3, yaw: 0, pitch: -0.55 },
       { id: 'accessories', label: 'אביזרים', x: -0.65, z: -0.48, yaw: 0, pitch: -0.12 },

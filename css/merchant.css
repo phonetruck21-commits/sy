@@ -97,3 +97,9 @@ th { color: var(--muted); font-weight: 500; }
   #col-R { grid-column: 1; grid-row: 2; } #col-L { grid-column: 2; grid-row: 2; }
   .top nav a:first-child { display: none; }
 }
+.map-title { margin: 18px 0 8px; font-size: 16px; color: var(--muted); }
+.map1 { grid-template-columns: 1fr auto 1fr; }
+.map1 .map-col { grid-template-columns: repeat(3, 1fr); }
+.map-aisle { writing-mode: vertical-rl; color: var(--muted); font-size: 13px; text-align: center; }
+#col-B { grid-column: 1; grid-row: 1; } #col-A { grid-column: 3; grid-row: 1; }
+@media (max-width: 640px) { .map1 { grid-template-columns: 1fr; } .map1 .map-col { grid-template-columns: 1fr 1fr; } .map-aisle { writing-mode: horizontal-tb; } #col-B, #col-A { grid-column: 1; grid-row: auto; } }

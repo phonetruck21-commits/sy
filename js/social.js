@@ -171,7 +171,8 @@
           const inTruckBox = test.x > T.X0 - 0.3 && test.x < T.CAB_X1 + 0.2 && test.z > T.Z0 - 0.3 && test.z < T.Z1 + 0.2 && test.y < T.ROOF + 0.3;
           const inRoom = test.x > T.X0 + 0.3 && test.x < T.X1 - 0.3 && test.z > T.Z0 + 0.3 && test.y < T.ROOF - 0.35;
           const ok = (inside ? (inRoom || !inTruckBox) : !inTruckBox)
-            && !obst.some(([ox, oz, r]) => Math.hypot(test.x - ox, test.z - oz) < r && test.y < 4.5);
+            && !obst.some(([ox, oz, r]) => Math.hypot(test.x - ox, test.z - oz) < r && test.y < 4.5)
+            && (!window.StoreFloor1 || window.StoreFloor1.camOk(eye, test));
           want = d;
           if (ok) break;
         }

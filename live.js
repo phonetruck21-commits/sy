@@ -176,7 +176,7 @@ function attach(server) {
       switch (m.t) {
         case 'pos': {
           if (!Array.isArray(m.p) || m.p.length !== 3 || !m.p.every(Number.isFinite)) return;
-          p.pos = m.p.map((v) => Math.max(-40, Math.min(40, Math.round(v * 100) / 100)));
+          p.pos = m.p.map((v) => Math.max(-100, Math.min(100, Math.round(v * 100) / 100))); // כולל קומה 1 (z≈-60)
           p.ry = Number.isFinite(m.r) ? Math.round(m.r * 100) / 100 : 0;
           p.moved = true;
           break;
