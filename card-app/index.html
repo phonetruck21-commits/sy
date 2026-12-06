@@ -102,6 +102,7 @@ details ul{margin:8px 0 0;padding-inline-start:20px}
 .langs button[aria-pressed=true]{background:var(--yel);border-color:var(--yel);color:#111;font-weight:700}
 .tabs{overflow-x:auto}.tabs button{flex:1 0 auto;padding:0 10px}
 .bar{flex-wrap:wrap}@media(max-width:600px){.langs{width:100%;margin:0}.langs button{flex:1}}
+.restore{margin-top:22px;border:2px solid var(--yel);border-radius:14px;padding:4px 14px 10px}.restore h2{margin-top:10px}
 .chk{display:flex;gap:10px;align-items:center;color:var(--ink);font-size:16px;min-height:44px}.chk input{width:22px;min-height:22px;margin:0}
 </style>
 </head>
@@ -119,11 +120,19 @@ details ul{margin:8px 0 0;padding-inline-start:20px}
 </section>
 <section class="pane" id="v-jobs" hidden>
   <div class="acts"><button class="btn yel" id="new" data-t="newJob"></button></div>
+  <input id="q" type="search" data-ph="search" style="margin-bottom:8px">
   <ul class="jobs" id="list"></ul>
   <p class="empty" id="none" data-t="none"></p>
   <p class="status" id="store"></p>
 </section>
 <section class="pane" id="v-edit" hidden>
+  <h2 data-t="hCust"></h2>
+  <div class="grid">
+    <label><span data-t="cFirst"></span><input data-f="cFirst" autocomplete="off"></label>
+    <label><span data-t="cLast"></span><input data-f="cLast" autocomplete="off"></label>
+    <label><span data-t="cPhone"></span><input data-f="cPhone" class="ltr" inputmode="tel" autocomplete="off"></label>
+    <label><span data-t="cId"></span><input data-f="cId" class="ltr" autocomplete="off"></label>
+  </div>
   <h2 data-t="hHome"></h2>
   <div class="grid">
     <label><span data-t="date"></span><input type="date" data-f="date"></label>
@@ -141,6 +150,21 @@ details ul{margin:8px 0 0;padding-inline-start:20px}
   <datalist id="isps"></datalist>
   <h2 data-t="hDev"></h2><div class="chips" id="devAdd"></div><div id="devs"></div>
   <h2 data-t="hChg"></h2><div class="chips" id="chgAdd"></div><div id="chgs"></div>
+  <h2 data-t="hSnap"></h2><p class="status" data-t="snapLead" style="margin:-4px 0 10px"></p>
+  <div class="grid">
+    <label><span data-t="oldIsp"></span><input data-f="oldIsp"></label>
+    <label><span data-t="subnet"></span><input data-f="subnet" class="ltr" placeholder="192.168.1.0/24"></label>
+    <label><span data-t="dhcp"></span><input data-f="dhcp" class="ltr" placeholder="192.168.1.100-200"></label>
+    <label><span data-t="dns"></span><input data-f="dns" class="ltr"></label>
+    <label><span data-t="ssid24"></span><input data-f="ssid24" class="ltr" autocomplete="off"></label>
+    <label><span data-t="ssid5"></span><input data-f="ssid5" class="ltr" autocomplete="off"></label>
+    <label><span data-t="ch24"></span><input data-f="ch24" class="ltr" inputmode="numeric"></label>
+    <label><span data-t="ch5"></span><input data-f="ch5" class="ltr" inputmode="numeric"></label>
+  </div>
+  <h2 data-t="hPf" style="font-size:17px"></h2><div id="pfs"></div><div class="chips"><button id="addPf" data-t="addPf"></button></div>
+  <details><summary data-t="imp"></summary><textarea id="impTx" data-ph="impPh" class="ltr" style="min-height:120px;font-size:14px"></textarea><div class="acts" style="margin-top:8px"><button class="btn" id="impBtn" data-t="impBtn"></button></div><p class="status" id="impMsg"></p></details>
+  <div class="restore"><h2 data-t="hRestore"></h2><p class="status" data-t="restoreLead" style="margin:-4px 0 10px"></p>
+  <div class="acts"><button class="btn yel" data-rs="new" data-t="rNew"></button><button class="btn yel" data-rs="fiber" data-t="rFiber"></button></div><p class="status" id="rsMsg"></p></div>
   <h2 data-t="hNote"></h2><textarea data-f="note" data-ph="notePh"></textarea>
   <div class="acts" style="margin-top:16px"><button class="btn pri" id="toCard" data-t="toCard"></button><button class="btn" id="del" data-t="del"></button></div>
   <p class="status" id="saved"></p>
@@ -161,6 +185,7 @@ details ul{margin:8px 0 0;padding-inline-start:20px}
     <label><span data-t="phone"></span><input data-s="phone" class="ltr" inputmode="tel"></label>
   </div>
   <label class="chk"><input type="checkbox" id="sLogo"><span data-t="showLogo"></span></label>
+  <label class="chk"><input type="checkbox" id="sCust"><span data-t="showCust"></span></label>
   <p class="status" data-t="setNote"></p>
 </section>
 </main>
@@ -172,16 +197,16 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fmtD=s=>s?s.split('-').reverse().join('.'):'';
 const TAG={he:'פתרונות טכנולוגיים חכמים',en:'Smart technology solutions',ru:'Умные технологические решения',es:'Soluciones tecnológicas inteligentes',fr:'Solutions technologiques intelligentes'};
-const IDS=['scan','reset','switch','ips','tv','streamer','router','card'];
-const PRE=[['scan','reset','switch','ips','router','card'],['scan','tv','streamer','ips'],IDS];
+const IDS=['scan','snap','reset','switch','ips','tv','streamer','router','card'];
+const PRE=[['scan','snap','reset','switch','ips','router','card'],['scan','tv','streamer','ips'],IDS];
 const CONS=['wire','w5','w24','mesh'],STS=['ok','fixed','reconn','cleaned','check'];
 const DEVC=[['wire','.2'],['wire','.50'],['w5','.51'],['w24','.60'],['w24','.61'],['w24','.62'],['wire','.70'],['w5','.80']];
 const HEB={'כבל':'wire','5GHz':'w5','2.4GHz':'w24','דרך Mesh':'mesh','עובד':'ok','תוקן':'fixed','חובר מחדש':'reconn','נוקה':'cleaned','נוקתה':'cleaned','לבדוק':'check'};
 const ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(_){return null}};
-let S=Object.assign({lang:'he',country:'IL',biz:'PhoneTruck S.Y',tagline:'',tech:'שאולי יוסף',phone:'052-546-6304',logo:true},ls('pt-set')||{});
+let S=Object.assign({lang:'he',country:'IL',biz:'PhoneTruck S.Y',tagline:'',tech:'שאולי יוסף',phone:'052-546-6304',logo:true,cust:true},ls('pt-set')||{});
 let on=new Set(ls('pt-modes')||['scan']),jobs=(ls('pt-cards')||[]).map(fix),cur=null,view='prompt',db=null,uid=null,dlns=null,logoData='logo.webp',saveT=null,setT=null,writing=Promise.resolve(),storeKey='stLoad';
 const L=()=>I18N[S.lang]||I18N.he;
-function fix(j){for(const d of j.devices||[]){d.con=HEB[d.con]||d.con;d.st=HEB[d.st]||d.st}const cg={'לא נבדק':'','אין':'no','יש':'yes'};if(j.cgnat in cg)j.cgnat=cg[j.cgnat];return j}
+function fix(j){j.pf=j.pf||[];for(const d of j.devices||[]){d.con=HEB[d.con]||d.con;d.st=HEB[d.st]||d.st}const cg={'לא נבדק':'','אין':'no','יש':'yes'};if(j.cgnat in cg)j.cgnat=cg[j.cgnat];return j}
 const col=()=>db.collection('data/users/'+uid);
 function bizHtml(){const w=S.biz.trim().split(/\s+/);return w.length>1?esc(w.slice(0,-1).join(' '))+' <span>'+esc(w.at(-1))+'</span>':esc(S.biz)}
 
@@ -200,7 +225,7 @@ function applyLang(){const T=L();document.documentElement.lang=S.lang;document.d
 function applySet(){const T=L();$('#barBiz').innerHTML=bizHtml();$('#barSub').textContent=T.sub;$('#barLogo').hidden=!S.logo;
   $('#isps').innerHTML=(ISPS[S.country]||[]).map(x=>`<option>${esc(x)}</option>`).join('');
   for(const el of document.querySelectorAll('[data-s]'))if(document.activeElement!==el)el.value=S[el.dataset.s]||'';
-  if(document.activeElement!==$('[data-s=tagline]'))$('[data-s=tagline]').placeholder=TAG[S.lang];$('#sLogo').checked=S.logo;$('#store').textContent=L()[storeKey]}
+  if(document.activeElement!==$('[data-s=tagline]'))$('[data-s=tagline]').placeholder=TAG[S.lang];$('#sLogo').checked=S.logo;$('#sCust').checked=S.cust;$('#store').textContent=L()[storeKey]}
 function renderPrompt(){const T=L();
   $('#modes').innerHTML=IDS.map(id=>`<button class="mode" data-id="${id}" aria-pressed="${on.has(id)}"><span class="ck">${on.has(id)?'✓':''}</span><span><b>${T.M[id][0]}</b><small>${T.M[id][1]}</small></span></button>`).join('');
   const parts=IDS.filter(id=>on.has(id));
@@ -210,9 +235,12 @@ function show(v){view=v;const T=L(),names=['prompt','jobs','edit','card','set'];
   $('#tabs').innerHTML=names.map((k,i)=>`<button role="tab" data-v="${k}" aria-selected="${k===v}"${(k==='edit'||k==='card')&&!cur?' disabled':''}>${T.tabs[i]}</button>`).join('');
   for(const k of names)$('#v-'+k).hidden=k!==v;
   if(v==='card')$('#card').innerHTML=card(cur,logoData);if(v==='jobs')renderList();if(v==='edit')rows()}
-function renderList(){const T=L(),s=[...jobs].sort((a,b)=>(b.updated||0)-(a.updated||0));$('#none').hidden=s.length>0;
-  $('#list').innerHTML=s.map(j=>`<li><button class="open" data-id="${esc(j.id)}"><b>${esc(j.place||T.noPlace)}</b><small>${esc(fmtD(j.date))} · ${esc(j.isp||T.ispNone)} · ${T.nDev(j.devices.length)}</small></button></li>`).join('')}
-function blank(){return{id:'j'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),date:today(),place:'',isp:'',router:'',routerLoc:'',routerIp:'192.168.1.1',dlB:'',dlA:'',pB:'',pA:'',cgnat:'',devices:[],changes:[],note:'',updated:Date.now()}}
+const cname=j=>[j.cFirst,j.cLast].filter(Boolean).join(' ');
+function renderList(){const T=L(),q=($('#q').value||'').trim().toLowerCase(),dq=q.replace(/\D/g,'');
+  const s=[...jobs].sort((a,b)=>(b.updated||0)-(a.updated||0)).filter(j=>!q||[cname(j),j.cId,j.place,j.isp].join(' ').toLowerCase().includes(q)||(dq&&String(j.cPhone||'').replace(/\D/g,'').includes(dq)));
+  $('#none').hidden=jobs.length>0;
+  $('#list').innerHTML=s.map(j=>`<li><button class="open" data-id="${esc(j.id)}"><b>${esc(cname(j)||j.place||T.noPlace)}${j.cId?' · #'+esc(j.cId):''}</b><small>${esc(fmtD(j.date))}${j.cPhone?' · <span dir="ltr">'+esc(j.cPhone)+'</span>':''} · ${esc(j.isp||T.ispNone)} · ${T.nDev(j.devices.length)}</small></button></li>`).join('')}
+function blank(){return{id:'j'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),date:today(),place:'',isp:'',router:'',routerLoc:'',routerIp:'192.168.1.1',dlB:'',dlA:'',pB:'',pA:'',cgnat:'',devices:[],changes:[],pf:[],note:'',cFirst:'',cLast:'',cPhone:'',cId:'',oldIsp:'',subnet:'',dhcp:'',dns:'',ssid24:'',ssid5:'',ch24:'',ch5:'',updated:Date.now()}}
 function open(j){cur=j;for(const el of document.querySelectorAll('[data-f]'))el.value=j[el.dataset.f]??'';show('edit');scrollTo(0,0)}
 function sel(codes,names,v,k,i,f){return`<select data-k="${k}" data-i="${i}" data-g="${f}">${codes.map(c=>`<option value="${c}"${c===v?' selected':''}>${esc(names[c])}</option>`).join('')}</select>`}
 function rows(){if(!cur)return;const T=L(),inp=(k,i,g,v,c='')=>`<input${c} data-k="${k}" data-i="${i}" data-g="${g}" value="${esc(v)}">`;
@@ -221,7 +249,16 @@ function rows(){if(!cur)return;const T=L(),inp=(k,i,g,v,c='')=>`<input${c} data-
   <label>${T.lIp}${inp('devices',i,'ip',d.ip,' class="ltr" inputmode="decimal"')}</label><label>${T.lMac}${inp('devices',i,'mac',d.mac,' class="ltr"')}</label>
   <label>${T.lCon}${sel(CONS,T.con,d.con,'devices',i,'con')}</label><label>${T.lSt}${sel(STS,T.st,d.st,'devices',i,'st')}</label></div>`).join('');
   $('#chgs').innerHTML=cur.changes.map((c,i)=>`<div class="row"><button class="x" data-rm="changes" data-i="${i}" aria-label="${T.remove}">×</button>
-  <label>${T.lChg}${inp('changes',i,'w',c.w)}</label><label>${T.lBefore}${inp('changes',i,'b',c.b)}</label><label>${T.lRevert}${inp('changes',i,'r',c.r)}</label></div>`).join('')}
+  <label>${T.lChg}${inp('changes',i,'w',c.w)}</label><label>${T.lBefore}${inp('changes',i,'b',c.b)}</label><label>${T.lRevert}${inp('changes',i,'r',c.r)}</label></div>`).join('');
+  $('#pfs').innerHTML=(cur.pf||[]).map((p,i)=>`<div class="row"><button class="x" data-rm="pf" data-i="${i}" aria-label="${T.remove}">×</button>
+  <label>${T.pfName}${inp('pf',i,'name',p.name)}</label><label>${T.pfExt}${inp('pf',i,'ext',p.ext,' class="ltr" inputmode="numeric"')}</label><label>${T.pfIp}${inp('pf',i,'ip',p.ip,' class="ltr" inputmode="decimal"')}</label>
+  <label>${T.pfInt}${inp('pf',i,'int',p.int,' class="ltr" inputmode="numeric"')}</label><label>${T.pfProto}${sel(['TCP','UDP','TCP/UDP'],{TCP:'TCP',UDP:'UDP','TCP/UDP':'TCP/UDP'},p.proto,'pf',i,'proto')}</label></div>`).join('')}
+function restorePrompt(kind){const T=L(),j=cur,R=T.rs,v=(l,x)=>x?`- ${l}: ${x}`:'';
+  const data=[v(T.oldIsp,j.oldIsp),v(T.cRouterIp,j.routerIp),v(T.subnet,j.subnet),v(T.dhcp,j.dhcp),v(T.dns,j.dns),v(T.ssid24,j.ssid24),v(T.ssid5,j.ssid5),v(T.ch24,j.ch24),v(T.ch5,j.ch5)].filter(Boolean);
+  const dv=j.devices.filter(d=>d.mac||d.ip).map(d=>`- ${d.n||'?'}: ${d.mac||'?'} → ${d.ip||'?'} (${T.con[d.con]||d.con})`);
+  const pf=(j.pf||[]).filter(p=>p.ext||p.ip).map(p=>`- ${p.name||'?'}: ${p.ext} → ${p.ip}:${p.int||p.ext} ${p.proto||'TCP'}`);
+  if(!data.length&&!dv.length)return null;
+  return[R.head,R.data+':\n'+data.join('\n'),dv.length?R.devs+':\n'+dv.join('\n'):'',pf.length?R.pf+':\n'+pf.join('\n'):'',R[kind]].filter(Boolean).join('\n\n')}
 function base(){const ip=(cur.routerIp||'192.168.1.1').split('.');ip.pop();return ip.join('.')}
 function touch(){cur.updated=Date.now();$('#saved').textContent=L().saving;clearTimeout(saveT);saveT=setTimeout(persist,700)}
 function persist(){ls('pt-cards',jobs);const j=JSON.parse(JSON.stringify(cur));if(!db||!uid){$('#saved').textContent=L().stLocal;return}
@@ -250,7 +287,7 @@ function card(j,logo){const T=L();
   const dv=j.devices.map(d=>`<tr><td data-l="${T.lDev}">${esc(d.n)}</td><td data-l="${T.lLoc}">${esc(d.loc)}</td><td class="ip" data-l="IP">${esc(d.ip)}</td><td class="ip" data-l="MAC">${esc(d.mac)}</td><td data-l="${T.lCon}">${esc(T.con[d.con]||d.con)}</td><td data-l="${T.lSt}">${esc(T.st[d.st]||d.st)}</td></tr>`).join('');
   const ch=j.changes.map(c=>`<tr><td data-l="${T.lChg}">${esc(c.w)}</td><td data-l="${T.lBefore}">${esc(c.b)}</td><td data-l="${T.lRevert}">${esc(c.r)}</td></tr>`).join('');
   return`<article class="card" dir="${T.dir}" lang="${S.lang}"><div class="cb brand">${S.logo?`<img src="${logo}" alt="">`:''}<div><div class="bn">${bizHtml()}</div><p class="tl">${esc(S.tagline||TAG[S.lang])}</p></div><div class="ph">${esc(S.tech)}<br><b>${esc(S.phone)}</b></div></div>
-  <div class="cb head"><div><h1>${T.cTitle}</h1><div>${T.cLead}</div></div><div>${esc(fmtD(j.date))}${j.place?' · '+esc(j.place):''}</div></div>
+  <div class="cb head"><div><h1>${T.cTitle}</h1><div>${T.cLead}</div></div><div>${esc(fmtD(j.date))}${j.place?' · '+esc(j.place):''}${S.cust&&(cname(j)||j.cId)?'<br>'+T.cCust+': '+esc(cname(j))+(j.cId?' · #'+esc(j.cId):''):''}${S.cust&&j.cPhone?'<br><span dir="ltr">'+esc(j.cPhone)+'</span>':''}</div></div>
   <div class="cb"><h3>${T.cConn}</h3><div class="facts">${ftr}</div></div>
   ${j.devices.length?`<div class="cb"><h3>${T.cMap}</h3><div class="sc">${map(j)}</div><div class="leg"><span><i style="border-color:#14110f"></i>${T.con.wire}</span><span><i style="border-color:#1d2bd8;border-top-style:dashed"></i>5GHz</span><span><i style="border-color:#b35c00;border-top-style:dotted"></i>2.4GHz</span></div></div>
   <div class="cb"><h3>${T.cDevs}</h3><table class="st"><thead><tr><th>${T.lDev}</th><th>${T.lLoc}</th><th>IP</th><th>MAC</th><th>${T.lCon}</th><th>${T.lSt}</th></tr></thead><tbody>${dv}</tbody></table></div>`:''}
@@ -261,12 +298,25 @@ function card(j,logo){const T=L();
 $('#langs').onclick=e=>{const l=e.target.dataset.l;if(l){S.lang=l;saveSet();applyLang()}};
 $('#sLang').onchange=e=>{S.lang=e.target.value;saveSet();applyLang()};
 $('#v-set').addEventListener('input',e=>{const k=e.target.dataset.s;if(k){S[k]=e.target.value;saveSet()}});
-$('#sLogo').onchange=e=>{S.logo=e.target.checked;saveSet()};
+$('#sLogo').onchange=e=>{S.logo=e.target.checked;saveSet()};$('#sCust').onchange=e=>{S.cust=e.target.checked;saveSet()};
 $('#tabs').onclick=e=>{const v=e.target.dataset.v;if(v&&!e.target.disabled)show(v)};
 $('#modes').onclick=e=>{const b=e.target.closest('.mode');if(!b)return;const id=b.dataset.id;on.has(id)?on.delete(id):on.add(id);renderPrompt()};
 $('#quick').onclick=e=>{const k=e.target.dataset.pre;if(k!==undefined){on=new Set(PRE[+k]);renderPrompt()}};
 $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#prompt').textContent);$('#msg').textContent=L().copied}
   catch(_){const r=document.createRange();r.selectNodeContents($('#prompt'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('#msg').textContent=L().copyFail}};
+$('#q').addEventListener('input',renderList);
+$('#addPf').onclick=()=>{cur.pf=cur.pf||[];cur.pf.push({name:'',ext:'',ip:'',int:'',proto:'TCP'});rows();touch()};
+document.querySelector('.restore').onclick=async e=>{const k=e.target.dataset.rs;if(!k)return;const T=L(),p=restorePrompt(k);if(!p){$('#rsMsg').textContent=T.noSnap;return}
+  try{await navigator.clipboard.writeText(p);$('#rsMsg').textContent=T.rCopied}catch(_){$('#impTx').value=p;$('#impTx').closest('details').open=true;$('#impTx').select();$('#rsMsg').textContent=T.copyFail}};
+$('#impBtn').onclick=()=>{const T=L(),t=$('#impTx').value,a=t.indexOf('{'),b=t.lastIndexOf('}');let d;try{d=JSON.parse(t.slice(a,b+1))}catch(_){$('#impMsg').textContent=T.impBad;return}
+  const str=x=>x==null?'':String(x).slice(0,200);
+  cur.oldIsp=[str(d.isp),str(d.router)].filter(Boolean).join(' · ')||cur.oldIsp;if(!cur.isp)cur.isp=str(d.isp);if(!cur.router)cur.router=str(d.router);
+  for(const k of['routerIp','subnet','dhcp','dns','ssid24','ssid5','ch24','ch5'])if(d[k])cur[k]=str(d[k]);
+  let nd=0;for(const x of Array.isArray(d.devices)?d.devices.slice(0,200):[]){const mac=str(x.mac).toUpperCase(),con=CONS.includes(x.con)?x.con:'w5';
+    const ex=mac&&cur.devices.find(y=>String(y.mac).toUpperCase()===mac);if(ex){ex.ip=str(x.ip)||ex.ip;ex.con=con;if(!ex.n)ex.n=str(x.n)}else{cur.devices.push({n:str(x.n),loc:'',ip:str(x.ip),mac,con,st:'ok'});nd++}}
+  if(Array.isArray(d.pf))cur.pf=d.pf.slice(0,100).map(p=>({name:str(p.name),ext:str(p.ext),ip:str(p.ip),int:str(p.int),proto:['TCP','UDP','TCP/UDP'].includes(p.proto)?p.proto:'TCP'}));
+  for(const el of document.querySelectorAll('[data-f]'))el.value=cur[el.dataset.f]??'';rows();touch();
+  $('#impMsg').textContent=T.impOk+T.nDev(cur.devices.length)+(cur.pf.length?' · '+T.hPf+': '+cur.pf.length:'')};
 $('#toCard').onclick=()=>{show('card');scrollTo(0,0)};
 $('#new').onclick=()=>{const j=blank();jobs.push(j);open(j);touch()};
 $('#list').onclick=e=>{const b=e.target.closest('[data-id]');if(b)open(jobs.find(j=>j.id===b.dataset.id))};

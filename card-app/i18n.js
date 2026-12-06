@@ -382,3 +382,186 @@ FR:['Orange','SFR','Bouygues Telecom','Free'],
 ES:['Movistar','Vodafone','Orange','MásMóvil','Digi','Jazztel','O2'],
 DE:['Telekom','Vodafone','1&1','O2','PYUR'],
 RU:['Ростелеком','МТС','Билайн','Дом.ру','МегаФон','ТТК'],XX:[]};
+/* תוספות: פרטי לקוח, צילום מצב ושחזור */
+(function(){const X={
+he:{hCust:'פרטי לקוח',cFirst:'שם פרטי',cLast:'שם משפחה',cPhone:'טלפון לקוח',cId:'מספר לקוח',search:'חיפוש לפי שם, טלפון או מספר לקוח',showCust:'להציג את פרטי הלקוח בכרטיס',cCust:'לקוח',
+hSnap:'צילום מצב הרשת (לשחזור)',snapLead:'כך הרשת עבדה לפני השינוי. מזה בונים את השחזור.',oldIsp:'ספק / ראוטר קודם',ssid24:'שם רשת 2.4GHz',ssid5:'שם רשת 5GHz',subnet:'טווח כתובות (Subnet)',dhcp:'טווח DHCP',dns:'DNS',ch24:'ערוץ 2.4GHz',ch5:'ערוץ 5GHz',
+hPf:'הפניות פורטים',pfName:'שם',pfExt:'פורט חיצוני',pfIp:'כתובת פנימית',pfInt:'פורט פנימי',pfProto:'פרוטוקול',addPf:'+ הפניית פורט',
+imp:'ייבוא מסריקה של Claude Code',impPh:'מדביקים כאן את בלוק ה־JSON ש־Claude Code נתן בסוף הסריקה',impBtn:'ייבא',impOk:'יובא: ',impBad:'לא נמצא JSON תקין. מעתיקים את כל הבלוק שמתחיל ב־{ ונגמר ב־}.',
+hRestore:'שחזור הרשת בלחיצה',restoreLead:'בוחרים לאן משחזרים. הפרומפט מועתק, ומדביקים אותו ב־Claude Code במחשב שמחובר לרשת של הלקוח.',rNew:'שחזר לראוטר חדש של ספק',rFiber:'שחזר למודם / ראוטר סיב',rCopied:'פרומפט השחזור הועתק. מדביקים ב־Claude Code.',noSnap:'קודם ממלאים צילום מצב או מייבאים סריקה.',
+snapM:['צילום מצב לשחזור','שומר את מצב הרשת כ־JSON לאפליקציה',`צילום מצב לשחזור (לא משנים כלום, רק קוראים):
+- לאסוף: ספק, דגם ראוטר, כתובת ראוטר, טווח כתובות, טווח DHCP, DNS, שמות הרשתות (בלי סיסמאות), ערוצים, כל המכשירים עם MAC מלא וכתובת IP, וסוג החיבור שלהם.
+- הפניות פורטים: אני אכנס לראוטר ואקריא לך, או שתדריך אותי איפה לראות.
+- בסוף לתת בלוק JSON אחד בדיוק בפורמט הזה, בלי שום הסבר בתוכו:
+{"isp":"","router":"","routerIp":"","subnet":"","dhcp":"","dns":"","ssid24":"","ssid5":"","ch24":"","ch5":"","devices":[{"n":"","ip":"","mac":"","con":"wire|w5|w24|mesh"}],"pf":[{"name":"","ext":"","ip":"","int":"","proto":"TCP"}]}`],
+rs:{head:`אני טכנאי בבית של לקוח, ובעל הבית אישר לי לעבוד על הרשת. דבר איתי בעברית פשוטה.
+המטרה: להחזיר את הרשת בדיוק למצב שבו היא עבדה קודם, כך שכל המכשירים בבית יתחברו לבד, בלי לגעת בהם.
+
+כללי ברזל: לפני כל שינוי לשאול אותי ולרשום מה היה. סיסמאות אני מקליד בעצמי, ואתה לא רואה ולא שומר אותן. בלי איפוס למפעל ובלי לגעת בהגדרות PPPoE או VLAN של הספק בלי אישור.`,
+data:'נתוני הרשת הקודמת',devs:'מכשירים (MAC ← כתובת קבועה)',pf:'הפניות פורטים',
+new:`שלבים, ראוטר חדש של ספק:
+1. לזהות את הראוטר החדש (יצרן, דגם, כתובת) ולוודא שיש אינטרנט.
+2. אם הראוטר הישן עדיין מחובר ומחלק כתובות: לנתק אותו או להעביר אותו למצב Access Point, כדי שלא יהיה NAT כפול.
+3. אני נכנס לממשק הראוטר החדש, ואתה מדריך אותי מסך אחרי מסך.
+4. לשנות את כתובת הראוטר, טווח הכתובות וטווח ה־DHCP לערכים הקודמים.
+5. לתת לרשתות את אותם שמות בדיוק (2.4GHz ו־5GHz). את הסיסמה הקודמת אני מקליד. לוודא ש־2.4GHz פעיל, כי שואבים ודודים צריכים אותו.
+6. להגדיר DNS וערוצים כמו קודם.
+7. ליצור שיוך כתובת קבועה לכל MAC ברשימה.
+8. ליצור מחדש את כל הפניות הפורטים.
+9. להפעיל מחדש את הראוטר, לחכות 3 דקות ולסרוק: כל MAC מהרשימה צריך להופיע בכתובת שלו.
+10. סיכום בטבלה: מכשיר, כתובת צפויה, כתובת בפועל, עובד או לא. בשביל מה שלא חזר: להגיד לי מה לעשות.`,
+fiber:`שלבים, מודם / ראוטר סיב:
+1. לזהות מה מחובר לסיב: יחידת ONT בלבד (Bridge) או ראוטר סיב מלא, ואם יש ראוטר נוסף מאחוריו.
+2. לבחור ראוטר ראשי אחד בלבד. אם יש שניים: להעביר את השני ל־Bridge או ל־Access Point, כדי שלא יהיה NAT כפול. לפני כן לשאול אותי.
+3. אני נכנס לממשק הראוטר הראשי, ואתה מדריך אותי מסך אחרי מסך.
+4. לשנות את כתובת הראוטר, טווח הכתובות וטווח ה־DHCP לערכים הקודמים.
+5. לתת לרשתות את אותם שמות בדיוק (2.4GHz ו־5GHz). את הסיסמה הקודמת אני מקליד. לוודא ש־2.4GHz פעיל.
+6. להגדיר DNS וערוצים כמו קודם.
+7. ליצור שיוך כתובת קבועה לכל MAC ברשימה, ולהגדיר מחדש את הפניות הפורטים. אם יש CGNAT, להגיד לי שהפניות פורטים לא יעבדו בלי כתובת ציבורית מהספק.
+8. להפעיל מחדש, לחכות 3 דקות ולסרוק: כל MAC מהרשימה צריך להופיע בכתובת שלו.
+9. סיכום בטבלה: מכשיר, כתובת צפויה, כתובת בפועל, עובד או לא, ומה לעשות במה שלא חזר.`}},
+en:{hCust:'Customer details',cFirst:'First name',cLast:'Last name',cPhone:'Customer phone',cId:'Customer number',search:'Search by name, phone or customer number',showCust:'Show customer details on the card',cCust:'Customer',
+hSnap:'Network snapshot (for restore)',snapLead:'How the network worked before the change. The restore is built from this.',oldIsp:'Previous ISP / router',ssid24:'2.4GHz network name',ssid5:'5GHz network name',subnet:'Address range (subnet)',dhcp:'DHCP range',dns:'DNS',ch24:'2.4GHz channel',ch5:'5GHz channel',
+hPf:'Port forwards',pfName:'Name',pfExt:'External port',pfIp:'Internal address',pfInt:'Internal port',pfProto:'Protocol',addPf:'+ Port forward',
+imp:'Import from a Claude Code scan',impPh:'Paste the JSON block Claude Code gave at the end of the scan',impBtn:'Import',impOk:'Imported: ',impBad:'No valid JSON found. Copy the whole block from { to }.',
+hRestore:'One-click network restore',restoreLead:'Pick the target. The prompt is copied; paste it into Claude Code on a computer on the customer\'s network.',rNew:'Restore to a new ISP router',rFiber:'Restore to a fibre modem / router',rCopied:'Restore prompt copied. Paste it into Claude Code.',noSnap:'Fill in the snapshot or import a scan first.',
+snapM:['Snapshot for restore','Saves the network state as JSON for the app',`Snapshot for restore (read only, change nothing):
+- Collect: ISP, router model, router address, address range, DHCP range, DNS, network names (no passwords), channels, every device with full MAC and IP address, and its connection type.
+- Port forwards: I'll log in and read them to you, or guide me to where they are.
+- At the end give exactly one JSON block in this format, with no explanation inside it:
+{"isp":"","router":"","routerIp":"","subnet":"","dhcp":"","dns":"","ssid24":"","ssid5":"","ch24":"","ch5":"","devices":[{"n":"","ip":"","mac":"","con":"wire|w5|w24|mesh"}],"pf":[{"name":"","ext":"","ip":"","int":"","proto":"TCP"}]}`],
+rs:{head:`I am a technician at a customer's home, and the homeowner has authorised me to work on the network. Talk to me in plain English.
+Goal: put the network back exactly as it worked before, so every device in the home reconnects by itself without being touched.
+
+Ground rules: ask me before every change and note what it was. I type passwords myself; you never see or store them. No factory reset and no changes to the ISP's PPPoE or VLAN settings without approval.`,
+data:'Previous network data',devs:'Devices (MAC → fixed address)',pf:'Port forwards',
+new:`Steps, new ISP router:
+1. Identify the new router (maker, model, address) and confirm internet works.
+2. If the old router is still connected and handing out addresses: disconnect it or switch it to Access Point mode, so there's no double NAT.
+3. I log in to the new router, and you guide me screen by screen.
+4. Set the router address, address range and DHCP range to the previous values.
+5. Give the networks exactly the same names (2.4GHz and 5GHz). I type the previous password. Make sure 2.4GHz is on, vacuums and water heaters need it.
+6. Set DNS and channels as before.
+7. Create a fixed address reservation for each MAC in the list.
+8. Recreate every port forward.
+9. Restart the router, wait 3 minutes and scan: each MAC in the list should be at its address.
+10. Summary table: device, expected address, actual address, working or not. For anything that didn't come back, tell me what to do.`,
+fiber:`Steps, fibre modem / router:
+1. Identify what is on the fibre: an ONT only (bridge) or a full fibre router, and whether there's another router behind it.
+2. Choose a single main router. If there are two: switch the second to bridge or Access Point mode so there's no double NAT. Ask me first.
+3. I log in to the main router, and you guide me screen by screen.
+4. Set the router address, address range and DHCP range to the previous values.
+5. Give the networks exactly the same names (2.4GHz and 5GHz). I type the previous password. Make sure 2.4GHz is on.
+6. Set DNS and channels as before.
+7. Create a fixed address reservation for each MAC in the list and recreate the port forwards. If there's CGNAT, tell me port forwards won't work without a public address from the ISP.
+8. Restart, wait 3 minutes and scan: each MAC in the list should be at its address.
+9. Summary table: device, expected address, actual address, working or not, and what to do about anything that didn't come back.`}},
+ru:{hCust:'Данные клиента',cFirst:'Имя',cLast:'Фамилия',cPhone:'Телефон клиента',cId:'Номер клиента',search:'Поиск по имени, телефону или номеру клиента',showCust:'Показывать данные клиента на карте',cCust:'Клиент',
+hSnap:'Снимок сети (для восстановления)',snapLead:'Как сеть работала до изменений. Из этого строится восстановление.',oldIsp:'Прежний провайдер / роутер',ssid24:'Имя сети 2.4GHz',ssid5:'Имя сети 5GHz',subnet:'Диапазон адресов (подсеть)',dhcp:'Диапазон DHCP',dns:'DNS',ch24:'Канал 2.4GHz',ch5:'Канал 5GHz',
+hPf:'Проброс портов',pfName:'Название',pfExt:'Внешний порт',pfIp:'Внутренний адрес',pfInt:'Внутренний порт',pfProto:'Протокол',addPf:'+ Проброс порта',
+imp:'Импорт из сканирования Claude Code',impPh:'Вставьте блок JSON, который Claude Code выдал в конце сканирования',impBtn:'Импорт',impOk:'Импортировано: ',impBad:'Корректный JSON не найден. Скопируйте весь блок от { до }.',
+hRestore:'Восстановление сети в один клик',restoreLead:'Выберите, куда восстанавливать. Промпт скопируется — вставьте его в Claude Code на компьютере в сети клиента.',rNew:'Восстановить на новый роутер провайдера',rFiber:'Восстановить на оптический модем / роутер',rCopied:'Промпт восстановления скопирован. Вставьте в Claude Code.',noSnap:'Сначала заполните снимок или импортируйте сканирование.',
+snapM:['Снимок для восстановления','Сохраняет состояние сети в JSON для приложения',`Снимок для восстановления (только чтение, ничего не менять):
+- Собрать: провайдер, модель роутера, адрес роутера, диапазон адресов, диапазон DHCP, DNS, имена сетей (без паролей), каналы, все устройства с полным MAC и IP, тип подключения.
+- Проброс портов: я войду в роутер и продиктую, или подскажи, где смотреть.
+- В конце дать ровно один блок JSON в этом формате, без пояснений внутри:
+{"isp":"","router":"","routerIp":"","subnet":"","dhcp":"","dns":"","ssid24":"","ssid5":"","ch24":"","ch5":"","devices":[{"n":"","ip":"","mac":"","con":"wire|w5|w24|mesh"}],"pf":[{"name":"","ext":"","ip":"","int":"","proto":"TCP"}]}`],
+rs:{head:`Я техник в доме клиента, хозяин разрешил мне работать с сетью. Говори со мной на простом русском.
+Цель: вернуть сеть точно в прежнее рабочее состояние, чтобы все устройства в доме подключились сами, без вмешательства.
+
+Правила: перед каждым изменением спрашивать меня и записывать, что было. Пароли ввожу я, ты их не видишь и не сохраняешь. Без сброса до заводских и без изменения PPPoE или VLAN провайдера без согласия.`,
+data:'Данные прежней сети',devs:'Устройства (MAC → постоянный адрес)',pf:'Проброс портов',
+new:`Шаги, новый роутер провайдера:
+1. Определить новый роутер (производитель, модель, адрес) и убедиться, что интернет есть.
+2. Если старый роутер ещё подключён и раздаёт адреса: отключить или перевести в режим Access Point, чтобы не было двойного NAT.
+3. Я вхожу в интерфейс нового роутера, ты ведёшь меня по экранам.
+4. Установить прежние адрес роутера, диапазон адресов и диапазон DHCP.
+5. Дать сетям точно те же имена (2.4GHz и 5GHz). Прежний пароль ввожу я. Убедиться, что 2.4GHz включён — он нужен пылесосам и бойлерам.
+6. Настроить DNS и каналы как раньше.
+7. Создать привязку постоянного адреса для каждого MAC из списка.
+8. Заново создать все пробросы портов.
+9. Перезагрузить роутер, подождать 3 минуты и просканировать: каждый MAC должен быть на своём адресе.
+10. Итоговая таблица: устройство, ожидаемый адрес, фактический адрес, работает или нет. Что не вернулось — сказать мне, что делать.`,
+fiber:`Шаги, оптический модем / роутер:
+1. Определить, что подключено к оптике: только ONT (мост) или полноценный оптический роутер, и есть ли за ним ещё роутер.
+2. Выбрать один главный роутер. Если их два — перевести второй в режим моста или Access Point, чтобы не было двойного NAT. Сначала спросить меня.
+3. Я вхожу в интерфейс главного роутера, ты ведёшь меня по экранам.
+4. Установить прежние адрес роутера, диапазон адресов и диапазон DHCP.
+5. Дать сетям точно те же имена (2.4GHz и 5GHz). Прежний пароль ввожу я. Убедиться, что 2.4GHz включён.
+6. Настроить DNS и каналы как раньше.
+7. Создать привязки адресов для каждого MAC и заново пробросы портов. Если есть CGNAT — сказать, что проброс не заработает без публичного адреса от провайдера.
+8. Перезагрузить, подождать 3 минуты и просканировать: каждый MAC должен быть на своём адресе.
+9. Итоговая таблица: устройство, ожидаемый адрес, фактический, работает или нет, и что делать с тем, что не вернулось.`}},
+es:{hCust:'Datos del cliente',cFirst:'Nombre',cLast:'Apellidos',cPhone:'Teléfono del cliente',cId:'Número de cliente',search:'Buscar por nombre, teléfono o número de cliente',showCust:'Mostrar los datos del cliente en la ficha',cCust:'Cliente',
+hSnap:'Instantánea de la red (para restaurar)',snapLead:'Cómo funcionaba la red antes del cambio. La restauración se construye con esto.',oldIsp:'Proveedor / router anterior',ssid24:'Nombre de red 2.4GHz',ssid5:'Nombre de red 5GHz',subnet:'Rango de direcciones (subred)',dhcp:'Rango DHCP',dns:'DNS',ch24:'Canal 2.4GHz',ch5:'Canal 5GHz',
+hPf:'Redirección de puertos',pfName:'Nombre',pfExt:'Puerto externo',pfIp:'Dirección interna',pfInt:'Puerto interno',pfProto:'Protocolo',addPf:'+ Redirección',
+imp:'Importar de un escaneo de Claude Code',impPh:'Pega el bloque JSON que Claude Code dio al final del escaneo',impBtn:'Importar',impOk:'Importado: ',impBad:'No se encontró JSON válido. Copia el bloque entero de { a }.',
+hRestore:'Restaurar la red con un clic',restoreLead:'Elige el destino. El prompt se copia; pégalo en Claude Code en un ordenador de la red del cliente.',rNew:'Restaurar en un router nuevo del proveedor',rFiber:'Restaurar en un módem / router de fibra',rCopied:'Prompt de restauración copiado. Pégalo en Claude Code.',noSnap:'Primero rellena la instantánea o importa un escaneo.',
+snapM:['Instantánea para restaurar','Guarda el estado de la red en JSON para la app',`Instantánea para restaurar (solo lectura, no cambiar nada):
+- Recoger: proveedor, modelo de router, dirección del router, rango de direcciones, rango DHCP, DNS, nombres de red (sin contraseñas), canales, todos los dispositivos con MAC completa e IP, y su tipo de conexión.
+- Redirección de puertos: entraré en el router y te los leeré, o dime dónde verlos.
+- Al final dar exactamente un bloque JSON con este formato, sin explicaciones dentro:
+{"isp":"","router":"","routerIp":"","subnet":"","dhcp":"","dns":"","ssid24":"","ssid5":"","ch24":"","ch5":"","devices":[{"n":"","ip":"","mac":"","con":"wire|w5|w24|mesh"}],"pf":[{"name":"","ext":"","ip":"","int":"","proto":"TCP"}]}`],
+rs:{head:`Soy técnico en casa de un cliente y el propietario me ha autorizado a trabajar en la red. Háblame en español sencillo.
+Objetivo: dejar la red exactamente como funcionaba antes, para que todos los dispositivos de la casa se reconecten solos sin tocarlos.
+
+Reglas: pregúntame antes de cada cambio y anota cómo estaba. Las contraseñas las escribo yo; tú no las ves ni las guardas. Sin restablecimiento de fábrica ni cambios en PPPoE o VLAN del proveedor sin aprobación.`,
+data:'Datos de la red anterior',devs:'Dispositivos (MAC → dirección fija)',pf:'Redirección de puertos',
+new:`Pasos, router nuevo del proveedor:
+1. Identificar el router nuevo (fabricante, modelo, dirección) y confirmar que hay internet.
+2. Si el router antiguo sigue conectado repartiendo direcciones: desconectarlo o pasarlo a modo Access Point, para evitar doble NAT.
+3. Yo entro en el router nuevo y tú me guías pantalla a pantalla.
+4. Poner la dirección del router, el rango de direcciones y el rango DHCP anteriores.
+5. Dar a las redes exactamente los mismos nombres (2.4GHz y 5GHz). La contraseña anterior la escribo yo. Asegurar que 2.4GHz está activa: aspiradoras y termos la necesitan.
+6. Configurar DNS y canales como antes.
+7. Crear una reserva de dirección fija para cada MAC de la lista.
+8. Volver a crear todas las redirecciones de puertos.
+9. Reiniciar el router, esperar 3 minutos y escanear: cada MAC de la lista debe estar en su dirección.
+10. Tabla resumen: dispositivo, dirección esperada, dirección real, funciona o no. Lo que no volvió: dime qué hacer.`,
+fiber:`Pasos, módem / router de fibra:
+1. Identificar qué hay en la fibra: solo ONT (puente) o un router de fibra completo, y si hay otro router detrás.
+2. Elegir un único router principal. Si hay dos: pasar el segundo a modo puente o Access Point para evitar doble NAT. Pregúntame antes.
+3. Yo entro en el router principal y tú me guías pantalla a pantalla.
+4. Poner la dirección del router, el rango de direcciones y el rango DHCP anteriores.
+5. Dar a las redes exactamente los mismos nombres (2.4GHz y 5GHz). La contraseña anterior la escribo yo. Asegurar que 2.4GHz está activa.
+6. Configurar DNS y canales como antes.
+7. Crear reservas para cada MAC y volver a crear las redirecciones. Si hay CGNAT, avisarme de que no funcionarán sin una IP pública del proveedor.
+8. Reiniciar, esperar 3 minutos y escanear: cada MAC debe estar en su dirección.
+9. Tabla resumen: dispositivo, dirección esperada, real, funciona o no, y qué hacer con lo que no volvió.`}},
+fr:{hCust:'Coordonnées du client',cFirst:'Prénom',cLast:'Nom',cPhone:'Téléphone du client',cId:'Numéro client',search:'Rechercher par nom, téléphone ou numéro client',showCust:'Afficher les coordonnées du client sur la fiche',cCust:'Client',
+hSnap:'Instantané du réseau (pour restauration)',snapLead:'Comment le réseau fonctionnait avant le changement. La restauration part de là.',oldIsp:'Ancien opérateur / box',ssid24:'Nom du réseau 2.4GHz',ssid5:'Nom du réseau 5GHz',subnet:'Plage d\'adresses (sous-réseau)',dhcp:'Plage DHCP',dns:'DNS',ch24:'Canal 2.4GHz',ch5:'Canal 5GHz',
+hPf:'Redirections de ports',pfName:'Nom',pfExt:'Port externe',pfIp:'Adresse interne',pfInt:'Port interne',pfProto:'Protocole',addPf:'+ Redirection',
+imp:'Importer un scan de Claude Code',impPh:'Collez le bloc JSON donné par Claude Code à la fin du scan',impBtn:'Importer',impOk:'Importé : ',impBad:'Aucun JSON valide trouvé. Copiez tout le bloc de { à }.',
+hRestore:'Restaurer le réseau en un clic',restoreLead:'Choisissez la cible. Le prompt est copié ; collez-le dans Claude Code sur un ordinateur du réseau du client.',rNew:'Restaurer sur une nouvelle box opérateur',rFiber:'Restaurer sur un modem / routeur fibre',rCopied:'Prompt de restauration copié. Collez-le dans Claude Code.',noSnap:'Remplissez d\'abord l\'instantané ou importez un scan.',
+snapM:['Instantané pour restauration','Enregistre l\'état du réseau en JSON pour l\'appli',`Instantané pour restauration (lecture seule, ne rien modifier) :
+- Relever : opérateur, modèle de box, adresse de la box, plage d'adresses, plage DHCP, DNS, noms des réseaux (sans mots de passe), canaux, tous les appareils avec MAC complète et IP, et leur type de connexion.
+- Redirections de ports : je me connecte à la box et je te les lis, ou guide-moi vers l'écran.
+- À la fin, donner exactement un bloc JSON dans ce format, sans explication dedans :
+{"isp":"","router":"","routerIp":"","subnet":"","dhcp":"","dns":"","ssid24":"","ssid5":"","ch24":"","ch5":"","devices":[{"n":"","ip":"","mac":"","con":"wire|w5|w24|mesh"}],"pf":[{"name":"","ext":"","ip":"","int":"","proto":"TCP"}]}`],
+rs:{head:`Je suis technicien chez un client, et le propriétaire m'a autorisé à intervenir sur le réseau. Parle-moi en français simple.
+Objectif : remettre le réseau exactement comme il fonctionnait avant, pour que tous les appareils se reconnectent seuls, sans y toucher.
+
+Règles : me demander avant chaque modification et noter la valeur d'avant. Je tape les mots de passe moi-même ; tu ne les vois ni ne les enregistres. Pas de réinitialisation d'usine ni de modification PPPoE ou VLAN de l'opérateur sans accord.`,
+data:'Données de l\'ancien réseau',devs:'Appareils (MAC → adresse fixe)',pf:'Redirections de ports',
+new:`Étapes, nouvelle box opérateur :
+1. Identifier la nouvelle box (fabricant, modèle, adresse) et vérifier qu'internet fonctionne.
+2. Si l'ancienne box est encore branchée et distribue des adresses : la débrancher ou la passer en mode Access Point, pour éviter le double NAT.
+3. Je me connecte à la nouvelle box, et tu me guides écran par écran.
+4. Remettre l'adresse de la box, la plage d'adresses et la plage DHCP d'avant.
+5. Donner aux réseaux exactement les mêmes noms (2.4GHz et 5GHz). Je tape l'ancien mot de passe. Vérifier que le 2.4GHz est activé : aspirateurs et chauffe-eau en ont besoin.
+6. Régler DNS et canaux comme avant.
+7. Créer une réservation d'adresse fixe pour chaque MAC de la liste.
+8. Recréer toutes les redirections de ports.
+9. Redémarrer la box, attendre 3 minutes et scanner : chaque MAC doit être à son adresse.
+10. Tableau récapitulatif : appareil, adresse attendue, adresse réelle, fonctionne ou non. Pour ce qui n'est pas revenu : me dire quoi faire.`,
+fiber:`Étapes, modem / routeur fibre :
+1. Identifier ce qui est sur la fibre : un ONT seul (pont) ou un routeur fibre complet, et s'il y a un autre routeur derrière.
+2. Choisir un seul routeur principal. S'il y en a deux : passer le second en mode pont ou Access Point pour éviter le double NAT. Me demander avant.
+3. Je me connecte au routeur principal, et tu me guides écran par écran.
+4. Remettre l'adresse du routeur, la plage d'adresses et la plage DHCP d'avant.
+5. Donner aux réseaux exactement les mêmes noms (2.4GHz et 5GHz). Je tape l'ancien mot de passe. Vérifier que le 2.4GHz est activé.
+6. Régler DNS et canaux comme avant.
+7. Créer une réservation pour chaque MAC et recréer les redirections. En cas de CGNAT, me prévenir qu'elles ne marcheront pas sans adresse publique de l'opérateur.
+8. Redémarrer, attendre 3 minutes et scanner : chaque MAC doit être à son adresse.
+9. Tableau récapitulatif : appareil, adresse attendue, réelle, fonctionne ou non, et quoi faire pour ce qui n'est pas revenu.`}}};
+const I=window.I18N;for(const k in X){Object.assign(I[k],X[k]);I[k].M.snap=X[k].snapM;I[k].lMac="MAC"}})();
