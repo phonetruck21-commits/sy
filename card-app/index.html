@@ -249,7 +249,7 @@ function renderList(){const T=L(),q=($('#q').value||'').trim().toLowerCase(),dq=
   const s=[...jobs].sort((a,b)=>(b.updated||0)-(a.updated||0)).filter(j=>!q||[cname(j),j.cId,j.place,j.isp].join(' ').toLowerCase().includes(q)||(dq&&String(j.cPhone||'').replace(/\D/g,'').includes(dq)));
   $('#none').hidden=jobs.length>0;
   $('#list').innerHTML=s.map(j=>`<li><button class="open" data-id="${esc(j.id)}"><b>${esc(cname(j)||j.place||T.noPlace)}${j.cId?' · #'+esc(j.cId):''}</b><small>${esc(fmtD(j.date))}${j.cPhone?' · <span dir="ltr">'+esc(j.cPhone)+'</span>':''} · ${esc(j.isp||T.ispNone)} · ${T.nDev(j.devices.length)}</small></button></li>`).join('')}
-function blank(){return{id:'j'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),date:today(),place:'',isp:'',router:'',routerLoc:'',routerIp:'192.168.1.1',dlB:'',dlA:'',pB:'',pA:'',cgnat:'',devices:[],changes:[],pf:[],note:'',cFirst:'',cLast:'',cPhone:'',cId:'',oldIsp:'',subnet:'',dhcp:'',dns:'',ssid24:'',ssid5:'',ch24:'',ch5:'',updated:Date.now()}}
+function blank(){return{id:'j'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),date:today(),place:'',isp:'',router:'',routerLoc:'',routerIp:'192.168.1.1',dlB:'',dlA:'',pB:'',pA:'',cgnat:'',devices:[],changes:[],pf:[],cameras:null,note:'',cFirst:'',cLast:'',cPhone:'',cId:'',oldIsp:'',subnet:'',dhcp:'',dns:'',ssid24:'',ssid5:'',ch24:'',ch5:'',updated:Date.now()}}
 function open(j){cur=j;for(const el of document.querySelectorAll('[data-f]'))el.value=j[el.dataset.f]??'';show('edit');scrollTo(0,0)}
 function sel(codes,names,v,k,i,f){return`<select data-k="${k}" data-i="${i}" data-g="${f}">${codes.map(c=>`<option value="${c}"${c===v?' selected':''}>${esc(names[c])}</option>`).join('')}</select>`}
 function rows(){if(!cur)return;const T=L(),inp=(k,i,g,v,c='')=>`<input${c} data-k="${k}" data-i="${i}" data-g="${g}" value="${esc(v)}">`;
@@ -300,6 +300,7 @@ function card(j,logo){const T=L();
   <div class="cb"><h3>${T.cConn}</h3><div class="facts">${ftr}</div></div>
   ${j.devices.length?`<div class="cb"><h3>${T.cMap}</h3><div class="sc">${map(j)}</div><div class="leg"><span><i style="border-color:#14110f"></i>${T.con.wire}</span><span><i style="border-color:#1d2bd8;border-top-style:dashed"></i>5GHz</span><span><i style="border-color:#b35c00;border-top-style:dotted"></i>2.4GHz</span></div></div>
   <div class="cb"><h3>${T.cDevs}</h3><table class="st"><thead><tr><th>${T.lDev}</th><th>${T.lLoc}</th><th>IP</th><th>MAC</th><th>${T.lCon}</th><th>${T.lSt}</th></tr></thead><tbody>${dv}</tbody></table></div>`:''}
+  ${j.cameras?(()=>{const c=j.cameras,row=(l,v)=>v&&v!=='0'?`<tr><td data-l="${l}">${l}</td><td>${esc(v)}</td></tr>`:'';const b=[row(T.camBrand,c.brand),row(T.camModel,c.model),row(T.camFw,c.firmware),row(T.camCh,c.channels),row(T.camApp,c.app),row(T.camPorts,c.ports),row(T.camExp,c.exposed),row(T.camRec,c.recording),row(T.camRet,c.retentionDays)].join('');return b?`<div class="cb"><h3>${T.camH}</h3><table class="st">${b}</table></div>`:''})():''}
   ${j.changes.length?`<div class="cb"><h3>${T.cChgs}</h3><table class="st"><thead><tr><th>${T.lChg}</th><th>${T.lBefore}</th><th>${T.lRevert}</th></tr></thead><tbody>${ch}</tbody></table></div>`:''}
   <div class="cb"><h3>${T.cPw}</h3><div class="pw">${T.pw.map(x=>`<div>${x}</div>`).join('')}</div></div>
   ${j.note?`<div class="cb"><h3>${T.cNote}</h3><p style="margin:0;white-space:pre-wrap">${esc(j.note)}</p></div>`:''}</article>`}
@@ -335,6 +336,7 @@ $('#impBtn').onclick=()=>{const T=L(),t=$('#impTx').value,a=t.indexOf('{'),b=t.l
   let nd=0;for(const x of Array.isArray(d.devices)?d.devices.slice(0,200):[]){const mac=str(x.mac).toUpperCase(),con=CONS.includes(x.con)?x.con:'w5';
     const ex=mac&&cur.devices.find(y=>String(y.mac).toUpperCase()===mac);if(ex){ex.ip=str(x.ip)||ex.ip;ex.con=con;if(!ex.n)ex.n=str(x.n)}else{cur.devices.push({n:str(x.n),loc:'',ip:str(x.ip),mac,con,st:'ok'});nd++}}
   if(Array.isArray(d.pf))cur.pf=d.pf.slice(0,100).map(p=>({name:str(p.name),ext:str(p.ext),ip:str(p.ip),int:str(p.int),proto:['TCP','UDP','TCP/UDP'].includes(p.proto)?p.proto:'TCP'}));
+  if(d.cameras&&typeof d.cameras==='object'){const c=d.cameras;cur.cameras={brand:str(c.brand),model:str(c.model),firmware:str(c.firmware),channels:str(c.channels),app:str(c.app),ports:str(c.ports),exposed:str(c.exposed),recording:str(c.recording),retentionDays:str(c.retentionDays)}}
   for(const el of document.querySelectorAll('[data-f]'))el.value=cur[el.dataset.f]??'';rows();touch();
   $('#impMsg').textContent=T.impOk+T.nDev(cur.devices.length)+(cur.pf.length?' · '+T.hPf+': '+cur.pf.length:'')};
 $('#toCard').onclick=()=>{show('card');scrollTo(0,0)};
