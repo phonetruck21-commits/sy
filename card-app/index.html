@@ -115,7 +115,15 @@ details ul{margin:8px 0 0;padding-inline-start:20px}
   <input id="lockIn" type="password" inputmode="numeric" maxlength="6" style="font-size:24px;text-align:center;letter-spacing:8px;width:160px;min-height:50px;border-radius:10px;border:1px solid #2c3350;background:#121521;color:#fff">
   <button class="btn yel" id="lockBtn" style="min-height:48px"></button>
 </div>
-<div class="bar"><img id="barLogo" src="logo.webp" alt=""><div><b id="barBiz"></b><small id="barSub"></small></div><div class="langs" id="langs"></div></div>
+<div id="help" hidden style="position:fixed;inset:0;z-index:98;background:rgba(5,7,13,.6);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:16px">
+  <div style="background:var(--panel);color:var(--ink);max-width:560px;width:100%;border-radius:16px;padding:20px;margin:auto">
+    <h2 id="helpH" style="margin:0 0 14px"></h2>
+    <ol id="helpSteps" style="padding-inline-start:20px;margin:0 0 14px;line-height:1.6"></ol>
+    <p id="helpTipsH" style="font-weight:700;margin:0 0 6px"></p><ul id="helpTips" style="padding-inline-start:20px;margin:0 0 16px;color:var(--mute)"></ul>
+    <button class="btn yel" id="helpClose" style="width:100%;min-height:48px"></button>
+  </div>
+</div>
+<div class="bar"><img id="barLogo" src="logo.webp" alt=""><div><b id="barBiz"></b><small id="barSub"></small></div><button id="helpBtn" aria-label="?" style="min-width:38px;min-height:34px;border-radius:8px;border:1px solid #2c3350;background:transparent;color:#ffc81e;font-size:18px;font-weight:700;cursor:pointer">?</button><div class="langs" id="langs"></div></div>
 <nav class="tabs" role="tablist" id="tabs"></nav>
 <main>
 <section class="pane" id="v-prompt">
@@ -250,6 +258,8 @@ function applyLang(){const T=L();document.documentElement.lang=S.lang;document.d
   $('#dbg').innerHTML=T.dbg.map(x=>`<li>${x}</li>`).join('');
   $('#devAdd').innerHTML=T.devP.map((d,i)=>`<button data-dp="${i}">+ ${esc(d)}</button>`).join('')+`<button data-dp="-1">+ ${T.other}</button>`;
   $('#chgAdd').innerHTML=T.chgP.map((c,i)=>`<button data-cp="${i}">+ ${esc(c[0].slice(0,30))}</button>`).join('')+`<button data-cp="-1">+ ${T.other}</button>`;
+  $('#helpH').textContent=T.helpH;$('#helpClose').textContent=T.close;$('#helpTipsH').textContent=T.tipsH;
+  $('#helpSteps').innerHTML=T.steps.map(x=>`<li>${esc(x)}</li>`).join('');$('#helpTips').innerHTML=T.tips.map(x=>`<li>${esc(x)}</li>`).join('');
   applySet();renderPrompt();show(view)}
 function applySet(){const T=L();$('#barBiz').innerHTML=bizHtml();$('#barSub').textContent=T.sub;$('#barLogo').hidden=!S.logo;
   $('#isps').innerHTML=(ISPS[S.country]||[]).map(x=>`<option>${esc(x)}</option>`).join('');
@@ -335,6 +345,9 @@ $('#quick').onclick=e=>{const k=e.target.dataset.pre;if(k!==undefined){on=new Se
 $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#prompt').textContent);$('#msg').textContent=L().copied}
   catch(_){const r=document.createRange();r.selectNodeContents($('#prompt'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('#msg').textContent=L().copyFail}};
 $('#q').addEventListener('input',renderList);
+$('#helpBtn').onclick=()=>{$('#help').hidden=false};$('#helpClose').onclick=()=>{$('#help').hidden=true;try{localStorage.setItem('pt-seen-help','1')}catch(_){}};
+$('#help').onclick=e=>{if(e.target.id==='help')$('#help').hidden=true};
+try{if(!localStorage.getItem('pt-seen-help'))setTimeout(()=>{if(!$('#lock')||$('#lock').hidden)$('#help').hidden=false},400)}catch(_){}
 function renderLearn(){const T=L(),g=(window.GLOSS&&(GLOSS[S.lang]||GLOSS.he))||[],q=($('#glQ').value||'').trim().toLowerCase();
   const items=g.filter(x=>!q||(x[0]+x[1]+x[2]).toLowerCase().includes(q));
   $('#glList').innerHTML=items.map(x=>`<div class="gl"><b>${esc(x[0])}</b><p>${esc(x[1])}</p><p class="w"><b>${T.glWhen}:</b> ${esc(x[2])}</p></div>`).join('')}
