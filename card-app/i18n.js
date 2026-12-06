@@ -611,3 +611,51 @@ fr:['Caméras héritées','Enregistreur d\'un ancien installateur, rien de connu
 - Vérifier l'enregistrement : état du disque dur, nombre de jours conservés, horloge synchronisée, et image sur tous les canaux.
 - Donner une adresse fixe à l'enregistreur et tout noter sur la fiche réseau : modèle, adresse, canaux, appli et ports. Sans mots de passe.`,'Caméras héritées']};
 for(const k in X){const T=window.I18N[k];T.M.cams=X[k].slice(0,3);T.pre=T.pre.slice(0,2).concat([X[k][3],T.pre[2]])}})();
+/* עדכון: מצלמות ישנות - גישה בלי איפוס, האפליקציה בטלפון הלקוח */
+(function(){const X={
+he:`מצלמות שהתקין טכנאי קודם (היעד: שם משתמש וסיסמה שעובדים, והמצלמות מחוברות באפליקציה בטלפון של הלקוח, בלי לאפס):
+- למצוא ברשת את ה־DVR/NVR ואת מצלמות ה־IP: יצרן לפי ה־MAC (Hikvision, Dahua, Uniview, XMEye ודומים), גילוי ONVIF, ופורטים פתוחים (80, 443, 554, 8000, 37777, 34567). לזהות דגם, גרסת קושחה וכמה ערוצים.
+- קודם כול לנסות להיכנס בלי לאפס: לשאול את הלקוח אם יש פתק, מדבקה על ה־DVR, אפליקציה ישנה בטלפון, מייל מהטכנאי הקודם או חשבון ענן. לבדוק אם המערכת בכלל פתוחה בלי סיסמה. אני מקליד כל סיסמה, אתה לא רואה ולא שומר.
+- להוציא את הפרטים הקיימים: אם יש גישה למסך המקומי או לממשק, למצוא את שם המשתמש ולאפשר יצירת משתמש חדש או שחזור סיסמה דרך שאלת אבטחה או מייל, בלי איפוס להגדרות.
+- לחבר לאפליקציה בטלפון של הלקוח: להתקין את האפליקציה הרשמית (Hik-Connect, DMSS, XMEye וכדומה), לסרוק את ה־QR או המספר הסידורי מה־DVR, ולהוסיף את המערכת לחשבון של הלקוח. לוודא שרואים את כל הערוצים מרחוק, לא רק ברשת הבית.
+- רק אם שום דבר לא עבד והסיסמה אבודה: לא לנחש ולא לפרוץ. להדריך אותי באיפוס הסיסמה הרשמי של היצרן (SADP של Hikvision, QR מהמסך של Dahua וכדומה), עם בעל הבית, בלי לאבד את ההקלטות ואת הגדרות המצלמות. איפוס הגדרות מלא רק באישור מפורש שלי, כמוצא אחרון.
+- אבטחה: לבדוק חשיפה לאינטרנט (הפניות פורטים, UPnP), סיסמת ברירת מחדל וקושחה ישנה. להמליץ לסגור פורטים, לכבות UPnP, להחליף לסיסמה חזקה שהלקוח בוחר, ולהשתמש רק באפליקציה הרשמית.
+- לבדוק שההקלטה עובדת: דיסק קשיח, כמה ימים נשמרים, שעון מסונכרן, ותמונה בכל הערוצים.
+- לתת ל־DVR כתובת קבועה ולרשום לכרטיס: דגם, כתובת, ערוצים, שם האפליקציה ופורטים. בלי סיסמאות.`,
+en:`Cameras installed by a previous technician (goal: a working username and password, and the cameras connected in the customer's phone app, without a reset):
+- Find the DVR/NVR and IP cameras on the network: maker from the MAC (Hikvision, Dahua, Uniview, XMEye and similar), ONVIF discovery, open ports (80, 443, 554, 8000, 37777, 34567). Identify model, firmware and channel count.
+- First try to get in without a reset: ask the customer for a note, a sticker on the DVR, an old app on a phone, an email from the previous technician or a cloud account. Check whether the system is open with no password at all. I type every password; you never see or store it.
+- Recover the existing credentials: with access to the local screen or interface, find the username and use create-a-new-user or password recovery by security question or email, without wiping settings.
+- Connect it to the customer's phone app: install the official app (Hik-Connect, DMSS, XMEye and so on), scan the QR or serial from the DVR, and add the system to the customer's account. Confirm every channel shows remotely, not only on the home network.
+- Only if nothing worked and the password is lost: never guess or crack. Guide me through the maker's official password reset (Hikvision SADP, Dahua QR from the local screen and so on), with the homeowner, without losing recordings or camera settings. A full settings reset only with my explicit approval, as a last resort.
+- Security: check internet exposure (port forwards, UPnP), default password, old firmware. Recommend closing ports, turning UPnP off, moving to a strong password the customer chooses, and using only the official app.
+- Check recording works: hard drive, days retained, clock synced, picture on every channel.
+- Give the DVR a fixed address and record on the card: model, address, channels, app name and ports. No passwords.`,
+ru:`Камеры, которые ставил прежний техник (цель: рабочие логин и пароль, камеры подключены в приложении на телефоне клиента, без сброса):
+- Найти в сети регистратор (DVR/NVR) и IP-камеры: производитель по MAC (Hikvision, Dahua, Uniview, XMEye и т.п.), обнаружение ONVIF, открытые порты (80, 443, 554, 8000, 37777, 34567). Определить модель, прошивку и число каналов.
+- Сначала попытаться войти без сброса: спросить клиента про записку, наклейку на регистраторе, старое приложение в телефоне, письмо от прежнего техника или облачный аккаунт. Проверить, не открыта ли система вообще без пароля. Пароли ввожу я, ты их не видишь и не сохраняешь.
+- Восстановить существующие данные: при доступе к локальному экрану или интерфейсу найти логин и воспользоваться созданием нового пользователя или восстановлением пароля по секретному вопросу или почте, без сброса настроек.
+- Подключить к приложению на телефоне клиента: установить официальное приложение (Hik-Connect, DMSS, XMEye и т.д.), отсканировать QR или серийный номер с регистратора, добавить систему в аккаунт клиента. Убедиться, что все каналы видны удалённо, а не только в домашней сети.
+- Только если ничего не вышло и пароль утерян: не угадывать и не взламывать. Провести меня по официальному сбросу пароля производителя (SADP у Hikvision, QR с экрана у Dahua и т.п.), вместе с хозяином, без потери записей и настроек камер. Полный сброс настроек только с моего явного согласия, как крайняя мера.
+- Безопасность: проверить выход в интернет (проброс портов, UPnP), пароль по умолчанию, старую прошивку. Рекомендовать закрыть порты, выключить UPnP, сменить на надёжный пароль по выбору клиента и пользоваться только официальным приложением.
+- Проверить запись: диск, сколько дней хранится, синхронизация часов, картинка на всех каналах.
+- Дать регистратору постоянный адрес и записать в карту: модель, адрес, каналы, приложение и порты. Без паролей.`,
+es:`Cámaras instaladas por un técnico anterior (objetivo: usuario y contraseña que funcionen, y las cámaras conectadas en la app del móvil del cliente, sin restablecer):
+- Encontrar en la red el DVR/NVR y las cámaras IP: fabricante por MAC (Hikvision, Dahua, Uniview, XMEye y similares), descubrimiento ONVIF, puertos abiertos (80, 443, 554, 8000, 37777, 34567). Identificar modelo, firmware y número de canales.
+- Primero intentar entrar sin restablecer: preguntar al cliente por una nota, una pegatina en el DVR, una app antigua en un móvil, un correo del técnico anterior o una cuenta en la nube. Comprobar si el sistema está abierto sin contraseña. Las contraseñas las escribo yo; tú no las ves ni las guardas.
+- Recuperar las credenciales existentes: con acceso a la pantalla local o a la interfaz, encontrar el usuario y usar crear nuevo usuario o recuperar contraseña por pregunta de seguridad o correo, sin borrar ajustes.
+- Conectarlo a la app del móvil del cliente: instalar la app oficial (Hik-Connect, DMSS, XMEye, etc.), escanear el QR o el número de serie del DVR y añadir el sistema a la cuenta del cliente. Confirmar que todos los canales se ven en remoto, no solo en la red de casa.
+- Solo si nada funcionó y la contraseña se perdió: nunca adivinar ni romper. Guiarme por el restablecimiento oficial del fabricante (SADP de Hikvision, QR desde la pantalla de Dahua, etc.), con el propietario, sin perder grabaciones ni ajustes de las cámaras. Un restablecimiento total solo con mi aprobación explícita, como último recurso.
+- Seguridad: comprobar exposición a internet (redirección de puertos, UPnP), contraseña por defecto, firmware antiguo. Recomendar cerrar puertos, desactivar UPnP, pasar a una contraseña fuerte que elija el cliente y usar solo la app oficial.
+- Comprobar que graba: disco duro, días guardados, reloj sincronizado, imagen en todos los canales.
+- Dar al DVR una dirección fija y anotar en la ficha: modelo, dirección, canales, app y puertos. Sin contraseñas.`,
+fr:`Caméras posées par un ancien technicien (objectif : un identifiant et un mot de passe qui marchent, et les caméras connectées dans l'appli du téléphone du client, sans réinitialiser) :
+- Trouver sur le réseau l'enregistreur (DVR/NVR) et les caméras IP : fabricant d'après la MAC (Hikvision, Dahua, Uniview, XMEye, etc.), découverte ONVIF, ports ouverts (80, 443, 554, 8000, 37777, 34567). Identifier modèle, firmware et nombre de canaux.
+- D'abord essayer d'entrer sans réinitialiser : demander au client une note, une étiquette sur l'enregistreur, une ancienne appli sur un téléphone, un e-mail de l'ancien technicien ou un compte cloud. Vérifier si le système est ouvert sans mot de passe. Je tape chaque mot de passe ; tu ne le vois ni ne l'enregistres.
+- Récupérer les identifiants existants : avec accès à l'écran local ou à l'interface, trouver l'identifiant et utiliser la création d'un nouvel utilisateur ou la récupération du mot de passe par question de sécurité ou e-mail, sans effacer les réglages.
+- Le connecter à l'appli du téléphone du client : installer l'appli officielle (Hik-Connect, DMSS, XMEye, etc.), scanner le QR ou le numéro de série de l'enregistreur et ajouter le système au compte du client. Vérifier que tous les canaux s'affichent à distance, pas seulement sur le réseau de la maison.
+- Seulement si rien n'a marché et que le mot de passe est perdu : ne jamais deviner ni casser. Me guider dans la réinitialisation officielle du fabricant (SADP chez Hikvision, QR depuis l'écran chez Dahua, etc.), avec le propriétaire, sans perdre les enregistrements ni les réglages des caméras. Une réinitialisation complète seulement avec mon accord explicite, en dernier recours.
+- Sécurité : vérifier l'exposition à internet (redirections, UPnP), le mot de passe par défaut, le vieux firmware. Recommander de fermer les ports, couper l'UPnP, passer à un mot de passe fort choisi par le client et n'utiliser que l'appli officielle.
+- Vérifier l'enregistrement : disque dur, jours conservés, horloge synchronisée, image sur tous les canaux.
+- Donner une adresse fixe à l'enregistreur et noter sur la fiche : modèle, adresse, canaux, appli et ports. Sans mots de passe.`};
+for(const k in X)window.I18N[k].M.cams[2]=X[k]})();
