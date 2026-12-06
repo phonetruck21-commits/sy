@@ -1,0 +1,384 @@
+/* תרגומים: עברית, אנגלית, רוסית, ספרדית, צרפתית */
+window.I18N = {
+he:{dir:'rtl',name:'עברית',
+sub:'כלי טכנאי',tabs:['פרומפט','עבודות','פרטים','כרטיס','הגדרות'],
+h1:'מה עושים היום?',lead:'בוחרים מצבים, לוחצים "העתק", ומדביקים ב־Claude Code במחשב שמחובר לרשת של הלקוח.',
+pre:['הלקוח החליף ספק','ניקוי טלוויזיה וסטרימר','הכל'],copy:'העתק פרומפט',copied:'הועתק. מדביקים ב־Claude Code.',copyFail:'ההעתקה האוטומטית חסומה כאן. הטקסט סומן, העתיקו ידנית.',nSel:n=>n+' מצבים נבחרו',selOne:'בחרו לפחות מצב אחד',
+dbgT:'איך מדליקים ניפוי באגים בטלוויזיה ובסטרימר',dbg:['<b>טלוויזיית אנדרואיד:</b> הגדרות ← אודות ← 7 לחיצות על "גרסת Build".','<b>Google TV / Chromecast:</b> מערכת ← מידע ← 7 לחיצות על "גרסת מערכת ההפעלה".','<b>Fire TV:</b> My Fire TV ← About ← 7 לחיצות על שם המכשיר.','<b>Mi Box ו־Shield:</b> העדפות מכשיר ← מידע ← 7 לחיצות על "Build".','אחר כך: אפשרויות מפתחים ← ניפוי באגים. כשמופיעה ההודעה "לאפשר ניפוי באגים?" לוחצים "אפשר".'],
+newJob:'+ עבודה חדשה',none:'עוד אין עבודות. לחצו "עבודה חדשה" כדי להתחיל כרטיס.',noPlace:'עבודה ללא תיאור',ispNone:'ספק לא צוין',nDev:n=>n+' מכשירים',
+stLoad:'טוען…',stLocal:'נשמר במכשיר הזה',stSync:'מסתנכרן…',stCloud:'נשמר בחשבון שלך, זמין מכל מכשיר',stOff:'אין חיבור לשמירה בענן כרגע. העבודות נשמרות במכשיר.',stLocalOnly:'נשמר במכשיר הזה בלבד',saving:'שומר…',saved:'נשמר',
+hHome:'הבית והחיבור',date:'תאריך',place:'תיאור קצר (בלי שם לקוח)',placePh:'דירת 4 חדרים, קומה 3',isp:'ספק אינטרנט',router:'ראוטר / דגם',routerLoc:'מיקום הראוטר',routerLocPh:'ארון תקשורת במסדרון',routerIp:'כתובת ראוטר',dlB:'הורדה לפני (Mbps)',dlA:'הורדה אחרי (Mbps)',pB:'Ping לפני (ms)',pA:'Ping אחרי (ms)',cgnat:'CGNAT',cg:['לא נבדק','אין','יש'],
+hDev:'מכשירים',hChg:'מה שונה',hNote:'הערה לטכנאי הבא',notePh:'השואב והדוד עובדים רק ב־2.4GHz…',toCard:'לכרטיס',del:'מחק עבודה',delSure:'לחצו שוב למחיקה',other:'אחר',remove:'הסר',
+lDev:'מכשיר',lLoc:'מיקום',lIp:'כתובת IP',lMac:'MAC (סוף)',lCon:'חיבור',lSt:'מצב',lChg:'שינוי',lBefore:'היה קודם',lRevert:'איך מחזירים',
+con:{wire:'כבל',w5:'5GHz',w24:'2.4GHz',mesh:'דרך Mesh'},st:{ok:'עובד',fixed:'תוקן',reconn:'חובר מחדש',cleaned:'נוקה',check:'לבדוק'},
+save:'שמור כקובץ',copyTbl:'העתק טבלת מכשירים',dlHint:'אחרי השמירה פותחים את הקובץ בדפדפן ומדפיסים או שומרים כ־PDF.',dlOk:'נשמר. פותחים בדפדפן ומדפיסים או שומרים כ־PDF.',dlNo:'השמירה בוטלה.',dlHost:'האפליקציה כאן לא שומרת קבצים. פתחו את הדף בדפדפן.',dlFail:'לא ניתן לשמור כאן.',file:'כרטיס-רשת',
+cTitle:'כרטיס רשת ביתית',cLead:'השאירו את הכרטיס ליד הראוטר. הטכנאי הבא מתחיל מכאן.',cConn:'החיבור בבית',cIsp:'ספק אינטרנט',cRouter:'ראוטר',cRouterLoc:'מיקום הראוטר',cRouterIp:'כתובת ראוטר',cDl:'מהירות הורדה',cPing:'Ping',cBefore:'לפני: ',cMap:'מפת הרשת',cNet:'אינטרנט',cDevs:'מכשירים וכתובות',cChgs:'מה שונה ואיך מחזירים',cPw:'סיסמאות (למילוי בכתב יד)',pw:['שם רשת Wi‑Fi','סיסמת Wi‑Fi','שם משתמש לראוטר','סיסמת ראוטר'],cNote:'לטכנאי הבא',
+hSet:'הגדרות',lang:'שפה',country:'מדינה (רשימת ספקים)',biz:'שם העסק',tagline:'שורת תיאור',tech:'שם הטכנאי',phone:'טלפון',showLogo:'להציג את הלוגו של PhoneTruck',setNote:'ההגדרות נשמרות אוטומטית וחלות על הכרטיס ועל הפרומפט.',
+countries:{IL:'ישראל',US:'ארה״ב',GB:'בריטניה',FR:'צרפת',ES:'ספרד',DE:'גרמניה',RU:'רוסיה',XX:'אחר'},
+devP:['Mesh','טלוויזיה','סטרימר','שואב רובוטי','דוד חכם','מזגן','DVR מצלמות','מדפסת'],
+chgP:[['הראוטר של הספק הקודם הועבר למצב Access Point','ראוטר שני שחילק כתובות (NAT כפול)','בראוטר הישן: מצב עבודה ← Router'],['שם הרשת והסיסמה הועתקו מהראוטר הקודם','שם רשת חדש של הספק','הגדרות Wi‑Fi בראוטר'],['ערוץ 5GHz קבוע','אוטומטי','הגדרות Wi‑Fi ← ערוץ ← Auto'],['DNS 1.1.1.1 / 8.8.8.8','DNS של הספק','הגדרות LAN ← DNS ← אוטומטי'],['שיוך כתובות קבועות (DHCP Reservation)','כתובות משתנות','הגדרות LAN ← DHCP ← מחיקת השיוך'],['טלוויזיה: כובו אפליקציות פרסום ויצרן','פעילות','adb shell pm enable <package>'],['סטרימר: אנימציות 0.5','1.0','settings put global window_animation_scale 1'],['ניפוי באגים (ADB) כובה בסוף','—','—']],
+step:'שלב',
+head:`אני טכנאי בבית של לקוח, ובעל הבית אישר לי לעבוד על הרשת ועל המכשירים. דבר איתי בעברית פשוטה.
+
+כללי ברזל, תמיד:
+- לפני כל שינוי לשאול אותי, ולרשום מה היה קודם.
+- אסור לראות, לבקש או לשמור סיסמאות. סיסמאות אני מקליד בעצמי.
+- אסור איפוס למפעל בלי אישור מפורש ממני.
+- אסור לחסום או לנתק מכשירים של הלקוח, ובמיוחד לא לגעת בדוד ובלוחות הזמנים שלו.
+- אסור לשנות הגדרות ספק (PPPoE או VLAN) או לפתוח פורטים בלי אישור.
+- אסור לגעת במה שאתה לא בטוח מה הוא עושה.
+- כלים: רק platform-tools מהאתר הרשמי של גוגל, וכלי סריקה סטנדרטיים.`,
+tail:`סיום:
+- בכל מכשיר שעבדנו עליו ב־ADB: לכבות ניפוי באגים (settings put global adb_enabled 0) ולוודא שהחיבור סגור.
+- לתת לי סיכום עם פקודות להחזרה (pm enable, ערכי אנימציה מקוריים, ההגדרות הקודמות בראוטר).`,
+M:{scan:['סריקה ומיפוי','ראוטר, ספק, CGNAT, כל המכשירים, NAT כפול',`סריקה ומיפוי (תמיד ראשון):
+- כתובת הראוטר, היצרן והדגם שלו.
+- ספק האינטרנט וסוג החיבור (סיב, נחושת או סלולרי).
+- האם יש CGNAT: להשוות את כתובת ה־WAN לכתובת הציבורית (100.64 עד 100.127 = CGNAT).
+- טבלת כל המכשירים ברשת: שם, יצרן לפי ה־MAC, IP, MAC, ומה כל מכשיר לדעתך. לסמן מכשירים לא מזוהים.
+- לחפש בלאגן נסתר: NAT כפול, יותר משרת DHCP אחד, התנגשויות כתובות, כתובות ידניות, Mesh ומגדילי טווח.
+- להגיד לי אם אפשר לתקן בלי איפוס.`],
+reset:['לפני איפוס','מה יישבר, גיבוי הגדרות ראוטר',`לפני איפוס:
+- רשימה של מה יישבר: שואב, דוד, מצלמות, מזגן, מדפסת, סטרימרים, הפניות פורטים, DDNS.
+- להדריך אותי לייצא גיבוי של הגדרות הראוטר ולצלם את מסכי הפורטים, ה־DHCP וה־DDNS.`],
+switch:['הלקוח החליף ספק','ראוטר ישן, אותו שם רשת, טווח כתובות',`הלקוח החליף ספק:
+- האם הראוטר הישן עדיין מחובר ומחלק כתובות. אם כן: לנתק אותו או להעביר אותו למצב Access Point.
+- הטריק: לתת לראוטר החדש את אותו שם רשת ואותה סיסמה שהיו בישן, כדי שכל המכשירים יתחברו לבד. את הסיסמה אני מקליד בעצמי.
+- אם טווח הכתובות השתנה: לתקן מכשירים עם כתובת ידנית (DVR, מדפסת, NAS), או להחזיר בראוטר החדש את הטווח הישן.
+- להגדיר מחדש את מה שהלך לאיבוד: הפניות פורטים, DDNS, שיוכי כתובות.
+- לחבר מחדש מגדילי טווח ו־Mesh, ולבדוק אם יש ממיר ישן של הספק הקודם.
+- סיכום: טבלה של כל מכשיר: עובד, תוקן או צריך חיבור ידני.`],
+ips:['כתובות קבועות','טלוויזיה, סטרימר, שואב, דוד, מצלמות',`כתובות קבועות למכשירים:
+- תוכנית כתובות: ‎.50 טלוויזיה, ‎.51 סטרימר, ‎.60 שואב, ‎.61 דוד, ‎.70 מצלמות/DVR. מחוץ לטווח ה־DHCP הרגיל.
+- אני מבצע את השיוך בראוטר (DHCP Reservation לפי MAC), ואתה מדריך אותי.
+- אחרי הפעלה מחדש: לוודא שכל מכשיר קיבל את הכתובת שלו ושהוא עובד.`],
+tv:['ניקוי טלוויזיה','פרסומות ואפליקציות מיותרות ב־ADB',`ניקוי טלוויזיה חכמה (אנדרואיד):
+- להתחבר ב־ADB. אם יש כמה מכשירים, לשאול איזה. לזהות יצרן, דגם וגרסה.
+- למצוא אפליקציות פרסומות, חשודות ומיותרות של היצרן, ולהסביר בפשטות מה כל אחת עושה.
+- אפליקציות מערכת רק מכבים (pm disable-user --user 0), לא מוחקים.
+- אחרי הניקוי: להפעיל מחדש ולבדוק אם משהו התקין את עצמו שוב, ומי מתקין אותו.
+- מסך בית חלופי: קודם מתקינים ובודקים. לא לשבור HDMI‑CEC, את השלט או את הקול.`],
+streamer:['שיפור סטרימרים','Google TV, Chromecast, Fire TV, Mi Box, Shield',`שיפור סטרימרים:
+- לבדוק זיכרון, אחסון, ומה רץ ברקע.
+- לקצר אנימציות ל־0.5 (window_animation_scale, transition_animation_scale, animator_duration_scale).
+- לנקות מטמון (pm trim-caches).
+- Google TV: מצב "אפליקציות בלבד" או מסך בית חלופי.
+- Fire TV: לכבות פרסומות, הפעלה אוטומטית של סרטונים ואיסוף נתונים.`],
+router:['מהירות וראוטר','קליטה, ערוצים, DNS, לפני ואחרי',`מהירות וראוטר:
+- מהטלוויזיה (dumpsys wifi): עוצמת קליטה, מהירות חיבור, 2.4GHz או 5GHz.
+- מהמחשב: בדיקת מהירות ו־ping, ערוצים עמוסים של שכנים, בדיקת DNS (1.1.1.1 / 8.8.8.8).
+- המלצות: ערוץ, רוחב ערוץ, הפרדת 2.4GHz ו־5GHz, DNS, קושחה ומיקום.
+- שואבים ודודים לפעמים עובדים רק ב־2.4GHz: לא להשאיר אותם בלי רשת.
+- לממשק הראוטר אני נכנס בעצמי, ואתה מדריך. לפני כל שינוי לרשום את ההגדרה המקורית.
+- בסוף: בדיקת מהירות חוזרת וטבלה של לפני ואחרי.`],
+card:['כרטיס רשת ללקוח','קובץ HTML להדפסה בסוף העבודה',`כרטיס רשת ללקוח (בסוף):
+- קובץ HTML מסודר בעברית להדפסה או PDF, עם: {biz}, {tech}, {phone}, תאריך, ספק, ראוטר ודגם, שרטוט פשוט של הרשת, טבלת מכשירים וכתובות, מה שונה ואיך מחזירים, ושדות ריקים לסיסמאות למילוי בכתב יד.
+- לא לכתוב בכרטיס שם או כתובת של הלקוח.`]}},
+
+en:{dir:'ltr',name:'English',
+sub:'Technician toolkit',tabs:['Prompt','Jobs','Details','Card','Settings'],
+h1:'What are we doing today?',lead:'Pick the modes, tap "Copy", and paste into Claude Code on a computer connected to the customer\'s network.',
+pre:['Customer switched ISP','TV and streamer cleanup','Everything'],copy:'Copy prompt',copied:'Copied. Paste it into Claude Code.',copyFail:'Automatic copy is blocked here. The text is selected; copy it by hand.',nSel:n=>n+' modes selected',selOne:'Pick at least one mode',
+dbgT:'How to turn on debugging on a TV or streamer',dbg:['<b>Android TV:</b> Settings → About → tap "Build" 7 times.','<b>Google TV / Chromecast:</b> System → About → tap "Android TV OS build" 7 times.','<b>Fire TV:</b> My Fire TV → About → tap the device name 7 times.','<b>Mi Box and Shield:</b> Device Preferences → About → tap "Build" 7 times.','Then: Developer options → USB / network debugging. When "Allow debugging?" appears, tap "Allow".'],
+newJob:'+ New job',none:'No jobs yet. Tap "New job" to start a card.',noPlace:'Untitled job',ispNone:'ISP not set',nDev:n=>n+' devices',
+stLoad:'Loading…',stLocal:'Saved on this device',stSync:'Syncing…',stCloud:'Saved to your account, available on every device',stOff:'Cloud saving can\'t be reached right now. Jobs are kept on this device.',stLocalOnly:'Saved on this device only',saving:'Saving…',saved:'Saved',
+hHome:'Home and connection',date:'Date',place:'Short description (no customer name)',placePh:'3-bedroom flat, 3rd floor',isp:'Internet provider',router:'Router / model',routerLoc:'Router location',routerLocPh:'Network cabinet in the hallway',routerIp:'Router address',dlB:'Download before (Mbps)',dlA:'Download after (Mbps)',pB:'Ping before (ms)',pA:'Ping after (ms)',cgnat:'CGNAT',cg:['Not checked','No','Yes'],
+hDev:'Devices',hChg:'What changed',hNote:'Note for the next technician',notePh:'The vacuum and water heater only work on 2.4GHz…',toCard:'To card',del:'Delete job',delSure:'Tap again to delete',other:'Other',remove:'Remove',
+lDev:'Device',lLoc:'Location',lIp:'IP address',lMac:'MAC (end)',lCon:'Connection',lSt:'Status',lChg:'Change',lBefore:'Before',lRevert:'How to undo',
+con:{wire:'Cable',w5:'5GHz',w24:'2.4GHz',mesh:'Via Mesh'},st:{ok:'Working',fixed:'Fixed',reconn:'Reconnected',cleaned:'Cleaned',check:'Check'},
+save:'Save as file',copyTbl:'Copy device table',dlHint:'After saving, open the file in a browser and print or save as PDF.',dlOk:'Saved. Open it in a browser to print or save as PDF.',dlNo:'Save cancelled.',dlHost:'This app can\'t save files. Open the page in a browser.',dlFail:'Saving isn\'t available here.',file:'network-card',
+cTitle:'Home network card',cLead:'Keep this card next to the router. The next technician starts here.',cConn:'The connection',cIsp:'Internet provider',cRouter:'Router',cRouterLoc:'Router location',cRouterIp:'Router address',cDl:'Download speed',cPing:'Ping',cBefore:'before: ',cMap:'Network map',cNet:'Internet',cDevs:'Devices and addresses',cChgs:'What changed and how to undo it',cPw:'Passwords (fill in by hand)',pw:['Wi‑Fi name','Wi‑Fi password','Router username','Router password'],cNote:'For the next technician',
+hSet:'Settings',lang:'Language',country:'Country (ISP list)',biz:'Business name',tagline:'Tagline',tech:'Technician name',phone:'Phone',showLogo:'Show the PhoneTruck logo',setNote:'Settings save automatically and apply to the card and the prompt.',
+countries:{IL:'Israel',US:'United States',GB:'United Kingdom',FR:'France',ES:'Spain',DE:'Germany',RU:'Russia',XX:'Other'},
+devP:['Mesh','TV','Streamer','Robot vacuum','Smart water heater','Air conditioner','Camera DVR','Printer'],
+chgP:[['Previous ISP router switched to Access Point mode','Second router handing out addresses (double NAT)','Old router: operating mode → Router'],['Wi‑Fi name and password copied from the old router','New ISP network name','Router Wi‑Fi settings'],['Fixed 5GHz channel','Automatic','Wi‑Fi settings → channel → Auto'],['DNS 1.1.1.1 / 8.8.8.8','ISP DNS','LAN settings → DNS → automatic'],['Fixed addresses (DHCP reservation)','Changing addresses','LAN settings → DHCP → remove reservation'],['TV: ad and maker apps disabled','Enabled','adb shell pm enable <package>'],['Streamer: animations 0.5','1.0','settings put global window_animation_scale 1'],['Debugging (ADB) turned off at the end','—','—']],
+step:'Step',
+head:`I am a technician at a customer's home, and the homeowner has authorised me to work on the network and devices. Talk to me in plain English.
+
+Ground rules, always:
+- Ask me before every change, and note what the setting was before.
+- Never view, ask for or store passwords. I type passwords myself.
+- No factory reset without my explicit approval.
+- Never block or disconnect the customer's devices, and never touch the water heater or its schedules.
+- Don't change ISP settings (PPPoE or VLAN) or open ports without approval.
+- Don't touch anything you're not sure about.
+- Tools: only Google's official platform-tools and standard scanning tools.`,
+tail:`Wrap-up:
+- On every device we used ADB on: turn debugging off (settings put global adb_enabled 0) and confirm the connection is closed.
+- Give me a summary with undo commands (pm enable, original animation values, previous router settings).`,
+M:{scan:['Scan and map','Router, ISP, CGNAT, every device, double NAT',`Scan and map (always first):
+- Router address, maker and model.
+- Internet provider and connection type (fibre, copper or cellular).
+- Is there CGNAT: compare the WAN address with the public address (100.64 to 100.127 = CGNAT).
+- A table of every device: name, maker from the MAC, IP, MAC, and what you think it is. Flag unknown devices.
+- Look for hidden mess: double NAT, more than one DHCP server, address conflicts, manual addresses, Mesh and extenders.
+- Tell me if it can be fixed without a reset.`],
+reset:['Before a reset','What will break, router backup',`Before a reset:
+- List what will break: vacuum, water heater, cameras, AC, printer, streamers, port forwards, DDNS.
+- Guide me to export a router settings backup and photograph the port, DHCP and DDNS screens.`],
+switch:['Customer switched ISP','Old router, same Wi‑Fi name, address range',`Customer switched ISP:
+- Is the old router still connected and handing out addresses? If so: disconnect it or switch it to Access Point mode.
+- The trick: give the new router the same Wi‑Fi name and password as the old one, so every device reconnects by itself. I type the password myself.
+- If the address range changed: fix devices with manual addresses (DVR, printer, NAS), or set the new router back to the old range.
+- Set up again what was lost: port forwards, DDNS, address reservations.
+- Reconnect extenders and Mesh, and check for an old TV box from the previous provider.
+- Summary: a table of every device: working, fixed, or needs manual reconnection.`],
+ips:['Fixed addresses','TV, streamer, vacuum, water heater, cameras',`Fixed addresses for devices:
+- Address plan: .50 TV, .51 streamer, .60 vacuum, .61 water heater, .70 cameras/DVR. Outside the normal DHCP range.
+- I make the reservations in the router (DHCP reservation by MAC), and you guide me.
+- After a restart: confirm each device got its address and still works.`],
+tv:['TV cleanup','Ads and bloatware via ADB',`Smart TV cleanup (Android):
+- Connect with ADB. If there are several devices, ask which one. Identify maker, model and version.
+- Find ad apps, suspicious apps and maker bloatware, and explain simply what each one does.
+- System apps are only disabled (pm disable-user --user 0), never uninstalled.
+- After cleanup: restart and check whether anything reinstalled itself, and what reinstalls it.
+- Alternative launcher: install and test it first. Don't break HDMI‑CEC, the remote or the sound.`],
+streamer:['Streamer tune-up','Google TV, Chromecast, Fire TV, Mi Box, Shield',`Streamer tune-up:
+- Check memory, storage, and what runs in the background.
+- Shorten animations to 0.5 (window_animation_scale, transition_animation_scale, animator_duration_scale).
+- Clear caches (pm trim-caches).
+- Google TV: "Apps only" mode or an alternative launcher.
+- Fire TV: turn off ads, video autoplay and data collection.`],
+router:['Speed and router','Signal, channels, DNS, before and after',`Speed and router:
+- From the TV (dumpsys wifi): signal strength, link speed, 2.4GHz or 5GHz.
+- From the computer: speed test and ping, busy neighbour channels, DNS check (1.1.1.1 / 8.8.8.8).
+- Recommendations: channel, channel width, splitting 2.4GHz and 5GHz, DNS, firmware and placement.
+- Vacuums and water heaters often work only on 2.4GHz: don't leave them without a network.
+- I log in to the router myself and you guide me. Note the original setting before each change.
+- At the end: a repeat speed test and a before-and-after table.`],
+card:['Customer network card','A printable HTML file at the end',`Customer network card (at the end):
+- A tidy HTML file in English, printable or saved as PDF, with: {biz}, {tech}, {phone}, date, ISP, router and model, a simple network drawing, a device and address table, what changed and how to undo it, and blank fields for passwords to fill in by hand.
+- Don't put the customer's name or address on the card.`]}},
+
+ru:{dir:'ltr',name:'Русский',
+sub:'Инструмент техника',tabs:['Промпт','Работы','Детали','Карта','Настройки'],
+h1:'Что делаем сегодня?',lead:'Выберите режимы, нажмите «Копировать» и вставьте в Claude Code на компьютере, подключённом к сети клиента.',
+pre:['Клиент сменил провайдера','Чистка ТВ и приставки','Всё'],copy:'Копировать промпт',copied:'Скопировано. Вставьте в Claude Code.',copyFail:'Автокопирование здесь заблокировано. Текст выделен, скопируйте вручную.',nSel:n=>'Выбрано режимов: '+n,selOne:'Выберите хотя бы один режим',
+dbgT:'Как включить отладку на ТВ и приставке',dbg:['<b>Android TV:</b> Настройки → Об устройстве → 7 раз нажать «Сборка».','<b>Google TV / Chromecast:</b> Система → Об устройстве → 7 раз нажать «Сборка ОС Android TV».','<b>Fire TV:</b> My Fire TV → About → 7 раз нажать на имя устройства.','<b>Mi Box и Shield:</b> Настройки устройства → Об устройстве → 7 раз нажать «Сборка».','Затем: Для разработчиков → Отладка по USB / по сети. На вопрос «Разрешить отладку?» нажать «Разрешить».'],
+newJob:'+ Новая работа',none:'Работ пока нет. Нажмите «Новая работа», чтобы начать карту.',noPlace:'Работа без описания',ispNone:'Провайдер не указан',nDev:n=>'Устройств: '+n,
+stLoad:'Загрузка…',stLocal:'Сохранено на этом устройстве',stSync:'Синхронизация…',stCloud:'Сохранено в вашем аккаунте, доступно с любого устройства',stOff:'Облако сейчас недоступно. Работы хранятся на устройстве.',stLocalOnly:'Сохранено только на этом устройстве',saving:'Сохранение…',saved:'Сохранено',
+hHome:'Дом и подключение',date:'Дата',place:'Краткое описание (без имени клиента)',placePh:'3-комнатная квартира, 3 этаж',isp:'Интернет-провайдер',router:'Роутер / модель',routerLoc:'Где стоит роутер',routerLocPh:'Шкаф в коридоре',routerIp:'Адрес роутера',dlB:'Загрузка до (Мбит/с)',dlA:'Загрузка после (Мбит/с)',pB:'Ping до (мс)',pA:'Ping после (мс)',cgnat:'CGNAT',cg:['Не проверено','Нет','Есть'],
+hDev:'Устройства',hChg:'Что изменено',hNote:'Заметка для следующего техника',notePh:'Пылесос и бойлер работают только на 2.4GHz…',toCard:'К карте',del:'Удалить работу',delSure:'Нажмите ещё раз для удаления',other:'Другое',remove:'Убрать',
+lDev:'Устройство',lLoc:'Место',lIp:'IP-адрес',lMac:'MAC (конец)',lCon:'Подключение',lSt:'Статус',lChg:'Изменение',lBefore:'Было',lRevert:'Как вернуть',
+con:{wire:'Кабель',w5:'5GHz',w24:'2.4GHz',mesh:'Через Mesh'},st:{ok:'Работает',fixed:'Исправлено',reconn:'Переподключено',cleaned:'Почищено',check:'Проверить'},
+save:'Сохранить файл',copyTbl:'Копировать таблицу устройств',dlHint:'После сохранения откройте файл в браузере и распечатайте или сохраните в PDF.',dlOk:'Сохранено. Откройте в браузере для печати или PDF.',dlNo:'Сохранение отменено.',dlHost:'Это приложение не сохраняет файлы. Откройте страницу в браузере.',dlFail:'Сохранение здесь недоступно.',file:'karta-seti',
+cTitle:'Карта домашней сети',cLead:'Храните карту рядом с роутером. Следующий техник начнёт отсюда.',cConn:'Подключение',cIsp:'Провайдер',cRouter:'Роутер',cRouterLoc:'Где стоит роутер',cRouterIp:'Адрес роутера',cDl:'Скорость загрузки',cPing:'Ping',cBefore:'до: ',cMap:'Схема сети',cNet:'Интернет',cDevs:'Устройства и адреса',cChgs:'Что изменено и как вернуть',cPw:'Пароли (заполнить вручную)',pw:['Имя сети Wi‑Fi','Пароль Wi‑Fi','Логин роутера','Пароль роутера'],cNote:'Следующему технику',
+hSet:'Настройки',lang:'Язык',country:'Страна (список провайдеров)',biz:'Название компании',tagline:'Слоган',tech:'Имя техника',phone:'Телефон',showLogo:'Показывать логотип PhoneTruck',setNote:'Настройки сохраняются автоматически и применяются к карте и промпту.',
+countries:{IL:'Израиль',US:'США',GB:'Великобритания',FR:'Франция',ES:'Испания',DE:'Германия',RU:'Россия',XX:'Другая'},
+devP:['Mesh','Телевизор','Приставка','Робот-пылесос','Умный бойлер','Кондиционер','Видеорегистратор','Принтер'],
+chgP:[['Роутер старого провайдера переведён в режим Access Point','Второй роутер раздавал адреса (двойной NAT)','Старый роутер: режим работы → Router'],['Имя сети и пароль скопированы со старого роутера','Новое имя сети провайдера','Настройки Wi‑Fi роутера'],['Фиксированный канал 5GHz','Авто','Wi‑Fi → канал → Auto'],['DNS 1.1.1.1 / 8.8.8.8','DNS провайдера','LAN → DNS → автоматически'],['Постоянные адреса (DHCP Reservation)','Адреса менялись','LAN → DHCP → удалить привязку'],['ТВ: отключены рекламные и заводские приложения','Включены','adb shell pm enable <package>'],['Приставка: анимации 0.5','1.0','settings put global window_animation_scale 1'],['Отладка (ADB) выключена в конце','—','—']],
+step:'Шаг',
+head:`Я техник в доме клиента, хозяин разрешил мне работать с сетью и устройствами. Говори со мной на простом русском.
+
+Железные правила, всегда:
+- Перед каждым изменением спрашивай меня и записывай, что было раньше.
+- Нельзя смотреть, запрашивать или сохранять пароли. Пароли я ввожу сам.
+- Никакого сброса до заводских без моего явного согласия.
+- Нельзя блокировать или отключать устройства клиента, и особенно трогать бойлер и его расписание.
+- Не менять настройки провайдера (PPPoE или VLAN) и не открывать порты без согласия.
+- Не трогать то, в чём не уверен.
+- Инструменты: только официальные platform-tools от Google и стандартные сканеры.`,
+tail:`Завершение:
+- На каждом устройстве, где работали через ADB: выключить отладку (settings put global adb_enabled 0) и убедиться, что соединение закрыто.
+- Дать мне итог с командами отката (pm enable, исходные значения анимаций, прежние настройки роутера).`,
+M:{scan:['Сканирование и схема','Роутер, провайдер, CGNAT, все устройства, двойной NAT',`Сканирование и схема (всегда первым):
+- Адрес роутера, производитель и модель.
+- Провайдер и тип подключения (оптика, медь или мобильный).
+- Есть ли CGNAT: сравнить WAN-адрес с публичным (100.64–100.127 = CGNAT).
+- Таблица всех устройств: имя, производитель по MAC, IP, MAC и что это, по-твоему. Отметить неизвестные.
+- Искать скрытый беспорядок: двойной NAT, несколько DHCP-серверов, конфликты адресов, ручные адреса, Mesh и репитеры.
+- Сказать, можно ли починить без сброса.`],
+reset:['Перед сбросом','Что сломается, резервная копия роутера',`Перед сбросом:
+- Список того, что сломается: пылесос, бойлер, камеры, кондиционер, принтер, приставки, проброс портов, DDNS.
+- Помочь мне сохранить резервную копию настроек роутера и сфотографировать экраны портов, DHCP и DDNS.`],
+switch:['Клиент сменил провайдера','Старый роутер, то же имя сети, диапазон адресов',`Клиент сменил провайдера:
+- Подключён ли старый роутер и раздаёт ли адреса? Если да — отключить или перевести в режим Access Point.
+- Приём: дать новому роутеру то же имя сети и пароль, что были у старого, чтобы все устройства подключились сами. Пароль ввожу я.
+- Если изменился диапазон адресов: исправить устройства с ручными адресами (регистратор, принтер, NAS) или вернуть на новом роутере старый диапазон.
+- Настроить заново потерянное: проброс портов, DDNS, привязки адресов.
+- Переподключить репитеры и Mesh, проверить старую ТВ-приставку прежнего провайдера.
+- Итог: таблица по каждому устройству — работает, исправлено или нужно подключить вручную.`],
+ips:['Постоянные адреса','ТВ, приставка, пылесос, бойлер, камеры',`Постоянные адреса устройств:
+- План: .50 ТВ, .51 приставка, .60 пылесос, .61 бойлер, .70 камеры/регистратор. Вне обычного диапазона DHCP.
+- Привязку в роутере делаю я (DHCP Reservation по MAC), ты подсказываешь.
+- После перезагрузки: проверить, что каждое устройство получило свой адрес и работает.`],
+tv:['Чистка телевизора','Реклама и лишние приложения через ADB',`Чистка смарт-ТВ (Android):
+- Подключиться по ADB. Если устройств несколько — спросить какое. Определить производителя, модель и версию.
+- Найти рекламные, подозрительные и лишние заводские приложения и просто объяснить, что делает каждое.
+- Системные приложения только отключать (pm disable-user --user 0), не удалять.
+- После чистки: перезагрузить и проверить, не установилось ли что-то снова и кто это ставит.
+- Альтернативный лаунчер: сначала установить и проверить. Не сломать HDMI‑CEC, пульт и звук.`],
+streamer:['Ускорение приставок','Google TV, Chromecast, Fire TV, Mi Box, Shield',`Ускорение приставок:
+- Проверить память, хранилище и фоновые процессы.
+- Сократить анимации до 0.5 (window_animation_scale, transition_animation_scale, animator_duration_scale).
+- Очистить кэш (pm trim-caches).
+- Google TV: режим «Только приложения» или другой лаунчер.
+- Fire TV: отключить рекламу, автовоспроизведение видео и сбор данных.`],
+router:['Скорость и роутер','Сигнал, каналы, DNS, до и после',`Скорость и роутер:
+- С телевизора (dumpsys wifi): уровень сигнала, скорость связи, 2.4GHz или 5GHz.
+- С компьютера: тест скорости и ping, занятые каналы соседей, проверка DNS (1.1.1.1 / 8.8.8.8).
+- Рекомендации: канал, ширина канала, разделение 2.4GHz и 5GHz, DNS, прошивка и расположение.
+- Пылесосы и бойлеры часто работают только на 2.4GHz: не оставить их без сети.
+- В интерфейс роутера вхожу я сам, ты подсказываешь. Перед каждым изменением записать исходное значение.
+- В конце: повторный тест скорости и таблица до/после.`],
+card:['Карта сети для клиента','HTML-файл для печати в конце',`Карта сети для клиента (в конце):
+- Аккуратный HTML-файл на русском для печати или PDF: {biz}, {tech}, {phone}, дата, провайдер, роутер и модель, простая схема сети, таблица устройств и адресов, что изменено и как вернуть, пустые поля для паролей (заполнить вручную).
+- Не писать на карте имя или адрес клиента.`]}},
+
+es:{dir:'ltr',name:'Español',
+sub:'Herramienta del técnico',tabs:['Prompt','Trabajos','Detalles','Ficha','Ajustes'],
+h1:'¿Qué hacemos hoy?',lead:'Elige los modos, pulsa «Copiar» y pégalo en Claude Code en un ordenador conectado a la red del cliente.',
+pre:['El cliente cambió de proveedor','Limpieza de TV y streamer','Todo'],copy:'Copiar prompt',copied:'Copiado. Pégalo en Claude Code.',copyFail:'La copia automática está bloqueada aquí. El texto está seleccionado; cópialo a mano.',nSel:n=>n+' modos elegidos',selOne:'Elige al menos un modo',
+dbgT:'Cómo activar la depuración en la TV y el streamer',dbg:['<b>Android TV:</b> Ajustes → Información → pulsa 7 veces «Compilación».','<b>Google TV / Chromecast:</b> Sistema → Información → pulsa 7 veces «Compilación del SO Android TV».','<b>Fire TV:</b> My Fire TV → About → pulsa 7 veces el nombre del dispositivo.','<b>Mi Box y Shield:</b> Preferencias del dispositivo → Información → pulsa 7 veces «Compilación».','Después: Opciones de desarrollador → Depuración USB / por red. Cuando aparezca «¿Permitir depuración?», pulsa «Permitir».'],
+newJob:'+ Nuevo trabajo',none:'Aún no hay trabajos. Pulsa «Nuevo trabajo» para empezar una ficha.',noPlace:'Trabajo sin descripción',ispNone:'Proveedor sin indicar',nDev:n=>n+' dispositivos',
+stLoad:'Cargando…',stLocal:'Guardado en este dispositivo',stSync:'Sincronizando…',stCloud:'Guardado en tu cuenta, disponible en todos tus dispositivos',stOff:'No se puede guardar en la nube ahora. Los trabajos se guardan en el dispositivo.',stLocalOnly:'Guardado solo en este dispositivo',saving:'Guardando…',saved:'Guardado',
+hHome:'Vivienda y conexión',date:'Fecha',place:'Descripción breve (sin nombre del cliente)',placePh:'Piso de 3 habitaciones, 3.ª planta',isp:'Proveedor de internet',router:'Router / modelo',routerLoc:'Ubicación del router',routerLocPh:'Armario de telecomunicaciones del pasillo',routerIp:'Dirección del router',dlB:'Descarga antes (Mbps)',dlA:'Descarga después (Mbps)',pB:'Ping antes (ms)',pA:'Ping después (ms)',cgnat:'CGNAT',cg:['Sin comprobar','No','Sí'],
+hDev:'Dispositivos',hChg:'Qué se cambió',hNote:'Nota para el próximo técnico',notePh:'La aspiradora y el termo solo funcionan en 2.4GHz…',toCard:'A la ficha',del:'Borrar trabajo',delSure:'Pulsa otra vez para borrar',other:'Otro',remove:'Quitar',
+lDev:'Dispositivo',lLoc:'Ubicación',lIp:'Dirección IP',lMac:'MAC (final)',lCon:'Conexión',lSt:'Estado',lChg:'Cambio',lBefore:'Antes',lRevert:'Cómo deshacerlo',
+con:{wire:'Cable',w5:'5GHz',w24:'2.4GHz',mesh:'Vía Mesh'},st:{ok:'Funciona',fixed:'Reparado',reconn:'Reconectado',cleaned:'Limpiado',check:'Revisar'},
+save:'Guardar archivo',copyTbl:'Copiar tabla de dispositivos',dlHint:'Después de guardarlo, abre el archivo en un navegador e imprímelo o guárdalo como PDF.',dlOk:'Guardado. Ábrelo en un navegador para imprimir o guardar como PDF.',dlNo:'Guardado cancelado.',dlHost:'Esta app no guarda archivos. Abre la página en un navegador.',dlFail:'No se puede guardar aquí.',file:'ficha-red',
+cTitle:'Ficha de la red doméstica',cLead:'Guarda esta ficha junto al router. El próximo técnico empieza aquí.',cConn:'La conexión',cIsp:'Proveedor',cRouter:'Router',cRouterLoc:'Ubicación del router',cRouterIp:'Dirección del router',cDl:'Velocidad de descarga',cPing:'Ping',cBefore:'antes: ',cMap:'Mapa de la red',cNet:'Internet',cDevs:'Dispositivos y direcciones',cChgs:'Qué se cambió y cómo deshacerlo',cPw:'Contraseñas (rellenar a mano)',pw:['Nombre de la red Wi‑Fi','Contraseña Wi‑Fi','Usuario del router','Contraseña del router'],cNote:'Para el próximo técnico',
+hSet:'Ajustes',lang:'Idioma',country:'País (lista de proveedores)',biz:'Nombre de la empresa',tagline:'Eslogan',tech:'Nombre del técnico',phone:'Teléfono',showLogo:'Mostrar el logo de PhoneTruck',setNote:'Los ajustes se guardan solos y se aplican a la ficha y al prompt.',
+countries:{IL:'Israel',US:'Estados Unidos',GB:'Reino Unido',FR:'Francia',ES:'España',DE:'Alemania',RU:'Rusia',XX:'Otro'},
+devP:['Mesh','TV','Streamer','Robot aspirador','Termo inteligente','Aire acondicionado','DVR de cámaras','Impresora'],
+chgP:[['Router del proveedor anterior en modo Access Point','Segundo router repartiendo direcciones (doble NAT)','Router antiguo: modo → Router'],['Nombre y contraseña Wi‑Fi copiados del router anterior','Nombre de red nuevo del proveedor','Ajustes Wi‑Fi del router'],['Canal de 5GHz fijo','Automático','Wi‑Fi → canal → Auto'],['DNS 1.1.1.1 / 8.8.8.8','DNS del proveedor','LAN → DNS → automático'],['Direcciones fijas (reserva DHCP)','Direcciones variables','LAN → DHCP → borrar reserva'],['TV: apps de publicidad y fabricante desactivadas','Activas','adb shell pm enable <package>'],['Streamer: animaciones 0.5','1.0','settings put global window_animation_scale 1'],['Depuración (ADB) desactivada al final','—','—']],
+step:'Paso',
+head:`Soy técnico en casa de un cliente y el propietario me ha autorizado a trabajar en la red y los dispositivos. Háblame en español sencillo.
+
+Reglas de oro, siempre:
+- Pregúntame antes de cada cambio y anota cómo estaba antes.
+- Nunca ver, pedir ni guardar contraseñas. Las contraseñas las escribo yo.
+- Ningún restablecimiento de fábrica sin mi aprobación explícita.
+- Nunca bloquear ni desconectar dispositivos del cliente, y nunca tocar el termo ni sus horarios.
+- No cambiar ajustes del proveedor (PPPoE o VLAN) ni abrir puertos sin aprobación.
+- No tocar nada de lo que no estés seguro.
+- Herramientas: solo platform-tools oficiales de Google y escáneres estándar.`,
+tail:`Cierre:
+- En cada dispositivo donde usamos ADB: desactivar la depuración (settings put global adb_enabled 0) y confirmar que la conexión está cerrada.
+- Darme un resumen con los comandos para deshacer (pm enable, valores originales de animación, ajustes anteriores del router).`,
+M:{scan:['Escaneo y mapa','Router, proveedor, CGNAT, todos los dispositivos, doble NAT',`Escaneo y mapa (siempre primero):
+- Dirección del router, fabricante y modelo.
+- Proveedor y tipo de conexión (fibra, cobre o móvil).
+- ¿Hay CGNAT?: comparar la dirección WAN con la pública (100.64 a 100.127 = CGNAT).
+- Tabla de todos los dispositivos: nombre, fabricante por MAC, IP, MAC y qué crees que es. Marcar los desconocidos.
+- Buscar desorden oculto: doble NAT, más de un servidor DHCP, conflictos de direcciones, direcciones manuales, Mesh y repetidores.
+- Decirme si se puede arreglar sin restablecer.`],
+reset:['Antes de restablecer','Qué se romperá, copia del router',`Antes de restablecer:
+- Lista de lo que se romperá: aspiradora, termo, cámaras, aire acondicionado, impresora, streamers, redirección de puertos, DDNS.
+- Guiarme para exportar una copia de los ajustes del router y fotografiar las pantallas de puertos, DHCP y DDNS.`],
+switch:['El cliente cambió de proveedor','Router antiguo, mismo nombre Wi‑Fi, rango de direcciones',`El cliente cambió de proveedor:
+- ¿Sigue conectado el router antiguo repartiendo direcciones? Si es así: desconectarlo o pasarlo a modo Access Point.
+- El truco: poner en el router nuevo el mismo nombre y contraseña Wi‑Fi que el antiguo, para que todo se reconecte solo. La contraseña la escribo yo.
+- Si cambió el rango de direcciones: arreglar los dispositivos con dirección manual (DVR, impresora, NAS) o volver al rango antiguo en el router nuevo.
+- Configurar de nuevo lo perdido: redirección de puertos, DDNS, reservas.
+- Reconectar repetidores y Mesh, y revisar si queda un decodificador del proveedor anterior.
+- Resumen: tabla de cada dispositivo: funciona, reparado o necesita reconexión manual.`],
+ips:['Direcciones fijas','TV, streamer, aspiradora, termo, cámaras',`Direcciones fijas para los dispositivos:
+- Plan: .50 TV, .51 streamer, .60 aspiradora, .61 termo, .70 cámaras/DVR. Fuera del rango DHCP normal.
+- Las reservas en el router las hago yo (reserva DHCP por MAC) y tú me guías.
+- Tras reiniciar: comprobar que cada dispositivo tiene su dirección y funciona.`],
+tv:['Limpieza de la TV','Publicidad y apps sobrantes por ADB',`Limpieza de Smart TV (Android):
+- Conectar por ADB. Si hay varios dispositivos, preguntar cuál. Identificar fabricante, modelo y versión.
+- Encontrar apps de publicidad, sospechosas y sobrantes del fabricante, y explicar de forma sencilla qué hace cada una.
+- Las apps del sistema solo se desactivan (pm disable-user --user 0), no se desinstalan.
+- Después: reiniciar y comprobar si algo se reinstaló solo y qué lo reinstala.
+- Launcher alternativo: instalarlo y probarlo antes. No romper HDMI‑CEC, el mando ni el sonido.`],
+streamer:['Mejora de streamers','Google TV, Chromecast, Fire TV, Mi Box, Shield',`Mejora de streamers:
+- Revisar memoria, almacenamiento y qué corre en segundo plano.
+- Reducir animaciones a 0.5 (window_animation_scale, transition_animation_scale, animator_duration_scale).
+- Limpiar cachés (pm trim-caches).
+- Google TV: modo «Solo aplicaciones» o un launcher alternativo.
+- Fire TV: desactivar anuncios, reproducción automática y recogida de datos.`],
+router:['Velocidad y router','Señal, canales, DNS, antes y después',`Velocidad y router:
+- Desde la TV (dumpsys wifi): intensidad de señal, velocidad de enlace, 2.4GHz o 5GHz.
+- Desde el ordenador: test de velocidad y ping, canales ocupados de vecinos, comprobación de DNS (1.1.1.1 / 8.8.8.8).
+- Recomendaciones: canal, ancho de canal, separar 2.4GHz y 5GHz, DNS, firmware y ubicación.
+- Aspiradoras y termos suelen funcionar solo en 2.4GHz: no dejarlos sin red.
+- Entro yo en el router y tú me guías. Antes de cada cambio, anotar el valor original.
+- Al final: nuevo test de velocidad y tabla de antes y después.`],
+card:['Ficha de red para el cliente','Archivo HTML imprimible al final',`Ficha de red para el cliente (al final):
+- Un archivo HTML ordenado en español, imprimible o en PDF, con: {biz}, {tech}, {phone}, fecha, proveedor, router y modelo, un dibujo sencillo de la red, tabla de dispositivos y direcciones, qué se cambió y cómo deshacerlo, y campos en blanco para contraseñas a mano.
+- No poner el nombre ni la dirección del cliente en la ficha.`]}},
+
+fr:{dir:'ltr',name:'Français',
+sub:'Outil du technicien',tabs:['Prompt','Interventions','Détails','Fiche','Réglages'],
+h1:'On fait quoi aujourd\'hui ?',lead:'Choisissez les modes, touchez « Copier » et collez dans Claude Code sur un ordinateur connecté au réseau du client.',
+pre:['Le client a changé d\'opérateur','Nettoyage TV et box TV','Tout'],copy:'Copier le prompt',copied:'Copié. Collez-le dans Claude Code.',copyFail:'La copie automatique est bloquée ici. Le texte est sélectionné, copiez-le à la main.',nSel:n=>n+' modes choisis',selOne:'Choisissez au moins un mode',
+dbgT:'Activer le débogage sur la TV et la box TV',dbg:['<b>Android TV :</b> Paramètres → À propos → touchez 7 fois « Build ».','<b>Google TV / Chromecast :</b> Système → À propos → touchez 7 fois « Build de l\'OS Android TV ».','<b>Fire TV :</b> My Fire TV → About → touchez 7 fois le nom de l\'appareil.','<b>Mi Box et Shield :</b> Préférences de l\'appareil → À propos → touchez 7 fois « Build ».','Ensuite : Options pour les développeurs → Débogage USB / réseau. Quand « Autoriser le débogage ? » s\'affiche, touchez « Autoriser ».'],
+newJob:'+ Nouvelle intervention',none:'Aucune intervention. Touchez « Nouvelle intervention » pour commencer une fiche.',noPlace:'Intervention sans description',ispNone:'Opérateur non indiqué',nDev:n=>n+' appareils',
+stLoad:'Chargement…',stLocal:'Enregistré sur cet appareil',stSync:'Synchronisation…',stCloud:'Enregistré dans votre compte, disponible sur tous vos appareils',stOff:'Le cloud est injoignable pour l\'instant. Les interventions restent sur l\'appareil.',stLocalOnly:'Enregistré sur cet appareil uniquement',saving:'Enregistrement…',saved:'Enregistré',
+hHome:'Logement et connexion',date:'Date',place:'Description courte (sans nom du client)',placePh:'T4, 3e étage',isp:'Opérateur internet',router:'Box / modèle',routerLoc:'Emplacement de la box',routerLocPh:'Tableau de communication du couloir',routerIp:'Adresse de la box',dlB:'Débit avant (Mbps)',dlA:'Débit après (Mbps)',pB:'Ping avant (ms)',pA:'Ping après (ms)',cgnat:'CGNAT',cg:['Non vérifié','Non','Oui'],
+hDev:'Appareils',hChg:'Ce qui a changé',hNote:'Note pour le prochain technicien',notePh:'L\'aspirateur et le chauffe-eau ne marchent qu\'en 2.4GHz…',toCard:'Vers la fiche',del:'Supprimer',delSure:'Touchez encore pour supprimer',other:'Autre',remove:'Retirer',
+lDev:'Appareil',lLoc:'Emplacement',lIp:'Adresse IP',lMac:'MAC (fin)',lCon:'Connexion',lSt:'État',lChg:'Modification',lBefore:'Avant',lRevert:'Comment annuler',
+con:{wire:'Câble',w5:'5GHz',w24:'2.4GHz',mesh:'Via Mesh'},st:{ok:'Fonctionne',fixed:'Réparé',reconn:'Reconnecté',cleaned:'Nettoyé',check:'À vérifier'},
+save:'Enregistrer le fichier',copyTbl:'Copier le tableau des appareils',dlHint:'Après l\'enregistrement, ouvrez le fichier dans un navigateur et imprimez-le ou enregistrez-le en PDF.',dlOk:'Enregistré. Ouvrez-le dans un navigateur pour imprimer ou en PDF.',dlNo:'Enregistrement annulé.',dlHost:'Cette application n\'enregistre pas de fichiers. Ouvrez la page dans un navigateur.',dlFail:'Enregistrement impossible ici.',file:'fiche-reseau',
+cTitle:'Fiche du réseau domestique',cLead:'Gardez cette fiche près de la box. Le prochain technicien commence ici.',cConn:'La connexion',cIsp:'Opérateur',cRouter:'Box',cRouterLoc:'Emplacement de la box',cRouterIp:'Adresse de la box',cDl:'Débit descendant',cPing:'Ping',cBefore:'avant : ',cMap:'Plan du réseau',cNet:'Internet',cDevs:'Appareils et adresses',cChgs:'Ce qui a changé et comment annuler',cPw:'Mots de passe (à remplir à la main)',pw:['Nom du Wi‑Fi','Mot de passe Wi‑Fi','Identifiant de la box','Mot de passe de la box'],cNote:'Pour le prochain technicien',
+hSet:'Réglages',lang:'Langue',country:'Pays (liste des opérateurs)',biz:'Nom de l\'entreprise',tagline:'Slogan',tech:'Nom du technicien',phone:'Téléphone',showLogo:'Afficher le logo PhoneTruck',setNote:'Les réglages s\'enregistrent seuls et s\'appliquent à la fiche et au prompt.',
+countries:{IL:'Israël',US:'États-Unis',GB:'Royaume-Uni',FR:'France',ES:'Espagne',DE:'Allemagne',RU:'Russie',XX:'Autre'},
+devP:['Mesh','TV','Box TV','Robot aspirateur','Chauffe-eau connecté','Climatiseur','Enregistreur caméras','Imprimante'],
+chgP:[['Box de l\'ancien opérateur passée en mode Access Point','Deuxième routeur distribuant des adresses (double NAT)','Ancienne box : mode → Routeur'],['Nom et mot de passe Wi‑Fi copiés de l\'ancienne box','Nouveau nom de réseau de l\'opérateur','Réglages Wi‑Fi de la box'],['Canal 5GHz fixe','Automatique','Wi‑Fi → canal → Auto'],['DNS 1.1.1.1 / 8.8.8.8','DNS de l\'opérateur','LAN → DNS → automatique'],['Adresses fixes (réservation DHCP)','Adresses variables','LAN → DHCP → supprimer la réservation'],['TV : applis pub et constructeur désactivées','Actives','adb shell pm enable <package>'],['Box TV : animations 0.5','1.0','settings put global window_animation_scale 1'],['Débogage (ADB) désactivé à la fin','—','—']],
+step:'Étape',
+head:`Je suis technicien chez un client, et le propriétaire m'a autorisé à intervenir sur le réseau et les appareils. Parle-moi en français simple.
+
+Règles d'or, toujours :
+- Me demander avant chaque modification, et noter la valeur d'avant.
+- Ne jamais voir, demander ni enregistrer de mots de passe. Je les tape moi-même.
+- Aucune réinitialisation d'usine sans mon accord explicite.
+- Ne jamais bloquer ni déconnecter les appareils du client, et ne jamais toucher au chauffe-eau ni à ses horaires.
+- Ne pas modifier les réglages opérateur (PPPoE ou VLAN) ni ouvrir de ports sans accord.
+- Ne pas toucher à ce dont tu n'es pas sûr.
+- Outils : uniquement les platform-tools officiels de Google et des scanners standard.`,
+tail:`Fin :
+- Sur chaque appareil où on a utilisé ADB : désactiver le débogage (settings put global adb_enabled 0) et vérifier que la connexion est fermée.
+- Me donner un résumé avec les commandes pour annuler (pm enable, valeurs d'animation d'origine, anciens réglages de la box).`,
+M:{scan:['Scan et cartographie','Box, opérateur, CGNAT, tous les appareils, double NAT',`Scan et cartographie (toujours en premier) :
+- Adresse de la box, fabricant et modèle.
+- Opérateur et type de connexion (fibre, cuivre ou mobile).
+- Y a-t-il du CGNAT : comparer l'adresse WAN à l'adresse publique (100.64 à 100.127 = CGNAT).
+- Tableau de tous les appareils : nom, fabricant d'après la MAC, IP, MAC, et ce que c'est selon toi. Signaler les inconnus.
+- Chercher le désordre caché : double NAT, plusieurs serveurs DHCP, conflits d'adresses, adresses manuelles, Mesh et répéteurs.
+- Me dire si on peut réparer sans réinitialiser.`],
+reset:['Avant une réinitialisation','Ce qui va casser, sauvegarde de la box',`Avant une réinitialisation :
+- Liste de ce qui va casser : aspirateur, chauffe-eau, caméras, clim, imprimante, box TV, redirections de ports, DDNS.
+- Me guider pour exporter une sauvegarde des réglages de la box et photographier les écrans ports, DHCP et DDNS.`],
+switch:['Le client a changé d\'opérateur','Ancienne box, même nom Wi‑Fi, plage d\'adresses',`Le client a changé d'opérateur :
+- L'ancienne box est-elle encore branchée et distribue-t-elle des adresses ? Si oui : la débrancher ou la passer en mode Access Point.
+- L'astuce : donner à la nouvelle box le même nom et mot de passe Wi‑Fi que l'ancienne, pour que tout se reconnecte seul. Je tape le mot de passe moi-même.
+- Si la plage d'adresses a changé : corriger les appareils à adresse manuelle (enregistreur, imprimante, NAS) ou remettre l'ancienne plage sur la nouvelle box.
+- Reconfigurer ce qui est perdu : redirections de ports, DDNS, réservations.
+- Reconnecter répéteurs et Mesh, et vérifier s'il reste un décodeur de l'ancien opérateur.
+- Résumé : tableau de chaque appareil : fonctionne, réparé ou à reconnecter à la main.`],
+ips:['Adresses fixes','TV, box TV, aspirateur, chauffe-eau, caméras',`Adresses fixes pour les appareils :
+- Plan : .50 TV, .51 box TV, .60 aspirateur, .61 chauffe-eau, .70 caméras. Hors de la plage DHCP habituelle.
+- Je fais les réservations dans la box (réservation DHCP par MAC), tu me guides.
+- Après redémarrage : vérifier que chaque appareil a son adresse et fonctionne.`],
+tv:['Nettoyage de la TV','Pubs et applis inutiles via ADB',`Nettoyage de la Smart TV (Android) :
+- Se connecter en ADB. S'il y a plusieurs appareils, demander lequel. Identifier fabricant, modèle et version.
+- Trouver les applis de pub, suspectes et inutiles du constructeur, et expliquer simplement ce que fait chacune.
+- Les applis système sont seulement désactivées (pm disable-user --user 0), jamais désinstallées.
+- Ensuite : redémarrer et vérifier si quelque chose s'est réinstallé tout seul, et ce qui le réinstalle.
+- Lanceur alternatif : l'installer et le tester d'abord. Ne pas casser HDMI‑CEC, la télécommande ni le son.`],
+streamer:['Optimisation des box TV','Google TV, Chromecast, Fire TV, Mi Box, Shield',`Optimisation des box TV :
+- Vérifier mémoire, stockage et ce qui tourne en arrière-plan.
+- Réduire les animations à 0.5 (window_animation_scale, transition_animation_scale, animator_duration_scale).
+- Vider les caches (pm trim-caches).
+- Google TV : mode « Applications uniquement » ou un lanceur alternatif.
+- Fire TV : désactiver les pubs, la lecture automatique et la collecte de données.`],
+router:['Débit et box','Signal, canaux, DNS, avant et après',`Débit et box :
+- Depuis la TV (dumpsys wifi) : force du signal, débit du lien, 2.4GHz ou 5GHz.
+- Depuis l'ordinateur : test de débit et ping, canaux voisins encombrés, vérification DNS (1.1.1.1 / 8.8.8.8).
+- Recommandations : canal, largeur de canal, séparation 2.4GHz et 5GHz, DNS, firmware et emplacement.
+- Aspirateurs et chauffe-eau ne marchent souvent qu'en 2.4GHz : ne pas les laisser sans réseau.
+- Je me connecte moi-même à la box et tu me guides. Avant chaque modification, noter la valeur d'origine.
+- À la fin : nouveau test de débit et tableau avant/après.`],
+card:['Fiche réseau pour le client','Fichier HTML imprimable à la fin',`Fiche réseau pour le client (à la fin) :
+- Un fichier HTML soigné en français, imprimable ou en PDF, avec : {biz}, {tech}, {phone}, date, opérateur, box et modèle, un schéma simple du réseau, un tableau des appareils et adresses, ce qui a changé et comment annuler, et des champs vides pour les mots de passe à remplir à la main.
+- Ne pas mettre le nom ni l'adresse du client sur la fiche.`]}}
+};
+window.ISPS={IL:['בזק','בזק סיבים','HOT','סלקום','סלקום סיבים','פרטנר','פרטנר סיבים','אנלימיטד','IBC','019','012'],
+US:['Comcast Xfinity','AT&T','Verizon Fios','Spectrum','Cox','T-Mobile Home Internet','Frontier','Google Fiber'],
+GB:['BT','Sky','Virgin Media','TalkTalk','Vodafone','EE','Plusnet','Hyperoptic'],
+FR:['Orange','SFR','Bouygues Telecom','Free'],
+ES:['Movistar','Vodafone','Orange','MásMóvil','Digi','Jazztel','O2'],
+DE:['Telekom','Vodafone','1&1','O2','PYUR'],
+RU:['Ростелеком','МТС','Билайн','Дом.ру','МегаФон','ТТК'],XX:[]};

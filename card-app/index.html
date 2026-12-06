@@ -68,7 +68,7 @@ details ul{margin:8px 0 0;padding-inline-start:20px}
 [hidden]{display:none!important}
 </style>
 <style id="cardcss">
-.card{background:#fff;color:#14110f;border:1px solid #d9dde3;border-radius:14px;overflow:hidden;font:15px/1.5 Heebo,Arial,sans-serif;direction:rtl}
+.card{background:#fff;color:#14110f;border:1px solid #d9dde3;border-radius:14px;overflow:hidden;font:15px/1.5 Heebo,Arial,sans-serif}
 .card .cb{padding:18px max(3vw,14px)}.card .cb+.cb{border-top:1px solid #e3e6ea}
 .card .brand{background:#05070d;color:#fff;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;border-bottom:4px solid #ffc81e}
 .card .brand img{width:78px;height:78px;border-radius:10px}
@@ -94,265 +94,212 @@ details ul{margin:8px 0 0;padding-inline-start:20px}
 @media(max-width:600px){.card table{font-size:13px}.card .st thead{display:none}.card .st tr{display:grid;padding:8px 0;border-bottom:1px solid #e3e6ea}.card .st td{border:0;padding:2px 0}.card .st td::before{content:attr(data-l) ": ";color:#5d6470}.card .st td:empty{display:none}}
 @media print{body{background:#fff}.card{border:0}}
 </style>
+<style>
+[dir=ltr] .card .ip{text-align:left}[dir=rtl] .card .ip{text-align:right}
+.ltr{direction:ltr}[dir=rtl] .ltr{text-align:right}
+.langs{margin-inline-start:auto;display:flex;gap:4px;flex-wrap:wrap}
+.langs button{font:inherit;font-size:13px;min-height:34px;min-width:38px;padding:0 8px;border-radius:8px;border:1px solid #2c3350;background:transparent;color:#cfd6ff;cursor:pointer}
+.langs button[aria-pressed=true]{background:var(--yel);border-color:var(--yel);color:#111;font-weight:700}
+.tabs{overflow-x:auto}.tabs button{flex:1 0 auto;padding:0 10px}
+.bar{flex-wrap:wrap}@media(max-width:600px){.langs{width:100%;margin:0}.langs button{flex:1}}
+.chk{display:flex;gap:10px;align-items:center;color:var(--ink);font-size:16px;min-height:44px}.chk input{width:22px;min-height:22px;margin:0}
+</style>
 </head>
 <body>
-<div class="bar"><img src="logo.webp" alt=""><div><b>PhoneTruck <span>S.Y</span></b><small>כלי טכנאי</small></div></div>
-<nav class="tabs" role="tablist">
-  <button role="tab" id="t-prompt" aria-selected="true">פרומפט</button>
-  <button role="tab" id="t-jobs" aria-selected="false">עבודות</button>
-  <button role="tab" id="t-edit" aria-selected="false" disabled>פרטים</button>
-  <button role="tab" id="t-card" aria-selected="false" disabled>כרטיס</button>
-</nav>
+<div class="bar"><img id="barLogo" src="logo.webp" alt=""><div><b id="barBiz"></b><small id="barSub"></small></div><div class="langs" id="langs"></div></div>
+<nav class="tabs" role="tablist" id="tabs"></nav>
 <main>
 <section class="pane" id="v-prompt">
-  <h1>מה עושים היום?</h1>
-  <p class="lead">בוחרים מצבים, לוחצים "העתק", ומדביקים ב־Claude Code במחשב שמחובר לרשת של הלקוח.</p>
-  <div class="quick">
-    <button class="btn" data-pre="switch">הלקוח החליף ספק</button>
-    <button class="btn" data-pre="tv">ניקוי טלוויזיה וסטרימר</button>
-    <button class="btn" data-pre="all">הכל</button>
-  </div>
+  <h1 data-t="h1"></h1><p class="lead" data-t="lead"></p>
+  <div class="quick" id="quick"></div>
   <div class="modes" id="modes"></div>
-  <div class="out"><button class="btn yel" id="copy">העתק פרומפט</button><span id="msg"></span></div>
+  <div class="out"><button class="btn yel" id="copy" data-t="copy"></button><span id="msg"></span></div>
   <pre id="prompt"></pre>
-  <details>
-    <summary>איך מדליקים ניפוי באגים בטלוויזיה ובסטרימר</summary>
-    <ul>
-      <li><b>טלוויזיית אנדרואיד:</b> הגדרות ← אודות ← לוחצים 7 פעמים על "גרסת Build".</li>
-      <li><b>Google TV / Chromecast:</b> מערכת ← מידע ← לוחצים 7 פעמים על "גרסת מערכת ההפעלה".</li>
-      <li><b>Fire TV:</b> My Fire TV ← About ← לוחצים 7 פעמים על שם המכשיר.</li>
-      <li><b>Mi Box ו־Shield:</b> העדפות מכשיר ← מידע ← לוחצים 7 פעמים על "Build".</li>
-      <li>אחר כך: אפשרויות מפתחים ← ניפוי באגים (וגם ברשת, אם יש). כשמופיעה ההודעה "לאפשר ניפוי באגים?" לוחצים "אפשר".</li>
-    </ul>
-  </details>
+  <details><summary data-t="dbgT"></summary><ul id="dbg"></ul></details>
 </section>
 <section class="pane" id="v-jobs" hidden>
-  <div class="acts"><button class="btn yel" id="new">+ עבודה חדשה</button></div>
+  <div class="acts"><button class="btn yel" id="new" data-t="newJob"></button></div>
   <ul class="jobs" id="list"></ul>
-  <p class="empty" id="none">עוד אין עבודות. לחצו "עבודה חדשה" כדי להתחיל כרטיס.</p>
-  <p class="status" id="store">טוען…</p>
+  <p class="empty" id="none" data-t="none"></p>
+  <p class="status" id="store"></p>
 </section>
 <section class="pane" id="v-edit" hidden>
-  <h2>הבית והחיבור</h2>
+  <h2 data-t="hHome"></h2>
   <div class="grid">
-    <label>תאריך<input type="date" data-f="date"></label>
-    <label>תיאור קצר (בלי שם לקוח)<input data-f="place" placeholder="דירת 4 חדרים, קומה 3"></label>
-    <label>ספק אינטרנט<input data-f="isp" list="isps"></label>
-    <label>ראוטר / דגם<input data-f="router"></label>
-    <label>מיקום הראוטר<input data-f="routerLoc" placeholder="ארון תקשורת במסדרון"></label>
-    <label>כתובת ראוטר<input data-f="routerIp" class="ltr" inputmode="decimal"></label>
-    <label>הורדה לפני (Mbps)<input data-f="dlB" class="ltr" inputmode="decimal"></label>
-    <label>הורדה אחרי (Mbps)<input data-f="dlA" class="ltr" inputmode="decimal"></label>
-    <label>Ping לפני (ms)<input data-f="pB" class="ltr" inputmode="decimal"></label>
-    <label>Ping אחרי (ms)<input data-f="pA" class="ltr" inputmode="decimal"></label>
-    <label>CGNAT<select data-f="cgnat"><option value="">לא נבדק</option><option>אין</option><option>יש</option></select></label>
+    <label><span data-t="date"></span><input type="date" data-f="date"></label>
+    <label><span data-t="place"></span><input data-f="place" data-ph="placePh"></label>
+    <label><span data-t="isp"></span><input data-f="isp" list="isps"></label>
+    <label><span data-t="router"></span><input data-f="router"></label>
+    <label><span data-t="routerLoc"></span><input data-f="routerLoc" data-ph="routerLocPh"></label>
+    <label><span data-t="routerIp"></span><input data-f="routerIp" class="ltr" inputmode="decimal"></label>
+    <label><span data-t="dlB"></span><input data-f="dlB" class="ltr" inputmode="decimal"></label>
+    <label><span data-t="dlA"></span><input data-f="dlA" class="ltr" inputmode="decimal"></label>
+    <label><span data-t="pB"></span><input data-f="pB" class="ltr" inputmode="decimal"></label>
+    <label><span data-t="pA"></span><input data-f="pA" class="ltr" inputmode="decimal"></label>
+    <label><span data-t="cgnat"></span><select data-f="cgnat" id="cgSel"></select></label>
   </div>
-  <datalist id="isps"><option>בזק</option><option>בזק סיבים</option><option>HOT</option><option>סלקום</option><option>סלקום סיבים</option><option>פרטנר</option><option>פרטנר סיבים</option><option>אנלימיטד</option><option>IBC</option><option>019</option><option>012</option></datalist>
-  <h2>מכשירים</h2>
-  <div class="chips" id="devAdd"></div>
-  <div id="devs"></div>
-  <h2>מה שונה</h2>
-  <div class="chips" id="chgAdd"></div>
-  <div id="chgs"></div>
-  <h2>הערה לטכנאי הבא</h2>
-  <textarea data-f="note" placeholder="השואב והדוד עובדים רק ב־2.4GHz…"></textarea>
-  <div class="acts" style="margin-top:16px"><button class="btn pri" id="toCard">לכרטיס ←</button><button class="btn" id="del">מחק עבודה</button></div>
+  <datalist id="isps"></datalist>
+  <h2 data-t="hDev"></h2><div class="chips" id="devAdd"></div><div id="devs"></div>
+  <h2 data-t="hChg"></h2><div class="chips" id="chgAdd"></div><div id="chgs"></div>
+  <h2 data-t="hNote"></h2><textarea data-f="note" data-ph="notePh"></textarea>
+  <div class="acts" style="margin-top:16px"><button class="btn pri" id="toCard" data-t="toCard"></button><button class="btn" id="del" data-t="del"></button></div>
   <p class="status" id="saved"></p>
 </section>
 <section class="pane" id="v-card" hidden>
-  <div class="acts"><button class="btn yel" id="dl" hidden>שמור כקובץ</button><button class="btn" id="cp">העתק טבלת מכשירים</button></div>
-  <p class="status" id="dlmsg">אחרי השמירה פותחים את הקובץ בדפדפן ומדפיסים או שומרים כ־PDF.</p>
+  <div class="acts"><button class="btn yel" id="dl" data-t="save" hidden></button><button class="btn" id="cp" data-t="copyTbl"></button></div>
+  <p class="status" id="dlmsg" data-t="dlHint"></p>
   <div id="card"></div>
 </section>
+<section class="pane" id="v-set" hidden>
+  <h2 data-t="hSet"></h2>
+  <div class="grid">
+    <label><span data-t="lang"></span><select id="sLang"></select></label>
+    <label><span data-t="country"></span><select data-s="country" id="sCountry"></select></label>
+    <label><span data-t="biz"></span><input data-s="biz"></label>
+    <label><span data-t="tagline"></span><input data-s="tagline"></label>
+    <label><span data-t="tech"></span><input data-s="tech"></label>
+    <label><span data-t="phone"></span><input data-s="phone" class="ltr" inputmode="tel"></label>
+  </div>
+  <label class="chk"><input type="checkbox" id="sLogo"><span data-t="showLogo"></span></label>
+  <p class="status" data-t="setNote"></p>
+</section>
 </main>
-<script>
-{
-const M=[
-{id:'scan',t:'סריקה ומיפוי',d:'ראוטר, ספק, CGNAT, כל המכשירים, NAT כפול',p:`סריקה ומיפוי (תמיד ראשון):
-- כתובת הראוטר, היצרן והדגם שלו.
-- ספק האינטרנט וסוג החיבור (סיב, נחושת או סלולרי).
-- האם יש CGNAT: להשוות את כתובת ה־WAN לכתובת הציבורית. כתובת שמתחילה ב־100.64 עד 100.127 היא CGNAT.
-- טבלת כל המכשירים ברשת: שם, יצרן לפי ה־MAC, IP, MAC, ומה כל מכשיר לדעתך. לסמן מכשירים לא מזוהים.
-- לחפש בלאגן נסתר: NAT כפול, יותר משרת DHCP אחד, התנגשויות כתובות, מכשירים עם כתובת ידנית, Mesh ומגדילי טווח ומי מחובר לאן.
-- להגיד לי אם אפשר לתקן בלי איפוס.`},
-{id:'reset',t:'לפני איפוס',d:'מה יישבר, גיבוי הגדרות ראוטר',p:`לפני איפוס:
-- רשימה של מה יישבר: שואב, דוד, מצלמות, מזגן, מדפסת, סטרימרים, הפניות פורטים, DDNS.
-- להדריך אותי לייצא קובץ גיבוי של הגדרות הראוטר ולצלם את מסכי הפורטים, ה־DHCP וה־DDNS.`},
-{id:'switch',t:'הלקוח החליף ספק',d:'ראוטר ישן, אותו שם רשת, טווח כתובות',p:`הלקוח החליף ספק:
-- האם הראוטר הישן עדיין מחובר ומחלק כתובות. אם כן: לנתק אותו או להעביר אותו למצב Access Point.
-- הטריק: לתת לראוטר החדש את אותו שם רשת ואותה סיסמה שהיו בישן, כדי שכל המכשירים יתחברו לבד. את הסיסמה אני מקליד בעצמי.
-- אם טווח הכתובות השתנה (למשל מ־192.168.1.x ל־10.0.0.x): למצוא מכשירים עם כתובת ידנית (DVR, מדפסת, NAS) ולהגיד איך לתקן, או להחזיר בראוטר החדש את הטווח הישן.
-- להכין רשימה של מה שהלך לאיבוד ולהגדיר מחדש: הפניות פורטים, DDNS, שיוכי כתובות.
-- לחבר מחדש מגדילי טווח ו־Mesh, ולבדוק אם יש ממיר ישן של הספק הקודם שתופס כתובת.
-- סיכום: טבלה של כל מכשיר: עובד, תוקן או צריך חיבור ידני.`},
-{id:'ips',t:'כתובות קבועות',d:'טלוויזיה, סטרימר, שואב, דוד, מצלמות',p:`כתובות קבועות למכשירים:
-- להציע תוכנית כתובות: ‎.50 טלוויזיה, ‎.51 סטרימר, ‎.60 שואב, ‎.61 דוד, ‎.70 מצלמות/DVR. כל כתובת מחוץ לטווח ה־DHCP הרגיל.
-- אני מבצע את השיוך בראוטר (DHCP Reservation לפי MAC), ואתה מדריך אותי צעד אחרי צעד.
-- אחרי הפעלה מחדש: לוודא שכל מכשיר קיבל את הכתובת שלו ושהוא עובד באפליקציה.`},
-{id:'tv',t:'ניקוי טלוויזיה',d:'פרסומות ואפליקציות מיותרות ב־ADB',p:`ניקוי טלוויזיה חכמה (אנדרואיד):
-- להתחבר ב־ADB. אם יש כמה מכשירים, לשאול איזה לנקות. לזהות יצרן, דגם וגרסת מערכת.
-- למצוא אפליקציות פרסומות, אפליקציות חשודות ותוכנות מיותרות של היצרן, ולהסביר בעברית פשוטה מה כל אחת עושה.
-- אפליקציות מערכת רק מכבים (pm disable-user --user 0), לא מוחקים.
-- אחרי הניקוי: להפעיל מחדש ולבדוק אם משהו התקין את עצמו שוב, ומי מתקין אותו.
-- אם מחליפים מסך בית: קודם מתקינים את החלופי ובודקים שהוא עובד. לא לשבור HDMI‑CEC, את השלט או את הקול.`},
-{id:'streamer',t:'שיפור סטרימרים',d:'Google TV, Chromecast, Fire TV, Mi Box, Shield',p:`שיפור סטרימרים (Google TV, Chromecast, Mi Box, Fire TV, Shield):
-- לבדוק זיכרון ואחסון פנויים, ומה רץ ברקע ותופס משאבים.
-- להציע לקצר אנימציות ל־0.5 (window_animation_scale, transition_animation_scale, animator_duration_scale).
-- להציע לנקות מטמון (pm trim-caches).
-- ב־Google TV: מצב "אפליקציות בלבד" או מסך בית חלופי.
-- ב־Fire TV: לכבות פרסומות, הפעלה אוטומטית של סרטונים ואיסוף נתונים.`},
-{id:'router',t:'מהירות וראוטר',d:'קליטה, ערוצים, DNS, לפני ואחרי',p:`מהירות וראוטר:
-- מהטלוויזיה (dumpsys wifi): עוצמת קליטה, מהירות חיבור, ו־2.4GHz או 5GHz.
-- מהמחשב: בדיקת מהירות ו־ping, ערוצים עמוסים של שכנים, בדיקת DNS ואם כדאי לעבור ל־1.1.1.1 או ל־8.8.8.8.
-- המלצות לראוטר: ערוץ, רוחב ערוץ, הפרדה בין 2.4GHz ל־5GHz, DNS, קושחה ומיקום.
-- שואבים ודודים לפעמים עובדים רק ב־2.4GHz: לא להשאיר אותם בלי רשת.
-- אני נכנס לממשק הראוטר בעצמי, ואתה מדריך אותי. לפני כל שינוי לרשום את ההגדרה המקורית.
-- בסוף: בדיקת מהירות חוזרת וטבלה של לפני ואחרי.`},
-{id:'card',t:'כרטיס רשת ללקוח',d:'קובץ HTML להדפסה בסוף העבודה',p:`כרטיס רשת ללקוח (בסוף):
-- ליצור קובץ HTML מסודר בעברית, שאפשר להדפיס או לשמור כ־PDF, עם: PhoneTruck S.Y, שאולי יוסף, 052-546-6304, תאריך, ספק, ראוטר ודגם, שרטוט פשוט של הרשת, טבלת מכשירים וכתובות, מה שונה ואיך מחזירים, ושדות ריקים לסיסמאות למילוי בכתב יד.
-- לא לכתוב בכרטיס שם או כתובת של הלקוח.`}];
-const HEAD=`אני טכנאי בבית של לקוח, ובעל הבית אישר לי לעבוד על הרשת ועל המכשירים. דבר איתי בעברית פשוטה.
-
-כללי ברזל, תמיד:
-- לפני כל שינוי לשאול אותי, ולרשום מה היה קודם.
-- אסור לראות, לבקש או לשמור סיסמאות. סיסמאות אני מקליד בעצמי.
-- אסור איפוס למפעל בלי אישור מפורש ממני.
-- אסור לחסום או לנתק מכשירים של הלקוח, ובמיוחד לא לגעת בדוד ובלוחות הזמנים שלו.
-- אסור לשנות הגדרות ספק (PPPoE או VLAN) או לפתוח פורטים בלי אישור.
-- אסור לגעת במה שאתה לא בטוח מה הוא עושה.
-- כלים: רק platform-tools מהאתר הרשמי של גוגל, וכלי סריקה סטנדרטיים.`;
-const TAIL=`סיום:
-- בכל מכשיר שעבדנו עליו ב־ADB: לכבות ניפוי באגים (settings put global adb_enabled 0) ולוודא שהחיבור סגור.
-- לתת לי סיכום עם פקודות להחזרה (pm enable, ערכי אנימציה מקוריים, ההגדרות הקודמות בראוטר).`;
-const PRE={switch:['scan','reset','switch','ips','router','card'],tv:['scan','tv','streamer','ips'],all:M.map(m=>m.id)};
-let on=new Set(['scan']);try{const s=JSON.parse(localStorage.getItem('pt-modes')||'null');if(Array.isArray(s))on=new Set(s)}catch(_){}
-const $=s=>document.querySelector(s);
-function render(){
-  $('#modes').innerHTML=M.map(m=>`<button class="mode" data-id="${m.id}" aria-pressed="${on.has(m.id)}"><span class="ck">${on.has(m.id)?'✓':''}</span><span><b>${m.t}</b><small>${m.d}</small></span></button>`).join('');
-  const parts=M.filter(m=>on.has(m.id));
-  $('#prompt').textContent=[HEAD,...parts.map((m,i)=>`שלב ${i+1}: ${m.p}`),TAIL].join('\n\n');
-  $('#msg').textContent=parts.length?`${parts.length} מצבים נבחרו`:'בחרו לפחות מצב אחד';
-  try{localStorage.setItem('pt-modes',JSON.stringify([...on]))}catch(_){}}
-$('#modes').onclick=e=>{const b=e.target.closest('.mode');if(!b)return;const id=b.dataset.id;on.has(id)?on.delete(id):on.add(id);render()};
-document.querySelector('.quick').onclick=e=>{const k=e.target.dataset.pre;if(k){on=new Set(PRE[k]);render()}};
-$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#prompt').textContent);$('#msg').textContent='הועתק. מדביקים ב־Claude Code.'}
-  catch(_){const r=document.createRange();r.selectNodeContents($('#prompt'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('#msg').textContent='ההעתקה האוטומטית חסומה כאן. הטקסט סומן, העתיקו ידנית.'}};
-render();
-}
-</script>
+<script src="i18n.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fmtD=s=>s?s.split('-').reverse().join('.'):'';
-const CONS=['כבל','5GHz','2.4GHz','דרך Mesh'];const STS=['עובד','תוקן','חובר מחדש','נוקה','לבדוק'];
-const DEVP=[["Mesh","כבל",".2"],["טלוויזיה","כבל",".50"],["סטרימר","5GHz",".51"],["שואב רובוטי","2.4GHz",".60"],["דוד חכם","2.4GHz",".61"],["מזגן","2.4GHz",".62"],["DVR מצלמות","כבל",".70"],["מדפסת","5GHz",".80"]];
-const CHGP=[["הראוטר של הספק הקודם הועבר למצב Access Point","ראוטר שני שחילק כתובות (NAT כפול)","בראוטר הישן: מצב עבודה ← Router"],
-["שם הרשת והסיסמה הועתקו מהראוטר הקודם","שם רשת חדש של הספק","הגדרות Wi‑Fi בראוטר"],
-["ערוץ 5GHz קבוע","אוטומטי","הגדרות Wi‑Fi ← ערוץ ← Auto"],
-["DNS ‏1.1.1.1 / 8.8.8.8","DNS של הספק","הגדרות LAN ← DNS ← אוטומטי"],
-["שיוך כתובות קבועות (DHCP Reservation)","כתובות משתנות","הגדרות LAN ← DHCP ← מחיקת השיוך"],
-["טלוויזיה: כובו אפליקציות פרסום ויצרן","פעילות","adb shell pm enable <שם החבילה>"],
-["סטרימר: אנימציות 0.5","1.0","settings put global window_animation_scale 1"],
-["ניפוי באגים (ADB) כובה בסוף","—","—"]];
-let jobs=[],cur=null,db=null,uid=null,dlns=null,logoData='logo.webp',saveT=null,writing=Promise.resolve();
-const LS='pt-cards';
-const lsLoad=()=>{try{return JSON.parse(localStorage.getItem(LS)||'[]')}catch(_){return[]}};
-const lsSave=()=>{try{localStorage.setItem(LS,JSON.stringify(jobs))}catch(_){}};
+const TAG={he:'פתרונות טכנולוגיים חכמים',en:'Smart technology solutions',ru:'Умные технологические решения',es:'Soluciones tecnológicas inteligentes',fr:'Solutions technologiques intelligentes'};
+const IDS=['scan','reset','switch','ips','tv','streamer','router','card'];
+const PRE=[['scan','reset','switch','ips','router','card'],['scan','tv','streamer','ips'],IDS];
+const CONS=['wire','w5','w24','mesh'],STS=['ok','fixed','reconn','cleaned','check'];
+const DEVC=[['wire','.2'],['wire','.50'],['w5','.51'],['w24','.60'],['w24','.61'],['w24','.62'],['wire','.70'],['w5','.80']];
+const HEB={'כבל':'wire','5GHz':'w5','2.4GHz':'w24','דרך Mesh':'mesh','עובד':'ok','תוקן':'fixed','חובר מחדש':'reconn','נוקה':'cleaned','נוקתה':'cleaned','לבדוק':'check'};
+const ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(_){return null}};
+let S=Object.assign({lang:'he',country:'IL',biz:'PhoneTruck S.Y',tagline:'',tech:'שאולי יוסף',phone:'052-546-6304',logo:true},ls('pt-set')||{});
+let on=new Set(ls('pt-modes')||['scan']),jobs=(ls('pt-cards')||[]).map(fix),cur=null,view='prompt',db=null,uid=null,dlns=null,logoData='logo.webp',saveT=null,setT=null,writing=Promise.resolve(),storeKey='stLoad';
+const L=()=>I18N[S.lang]||I18N.he;
+function fix(j){for(const d of j.devices||[]){d.con=HEB[d.con]||d.con;d.st=HEB[d.st]||d.st}const cg={'לא נבדק':'','אין':'no','יש':'yes'};if(j.cgnat in cg)j.cgnat=cg[j.cgnat];return j}
 const col=()=>db.collection('data/users/'+uid);
+function bizHtml(){const w=S.biz.trim().split(/\s+/);return w.length>1?esc(w.slice(0,-1).join(' '))+' <span>'+esc(w.at(-1))+'</span>':esc(S.biz)}
 
-function tab(v){for(const k of['prompt','jobs','edit','card']){$('#v-'+k).hidden=k!==v;$('#t-'+k).setAttribute('aria-selected',k===v)}
-  $('#t-edit').disabled=$('#t-card').disabled=!cur;if(v==='card')$('#card').innerHTML=card(cur,logoData);if(v==='jobs')renderList();scrollTo(0,0)}
-function renderList(){const s=[...jobs].sort((a,b)=>(b.updated||0)-(a.updated||0));$('#none').hidden=s.length>0;
-  $('#list').innerHTML=s.map(j=>`<li><button class="open" data-id="${esc(j.id)}"><b>${esc(j.place||'עבודה ללא תיאור')}</b><small>${esc(fmtD(j.date))} · ${esc(j.isp||'ספק לא צוין')} · ${j.devices.length} מכשירים</small></button></li>`).join('')}
+function applyLang(){const T=L();document.documentElement.lang=S.lang;document.documentElement.dir=T.dir;document.title=T.sub+' · '+S.biz;
+  for(const el of document.querySelectorAll('[data-t]'))el.textContent=T[el.dataset.t];
+  for(const el of document.querySelectorAll('[data-ph]'))el.placeholder=T[el.dataset.ph];
+  $('#langs').innerHTML=Object.keys(I18N).map(k=>`<button data-l="${k}" aria-pressed="${k===S.lang}">${k.toUpperCase()}</button>`).join('');
+  $('#sLang').innerHTML=Object.keys(I18N).map(k=>`<option value="${k}"${k===S.lang?' selected':''}>${I18N[k].name}</option>`).join('');
+  $('#sCountry').innerHTML=Object.keys(ISPS).map(k=>`<option value="${k}"${k===S.country?' selected':''}>${esc(T.countries[k])}</option>`).join('');
+  $('#cgSel').innerHTML=['','no','yes'].map((v,i)=>`<option value="${v}">${T.cg[i]}</option>`).join('');
+  $('#quick').innerHTML=T.pre.map((p,i)=>`<button class="btn" data-pre="${i}">${p}</button>`).join('');
+  $('#dbg').innerHTML=T.dbg.map(x=>`<li>${x}</li>`).join('');
+  $('#devAdd').innerHTML=T.devP.map((d,i)=>`<button data-dp="${i}">+ ${esc(d)}</button>`).join('')+`<button data-dp="-1">+ ${T.other}</button>`;
+  $('#chgAdd').innerHTML=T.chgP.map((c,i)=>`<button data-cp="${i}">+ ${esc(c[0].slice(0,30))}</button>`).join('')+`<button data-cp="-1">+ ${T.other}</button>`;
+  applySet();renderPrompt();show(view)}
+function applySet(){const T=L();$('#barBiz').innerHTML=bizHtml();$('#barSub').textContent=T.sub;$('#barLogo').hidden=!S.logo;
+  $('#isps').innerHTML=(ISPS[S.country]||[]).map(x=>`<option>${esc(x)}</option>`).join('');
+  for(const el of document.querySelectorAll('[data-s]'))if(document.activeElement!==el)el.value=S[el.dataset.s]||'';
+  if(document.activeElement!==$('[data-s=tagline]'))$('[data-s=tagline]').placeholder=TAG[S.lang];$('#sLogo').checked=S.logo;$('#store').textContent=L()[storeKey]}
+function renderPrompt(){const T=L();
+  $('#modes').innerHTML=IDS.map(id=>`<button class="mode" data-id="${id}" aria-pressed="${on.has(id)}"><span class="ck">${on.has(id)?'✓':''}</span><span><b>${T.M[id][0]}</b><small>${T.M[id][1]}</small></span></button>`).join('');
+  const parts=IDS.filter(id=>on.has(id));
+  $('#prompt').textContent=[T.head,...parts.map((id,i)=>`${T.step} ${i+1}: `+T.M[id][2].replace('{biz}',S.biz).replace('{tech}',S.tech).replace('{phone}',S.phone)),T.tail].join('\n\n');
+  $('#msg').textContent=parts.length?T.nSel(parts.length):T.selOne;ls('pt-modes',[...on])}
+function show(v){view=v;const T=L(),names=['prompt','jobs','edit','card','set'];
+  $('#tabs').innerHTML=names.map((k,i)=>`<button role="tab" data-v="${k}" aria-selected="${k===v}"${(k==='edit'||k==='card')&&!cur?' disabled':''}>${T.tabs[i]}</button>`).join('');
+  for(const k of names)$('#v-'+k).hidden=k!==v;
+  if(v==='card')$('#card').innerHTML=card(cur,logoData);if(v==='jobs')renderList();if(v==='edit')rows()}
+function renderList(){const T=L(),s=[...jobs].sort((a,b)=>(b.updated||0)-(a.updated||0));$('#none').hidden=s.length>0;
+  $('#list').innerHTML=s.map(j=>`<li><button class="open" data-id="${esc(j.id)}"><b>${esc(j.place||T.noPlace)}</b><small>${esc(fmtD(j.date))} · ${esc(j.isp||T.ispNone)} · ${T.nDev(j.devices.length)}</small></button></li>`).join('')}
 function blank(){return{id:'j'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),date:today(),place:'',isp:'',router:'',routerLoc:'',routerIp:'192.168.1.1',dlB:'',dlA:'',pB:'',pA:'',cgnat:'',devices:[],changes:[],note:'',updated:Date.now()}}
-function open(j){cur=j;for(const el of document.querySelectorAll('[data-f]'))el.value=j[el.dataset.f]??'';rows();tab('edit')}
-function sel(opts,v,k,i,f){return`<select data-k="${k}" data-i="${i}" data-g="${f}">${opts.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select>`}
-function rows(){
-  $('#devs').innerHTML=cur.devices.map((d,i)=>`<div class="row"><button class="x" data-rm="devices" data-i="${i}" aria-label="הסר">×</button>
-  <label>מכשיר<input data-k="devices" data-i="${i}" data-g="n" value="${esc(d.n)}"></label>
-  <label>מיקום<input data-k="devices" data-i="${i}" data-g="loc" value="${esc(d.loc)}"></label>
-  <label>כתובת IP<input class="ltr" inputmode="decimal" data-k="devices" data-i="${i}" data-g="ip" value="${esc(d.ip)}"></label>
-  <label>MAC (סוף)<input class="ltr" data-k="devices" data-i="${i}" data-g="mac" value="${esc(d.mac)}"></label>
-  <label>חיבור${sel(CONS,d.con,'devices',i,'con')}</label><label>מצב${sel(STS,d.st,'devices',i,'st')}</label></div>`).join('');
-  $('#chgs').innerHTML=cur.changes.map((c,i)=>`<div class="row"><button class="x" data-rm="changes" data-i="${i}" aria-label="הסר">×</button>
-  <label>שינוי<input data-k="changes" data-i="${i}" data-g="w" value="${esc(c.w)}"></label>
-  <label>היה קודם<input data-k="changes" data-i="${i}" data-g="b" value="${esc(c.b)}"></label>
-  <label>איך מחזירים<input data-k="changes" data-i="${i}" data-g="r" value="${esc(c.r)}"></label></div>`).join('')}
+function open(j){cur=j;for(const el of document.querySelectorAll('[data-f]'))el.value=j[el.dataset.f]??'';show('edit');scrollTo(0,0)}
+function sel(codes,names,v,k,i,f){return`<select data-k="${k}" data-i="${i}" data-g="${f}">${codes.map(c=>`<option value="${c}"${c===v?' selected':''}>${esc(names[c])}</option>`).join('')}</select>`}
+function rows(){if(!cur)return;const T=L(),inp=(k,i,g,v,c='')=>`<input${c} data-k="${k}" data-i="${i}" data-g="${g}" value="${esc(v)}">`;
+  $('#devs').innerHTML=cur.devices.map((d,i)=>`<div class="row"><button class="x" data-rm="devices" data-i="${i}" aria-label="${T.remove}">×</button>
+  <label>${T.lDev}${inp('devices',i,'n',d.n)}</label><label>${T.lLoc}${inp('devices',i,'loc',d.loc)}</label>
+  <label>${T.lIp}${inp('devices',i,'ip',d.ip,' class="ltr" inputmode="decimal"')}</label><label>${T.lMac}${inp('devices',i,'mac',d.mac,' class="ltr"')}</label>
+  <label>${T.lCon}${sel(CONS,T.con,d.con,'devices',i,'con')}</label><label>${T.lSt}${sel(STS,T.st,d.st,'devices',i,'st')}</label></div>`).join('');
+  $('#chgs').innerHTML=cur.changes.map((c,i)=>`<div class="row"><button class="x" data-rm="changes" data-i="${i}" aria-label="${T.remove}">×</button>
+  <label>${T.lChg}${inp('changes',i,'w',c.w)}</label><label>${T.lBefore}${inp('changes',i,'b',c.b)}</label><label>${T.lRevert}${inp('changes',i,'r',c.r)}</label></div>`).join('')}
 function base(){const ip=(cur.routerIp||'192.168.1.1').split('.');ip.pop();return ip.join('.')}
-function touch(){cur.updated=Date.now();$('#saved').textContent='שומר…';clearTimeout(saveT);saveT=setTimeout(persist,700)}
-function persist(){lsSave();const j=JSON.parse(JSON.stringify(cur));
-  if(!db||!uid){$('#saved').textContent='נשמר במכשיר הזה';return}
-  writing=writing.then(()=>col().doc(j.id).set(j)).then(()=>{$('#saved').textContent='נשמר'},()=>{$('#saved').textContent='נשמר במכשיר הזה בלבד'})}
+function touch(){cur.updated=Date.now();$('#saved').textContent=L().saving;clearTimeout(saveT);saveT=setTimeout(persist,700)}
+function persist(){ls('pt-cards',jobs);const j=JSON.parse(JSON.stringify(cur));if(!db||!uid){$('#saved').textContent=L().stLocal;return}
+  writing=writing.then(()=>col().doc(j.id).set(j)).then(()=>{$('#saved').textContent=L().saved},()=>{$('#saved').textContent=L().stLocalOnly})}
+function saveSet(){ls('pt-set',S);applySet();renderPrompt();clearTimeout(setT);if(db&&uid)setT=setTimeout(()=>{writing=writing.then(()=>col().doc('settings').set({...S,kind:'settings'})).catch(()=>{})},800)}
 
-function map(j){
-  const top=j.devices.filter(d=>d.con!=='דרך Mesh'),sub=j.devices.filter(d=>d.con==='דרך Mesh');
+function map(j){const T=L(),rtl=T.dir==='rtl';
+  const top=j.devices.filter(d=>d.con!=='mesh'),sub=j.devices.filter(d=>d.con==='mesh');
   const meshI=top.findIndex(d=>/mesh/i.test(d.n));const n=Math.max(top.length,1),W=Math.max(n*150,600),cx=W/2;
-  const xs=top.map((_,i)=>W-75-i*((W-150)/Math.max(n-1,1))-(n===1?(W-150)/2:0));
-  const st={'כבל':'stroke:#14110f','5GHz':'stroke:#1d2bd8;stroke-dasharray:8 6','2.4GHz':'stroke:#b35c00;stroke-dasharray:3 5'};
-  const y={'כבל':205,'5GHz':220,'2.4GHz':235},ox={'כבל':cx+40,'5GHz':cx,'2.4GHz':cx-40};
-  let p='',g='';
-  for(const c of['כבל','5GHz','2.4GHz']){const is=top.map((d,i)=>d.con===c?i:-1).filter(i=>i>=0);if(!is.length)continue;
-    const all=is.map(i=>xs[i]).concat(ox[c]);p+=`<path d="M${ox[c]} 178V${y[c]}" style="fill:none;stroke-width:2.5;${st[c]}"/><path d="M${Math.min(...all)} ${y[c]}H${Math.max(...all)}" style="fill:none;stroke-width:2.5;${st[c]}"/>`;
-    for(const i of is)p+=`<path d="M${xs[i]} ${y[c]}V262" style="fill:none;stroke-width:2.5;${st[c]}"/>`}
-  top.forEach((d,i)=>{g+=`<rect x="${xs[i]-68}" y="262" width="136" height="54" rx="10" fill="#fff" stroke="#d9dde3" stroke-width="1.5"/><text x="${xs[i]}" y="285" text-anchor="middle" font-size="15" font-weight="500">${esc(d.n.slice(0,18))}</text><text x="${xs[i]}" y="304" text-anchor="middle" font-size="12" fill="#5d6470">${esc(d.ip)}</text>`});
-  let H=340;if(sub.length){const mx=meshI>=0?xs[meshI]:W-75;H=330+sub.length*62;
-    sub.forEach((d,k)=>{const yy=340+k*62;p+=`<path d="M${mx} ${yy-22}V${yy}" style="fill:none;stroke-width:2.5;stroke:#1d2bd8;stroke-dasharray:8 6"/>`;g+=`<rect x="${mx-68}" y="${yy}" width="136" height="50" rx="10" fill="#fff" stroke="#d9dde3" stroke-width="1.5"/><text x="${mx}" y="${yy+22}" text-anchor="middle" font-size="14">${esc(d.n.slice(0,18))}</text><text x="${mx}" y="${yy+40}" text-anchor="middle" font-size="12" fill="#5d6470">${esc(d.ip)}</text>`})}
-  return`<svg viewBox="-6 0 ${W+12} ${H}" role="img" aria-label="מפת הרשת" font-family="Heebo,Arial,sans-serif"><path d="M${cx} 76V122" stroke="#14110f" stroke-width="2.5"/>${p}
-  <rect x="${cx-80}" y="20" width="160" height="56" rx="10" fill="#1d2bd8"/><text x="${cx}" y="54" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">${esc(j.isp||'אינטרנט')}</text>
-  <rect x="${cx-100}" y="122" width="200" height="56" rx="10" fill="#1d2bd8"/><text x="${cx}" y="148" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">ראוטר</text><text x="${cx}" y="168" text-anchor="middle" font-size="12" fill="#dfe4ff">${esc(j.routerIp)}</text>${g}</svg>`}
-function card(j,logo){
+  const xs=top.map((_,i)=>{const x=n===1?cx:75+i*((W-150)/(n-1));return rtl?W-x:x});
+  const st={wire:'stroke:#14110f',w5:'stroke:#1d2bd8;stroke-dasharray:8 6',w24:'stroke:#b35c00;stroke-dasharray:3 5'};
+  const y={wire:205,w5:220,w24:235},ox={wire:cx+(rtl?40:-40),w5:cx,w24:cx+(rtl?-40:40)};let p='',g='';
+  for(const c of['wire','w5','w24']){const is=top.map((d,i)=>d.con===c?i:-1).filter(i=>i>=0);if(!is.length)continue;const all=is.map(i=>xs[i]).concat(ox[c]),s=`style="fill:none;stroke-width:2.5;${st[c]}"`;
+    p+=`<path d="M${ox[c]} 178V${y[c]}" ${s}/><path d="M${Math.min(...all)} ${y[c]}H${Math.max(...all)}" ${s}/>`;for(const i of is)p+=`<path d="M${xs[i]} ${y[c]}V262" ${s}/>`}
+  const box=(x,yy,h,a,b)=>`<rect x="${x-68}" y="${yy}" width="136" height="${h}" rx="10" fill="#fff" stroke="#d9dde3" stroke-width="1.5"/><text x="${x}" y="${yy+23}" text-anchor="middle" font-size="15" font-weight="500">${esc(a.slice(0,18))}</text><text x="${x}" y="${yy+42}" text-anchor="middle" font-size="12" fill="#5d6470">${esc(b)}</text>`;
+  top.forEach((d,i)=>{g+=box(xs[i],262,54,d.n,d.ip)});
+  let H=340;if(sub.length){const mx=meshI>=0?xs[meshI]:(rtl?W-75:75);H=330+sub.length*62;
+    sub.forEach((d,k)=>{const yy=340+k*62;p+=`<path d="M${mx} ${yy-22}V${yy}" style="fill:none;stroke-width:2.5;stroke:#1d2bd8;stroke-dasharray:8 6"/>`;g+=box(mx,yy,50,d.n,d.ip)})}
+  return`<svg viewBox="-6 0 ${W+12} ${H}" role="img" aria-label="${esc(T.cMap)}" font-family="Heebo,Arial,sans-serif"><path d="M${cx} 76V122" stroke="#14110f" stroke-width="2.5"/>${p}
+  <rect x="${cx-80}" y="20" width="160" height="56" rx="10" fill="#1d2bd8"/><text x="${cx}" y="54" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">${esc(j.isp||T.cNet)}</text>
+  <rect x="${cx-100}" y="122" width="200" height="56" rx="10" fill="#1d2bd8"/><text x="${cx}" y="148" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">${esc(T.cRouter)}</text><text x="${cx}" y="168" text-anchor="middle" font-size="12" fill="#dfe4ff">${esc(j.routerIp)}</text>${g}</svg>`}
+function card(j,logo){const T=L();
   const f=(l,v,s)=>v?`<div class="fact"><span>${l}</span><strong>${esc(v)}</strong>${s?` <em>${esc(s)}</em>`:''}</div>`:'';
-  const ftr=f('ספק אינטרנט',j.isp)+f('ראוטר',j.router)+f('מיקום הראוטר',j.routerLoc)+`<div class="fact"><span>כתובת ראוטר</span><strong dir="ltr">${esc(j.routerIp)}</strong></div>`
-   +f('מהירות הורדה',j.dlA&&j.dlA+' Mbps',j.dlB&&'לפני: '+j.dlB)+f('Ping',j.pA&&j.pA+' ms',j.pB&&'לפני: '+j.pB)+f('CGNAT',j.cgnat);
-  const dv=j.devices.map(d=>`<tr><td data-l="מכשיר">${esc(d.n)}</td><td data-l="מיקום">${esc(d.loc)}</td><td class="ip" data-l="IP">${esc(d.ip)}</td><td class="ip" data-l="MAC">${esc(d.mac)}</td><td data-l="חיבור">${esc(d.con)}</td><td data-l="מצב">${esc(d.st)}</td></tr>`).join('');
-  const ch=j.changes.map(c=>`<tr><td data-l="שינוי">${esc(c.w)}</td><td data-l="היה קודם">${esc(c.b)}</td><td data-l="איך מחזירים">${esc(c.r)}</td></tr>`).join('');
-  return`<article class="card"><div class="cb brand"><img src="${logo}" alt="PhoneTruck S.Y"><div><div class="bn">PhoneTruck <span>S.Y</span></div><p class="tl">פתרונות טכנולוגיים חכמים</p></div><div class="ph">שאולי יוסף<br><b>052-546-6304</b></div></div>
-  <div class="cb head"><div><h1>כרטיס רשת ביתית</h1><div>השאירו את הכרטיס ליד הראוטר. הטכנאי הבא מתחיל מכאן.</div></div><div>${esc(fmtD(j.date))}${j.place?' · '+esc(j.place):''}</div></div>
-  <div class="cb"><h3>החיבור בבית</h3><div class="facts">${ftr}</div></div>
-  ${j.devices.length?`<div class="cb"><h3>מפת הרשת</h3><div class="sc">${map(j)}</div><div class="leg"><span><i style="border-color:#14110f"></i>כבל</span><span><i style="border-color:#1d2bd8;border-top-style:dashed"></i>5GHz</span><span><i style="border-color:#b35c00;border-top-style:dotted"></i>2.4GHz</span></div></div>
-  <div class="cb"><h3>מכשירים וכתובות</h3><table class="st"><thead><tr><th>מכשיר</th><th>מיקום</th><th>IP</th><th>MAC</th><th>חיבור</th><th>מצב</th></tr></thead><tbody>${dv}</tbody></table></div>`:''}
-  ${j.changes.length?`<div class="cb"><h3>מה שונה ואיך מחזירים</h3><table class="st"><thead><tr><th>שינוי</th><th>היה קודם</th><th>איך מחזירים</th></tr></thead><tbody>${ch}</tbody></table></div>`:''}
-  <div class="cb"><h3>סיסמאות (למילוי בכתב יד)</h3><div class="pw"><div>שם רשת Wi‑Fi</div><div>סיסמת Wi‑Fi</div><div>שם משתמש לראוטר</div><div>סיסמת ראוטר</div></div></div>
-  ${j.note?`<div class="cb"><h3>לטכנאי הבא</h3><p style="margin:0;white-space:pre-wrap">${esc(j.note)}</p></div>`:''}</article>`}
+  const cg={no:T.cg[1],yes:T.cg[2]}[j.cgnat]||'';
+  const ftr=f(T.cIsp,j.isp)+f(T.cRouter,j.router)+f(T.cRouterLoc,j.routerLoc)+`<div class="fact"><span>${T.cRouterIp}</span><strong dir="ltr">${esc(j.routerIp)}</strong></div>`+f(T.cDl,j.dlA&&j.dlA+' Mbps',j.dlB&&T.cBefore+j.dlB)+f(T.cPing,j.pA&&j.pA+' ms',j.pB&&T.cBefore+j.pB)+f('CGNAT',cg);
+  const dv=j.devices.map(d=>`<tr><td data-l="${T.lDev}">${esc(d.n)}</td><td data-l="${T.lLoc}">${esc(d.loc)}</td><td class="ip" data-l="IP">${esc(d.ip)}</td><td class="ip" data-l="MAC">${esc(d.mac)}</td><td data-l="${T.lCon}">${esc(T.con[d.con]||d.con)}</td><td data-l="${T.lSt}">${esc(T.st[d.st]||d.st)}</td></tr>`).join('');
+  const ch=j.changes.map(c=>`<tr><td data-l="${T.lChg}">${esc(c.w)}</td><td data-l="${T.lBefore}">${esc(c.b)}</td><td data-l="${T.lRevert}">${esc(c.r)}</td></tr>`).join('');
+  return`<article class="card" dir="${T.dir}" lang="${S.lang}"><div class="cb brand">${S.logo?`<img src="${logo}" alt="">`:''}<div><div class="bn">${bizHtml()}</div><p class="tl">${esc(S.tagline||TAG[S.lang])}</p></div><div class="ph">${esc(S.tech)}<br><b>${esc(S.phone)}</b></div></div>
+  <div class="cb head"><div><h1>${T.cTitle}</h1><div>${T.cLead}</div></div><div>${esc(fmtD(j.date))}${j.place?' · '+esc(j.place):''}</div></div>
+  <div class="cb"><h3>${T.cConn}</h3><div class="facts">${ftr}</div></div>
+  ${j.devices.length?`<div class="cb"><h3>${T.cMap}</h3><div class="sc">${map(j)}</div><div class="leg"><span><i style="border-color:#14110f"></i>${T.con.wire}</span><span><i style="border-color:#1d2bd8;border-top-style:dashed"></i>5GHz</span><span><i style="border-color:#b35c00;border-top-style:dotted"></i>2.4GHz</span></div></div>
+  <div class="cb"><h3>${T.cDevs}</h3><table class="st"><thead><tr><th>${T.lDev}</th><th>${T.lLoc}</th><th>IP</th><th>MAC</th><th>${T.lCon}</th><th>${T.lSt}</th></tr></thead><tbody>${dv}</tbody></table></div>`:''}
+  ${j.changes.length?`<div class="cb"><h3>${T.cChgs}</h3><table class="st"><thead><tr><th>${T.lChg}</th><th>${T.lBefore}</th><th>${T.lRevert}</th></tr></thead><tbody>${ch}</tbody></table></div>`:''}
+  <div class="cb"><h3>${T.cPw}</h3><div class="pw">${T.pw.map(x=>`<div>${x}</div>`).join('')}</div></div>
+  ${j.note?`<div class="cb"><h3>${T.cNote}</h3><p style="margin:0;white-space:pre-wrap">${esc(j.note)}</p></div>`:''}</article>`}
 
-$('#devAdd').innerHTML=DEVP.map((d,i)=>`<button data-dp="${i}">+ ${esc(d[0])}</button>`).join('')+'<button data-dp="-1">+ אחר</button>';
-$('#chgAdd').innerHTML=CHGP.map((c,i)=>`<button data-cp="${i}">+ ${esc(c[0].split(':')[0].slice(0,26))}</button>`).join('')+'<button data-cp="-1">+ אחר</button>';
-$('#t-prompt').onclick=()=>tab('prompt');$('#t-jobs').onclick=()=>tab('jobs');$('#t-edit').onclick=()=>tab('edit');$('#t-card').onclick=()=>tab('card');$('#toCard').onclick=()=>tab('card');
+$('#langs').onclick=e=>{const l=e.target.dataset.l;if(l){S.lang=l;saveSet();applyLang()}};
+$('#sLang').onchange=e=>{S.lang=e.target.value;saveSet();applyLang()};
+$('#v-set').addEventListener('input',e=>{const k=e.target.dataset.s;if(k){S[k]=e.target.value;saveSet()}});
+$('#sLogo').onchange=e=>{S.logo=e.target.checked;saveSet()};
+$('#tabs').onclick=e=>{const v=e.target.dataset.v;if(v&&!e.target.disabled)show(v)};
+$('#modes').onclick=e=>{const b=e.target.closest('.mode');if(!b)return;const id=b.dataset.id;on.has(id)?on.delete(id):on.add(id);renderPrompt()};
+$('#quick').onclick=e=>{const k=e.target.dataset.pre;if(k!==undefined){on=new Set(PRE[+k]);renderPrompt()}};
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#prompt').textContent);$('#msg').textContent=L().copied}
+  catch(_){const r=document.createRange();r.selectNodeContents($('#prompt'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('#msg').textContent=L().copyFail}};
+$('#toCard').onclick=()=>{show('card');scrollTo(0,0)};
 $('#new').onclick=()=>{const j=blank();jobs.push(j);open(j);touch()};
 $('#list').onclick=e=>{const b=e.target.closest('[data-id]');if(b)open(jobs.find(j=>j.id===b.dataset.id))};
-$('#del').onclick=async e=>{if(e.target.dataset.sure!=='1'){e.target.dataset.sure='1';e.target.textContent='לחצו שוב למחיקה';return}
-  const id=cur.id;jobs=jobs.filter(j=>j.id!==id);cur=null;lsSave();e.target.dataset.sure='';e.target.textContent='מחק עבודה';tab('jobs');
+$('#del').onclick=e=>{const T=L();if(e.target.dataset.sure!=='1'){e.target.dataset.sure='1';e.target.textContent=T.delSure;return}
+  const id=cur.id;jobs=jobs.filter(j=>j.id!==id);cur=null;ls('pt-cards',jobs);e.target.dataset.sure='';e.target.textContent=T.del;show('jobs');
   if(db&&uid)writing=writing.then(()=>col().doc(id).delete()).catch(()=>{})};
-$('#v-edit').addEventListener('input',e=>{const t=e.target;
-  if(t.dataset.f){cur[t.dataset.f]=t.value;touch();return}
-  if(t.dataset.k){cur[t.dataset.k][+t.dataset.i][t.dataset.g]=t.value;touch()}});
-$('#v-edit').addEventListener('click',e=>{const t=e.target;
-  if(t.dataset.dp){const p=DEVP[+t.dataset.dp]||['','5GHz',''];cur.devices.push({n:p[0],loc:'',ip:p[2]?base()+p[2]:'',mac:'',con:p[1],st:'עובד'});rows();touch()}
-  else if(t.dataset.cp){const p=CHGP[+t.dataset.cp]||['','',''];cur.changes.push({w:p[0],b:p[1],r:p[2]});rows();touch()}
+$('#v-edit').addEventListener('input',e=>{const t=e.target;if(t.dataset.f){cur[t.dataset.f]=t.value;touch()}else if(t.dataset.k){cur[t.dataset.k][+t.dataset.i][t.dataset.g]=t.value;touch()}});
+$('#v-edit').addEventListener('click',e=>{const t=e.target,T=L();
+  if(t.dataset.dp){const i=+t.dataset.dp,c=DEVC[i]||['w5',''];cur.devices.push({n:T.devP[i]||'',loc:'',ip:c[1]?base()+c[1]:'',mac:'',con:c[0],st:'ok'});rows();touch()}
+  else if(t.dataset.cp){const p=T.chgP[+t.dataset.cp]||['','',''];cur.changes.push({w:p[0],b:p[1],r:p[2]});rows();touch()}
   else if(t.dataset.rm){cur[t.dataset.rm].splice(+t.dataset.i,1);rows();touch()}});
-$('#cp').onclick=async e=>{const t=['מכשיר\tמיקום\tIP\tחיבור'].concat(cur.devices.map(d=>[d.n,d.loc,d.ip,d.con].join('\t'))).join('\n');
-  try{await navigator.clipboard.writeText(t);e.target.textContent='הועתק'}catch(_){e.target.textContent='ההעתקה לא זמינה כאן'}};
-$('#dl').onclick=async()=>{const css=$('#cardcss').textContent;
-  const html=`<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>כרטיס רשת ${esc(fmtD(cur.date))}</title><link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet"><style>body{margin:0;padding:16px;background:#eef0f3}.card{max-width:900px;margin:auto}${css}</style></head><body>${card(cur,logoData)}</body></html>`;
-  try{await dlns.save({filename:'כרטיס-רשת-'+(cur.date||today())+'.html',data:html});$('#dlmsg').textContent='נשמר. פותחים את הקובץ בדפדפן ומדפיסים או שומרים כ־PDF.'}
-  catch(err){$('#dlmsg').textContent=err&&err.code==='declined'?'השמירה בוטלה.':err&&err.code==='host_unavailable'?'האפליקציה כאן לא שומרת קבצים. פתחו את הדף בדפדפן.':'לא ניתן לשמור כאן.'}};
+$('#cp').onclick=async e=>{const T=L(),t=[[T.lDev,T.lLoc,'IP',T.lCon].join('\t')].concat(cur.devices.map(d=>[d.n,d.loc,d.ip,T.con[d.con]||d.con].join('\t'))).join('\n');
+  try{await navigator.clipboard.writeText(t);$('#dlmsg').textContent=L().copied.split('.')[0]}catch(_){$('#dlmsg').textContent=T.copyFail}};
+$('#dl').onclick=async()=>{const T=L(),css=$('#cardcss').textContent;
+  const html=`<!DOCTYPE html><html lang="${S.lang}" dir="${T.dir}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(T.cTitle)} ${esc(fmtD(cur.date))}</title><link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet"><style>body{margin:0;padding:16px;background:#eef0f3}.card{max-width:900px;margin:auto}[dir=ltr] .card .ip{text-align:left}${css}</style></head><body>${card(cur,logoData)}</body></html>`;
+  try{await dlns.save({filename:T.file+'-'+(cur.date||today())+'.html',data:html});$('#dlmsg').textContent=T.dlOk}
+  catch(err){$('#dlmsg').textContent=err&&err.code==='declined'?T.dlNo:err&&err.code==='host_unavailable'?T.dlHost:T.dlFail}};
 
-jobs=lsLoad();renderList();$('#store').textContent='נשמר במכשיר הזה';
+storeKey='stLocal';applyLang();
 fetch('logo.webp').then(r=>r.blob()).then(b=>new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(b)})).then(d=>{logoData=d}).catch(()=>{});
 (async()=>{try{if(!window.claude)return;
   claude.use('downloads').then(d=>{dlns=d;$('#dl').hidden=!d});
   const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(!d||!u)return;
-  const id=await u.id();if(!id)return;db=d;uid=id;$('#store').textContent='מסתנכרן…';
-  const timer=setTimeout(()=>{$('#store').textContent='אין חיבור לשמירה בענן כרגע. העבודות נשמרות במכשיר.'},10000);
-  col().onSnapshot(s=>{if(!s.metadata.fromCache){clearTimeout(timer);$('#store').textContent='נשמר בחשבון שלך, זמין מכל מכשיר'}
-    const remote=s.docs.map(x=>x.data());const ids=new Set(remote.map(r=>r.id));
-    const local=jobs.filter(j=>!ids.has(j.id));const merged=remote.map(r=>{const l=jobs.find(j=>j.id===r.id);return l&&(l.updated||0)>(r.updated||0)?l:JSON.parse(JSON.stringify(r))});
-    jobs=merged.concat(local);if(cur){const c=jobs.find(j=>j.id===cur.id);if(c)cur=c}
-    if(!$('#v-jobs').hidden)renderList();
-    if(!s.metadata.fromCache)for(const j of local)writing=writing.then(()=>col().doc(j.id).set(j)).catch(()=>{})},
-   ()=>{clearTimeout(timer);$('#store').textContent='נשמר במכשיר הזה בלבד'})}catch(_){}})();
+  const id=await u.id();if(!id)return;db=d;uid=id;storeKey='stSync';applySet();
+  const timer=setTimeout(()=>{storeKey='stOff';applySet()},10000);let first=true;
+  col().onSnapshot(s=>{if(!s.metadata.fromCache){clearTimeout(timer);storeKey='stCloud'}
+    const sd=s.docs.find(x=>x.id==='settings');if(sd&&first&&!s.metadata.fromCache){const v={...sd.data()};delete v.kind;const ch=v.lang!==S.lang;S=Object.assign(S,v);ls('pt-set',S);if(ch)applyLang();else{applySet();renderPrompt()}}
+    const remote=s.docs.filter(x=>x.id!=='settings').map(x=>fix(JSON.parse(JSON.stringify(x.data()))));const ids=new Set(remote.map(r=>r.id));
+    const local=jobs.filter(j=>!ids.has(j.id));jobs=remote.map(r=>{const l=jobs.find(j=>j.id===r.id);return l&&(l.updated||0)>(r.updated||0)?l:r}).concat(local);
+    if(cur){const c=jobs.find(j=>j.id===cur.id);if(c)cur=c}
+    if(view==='jobs')renderList();applySet();
+    if(!s.metadata.fromCache&&first){first=false;for(const j of local)writing=writing.then(()=>col().doc(j.id).set(j)).catch(()=>{})}},
+   ()=>{clearTimeout(timer);storeKey='stLocalOnly';applySet()})}catch(_){}})();
 }
 </script>
 </body>
