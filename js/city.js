@@ -62,9 +62,9 @@
 
   /* ---------- רחבה מצולמת: צילום 360 אמיתי שהחלק התחתון שלו מוקרן לרצפה ----------
    * (כמו GroundedSkybox של three.js) – הדמויות, המשאית והחנויות עומדות על הרצפה המצולמת.
-   * הצילום: Schadowplatz מ-Poly Haven (CC0).
+   * הצילום: Piazza Bologni (פלרמו) מ-Poly Haven, צילום Andreas Mischok (CC0) – כיכר שמשית עם בתי קפה.
    */
-  const PHOTO = { height: 3.1, radius: 200, rotation: 0, gain: 1.85 };
+  const PHOTO = { height: 4.6, radius: 220, rotation: 4.71, gain: 1.75 };
   function groundedSphere(map, height, radius) {
     const geo = new THREE.SphereGeometry(radius, 128, 64);
     geo.scale(1, 1, -1);
@@ -89,7 +89,7 @@
   function photoPlaza(g, sceneEl) {
     const scene = sceneEl.object3D;
     scene.fog = null;
-    scene.background = new THREE.Color('#b9c0c8');
+    scene.background = new THREE.Color('#9cc3ea');
     const big = () => (sceneEl.renderer && sceneEl.renderer.capabilities.maxTextureSize >= 8192 && !/Android|iPhone|iPad|Quest/i.test(navigator.userAgent));
     const load = () => {
       TL.load(`assets/sky/plaza-${big() ? '8k' : '4k'}.webp`, (t) => {
@@ -113,13 +113,13 @@
     };
     if (sceneEl.renderer) load(); else sceneEl.addEventListener('renderstart', load, { once: true });
     // צללים על הרצפה המצולמת
-    const catcher = mesh(new THREE.PlaneGeometry(90, 90), new THREE.ShadowMaterial({ opacity: 0.3 }), [0, 0.003, 0], [-Math.PI / 2, 0, 0]);
+    const catcher = mesh(new THREE.PlaneGeometry(90, 90), new THREE.ShadowMaterial({ opacity: 0.38 }), [0, 0.003, 0], [-Math.PI / 2, 0, 0]);
     catcher.receiveShadow = true; g.add(catcher);
-    // יום מעונן: שמש רכה יותר
+    // יום שמשי: שמש חמה וצללים ברורים
     const sun = document.querySelector('#sun');
-    if (sun) { sun.setAttribute('light', 'intensity', 1.7); sun.setAttribute('light', 'color', '#fff6ea'); sun.setAttribute('light', 'shadowRadius', 4); }
+    if (sun) { sun.setAttribute('light', 'intensity', 2.6); sun.setAttribute('light', 'color', '#fff0da'); sun.setAttribute('light', 'shadowRadius', 2); }
     const hemi = document.querySelector('a-entity[light^="type: hemisphere"]');
-    if (hemi) hemi.setAttribute('light', 'intensity', 1.0);
+    if (hemi) { hemi.setAttribute('light', 'intensity', 1.15); hemi.setAttribute('light', 'color', '#dbe9ff'); hemi.setAttribute('light', 'groundColor', '#b89a78'); }
   }
 
   /* ---------- קרקע: אספלט, מדרכות, אבני שפה, סימוני כביש ---------- */
