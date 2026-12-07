@@ -57,7 +57,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .mode[aria-pressed=true] .ck{background:var(--blue);border-color:var(--blue)}
 .mode b{display:block;font-size:17px}.mode small{color:var(--mute);font-size:14px}
 .mode:focus-visible,.btn:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-.quick{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.hero{margin:6px 0 4px}.btn.big{width:100%;font-size:18px;padding:16px;font-weight:700}.lead.sm{font-size:13px;margin:8px 0 0}.sep{display:flex;align-items:center;gap:10px;margin:16px 0 4px;color:var(--mute);font-size:13px}.sep::before,.sep::after{content:"";flex:1;height:1px;background:var(--line)}
 #v-prompt .btn.yel{background:var(--yel);border-color:var(--yel);color:#111;font-weight:700;font-size:18px;min-height:54px;padding:0 26px}
 #v-prompt .out{position:sticky;bottom:0;background:var(--panel);padding:12px 0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-top:1px solid var(--line);margin-top:16px}
 .out span{color:var(--mute);font-size:14px}
@@ -128,6 +128,8 @@ details ul{margin:8px 0 0;padding-inline-start:20px}
 <main>
 <section class="pane" id="v-prompt">
   <h1 data-t="h1"></h1><p class="lead" data-t="lead"></p>
+  <div class="hero"><button class="btn yel big" id="fieldRun" data-t="frBtn"></button><p class="lead sm" data-t="frLead"></p><span id="frMsg" class="status"></span></div>
+  <div class="sep"><span data-t="orPick"></span></div>
   <div class="quick" id="quick"></div>
   <div class="modes" id="modes"></div>
   <div class="out"><button class="btn yel" id="copy" data-t="copy"></button><span id="msg"></span></div>
@@ -353,6 +355,9 @@ $('#sLogo').onchange=e=>{S.logo=e.target.checked;saveSet()};$('#sCust').onchange
 $('#tabs').onclick=e=>{const v=e.target.dataset.v;if(v&&!e.target.disabled)show(v)};
 $('#modes').onclick=e=>{const b=e.target.closest('.mode');if(!b)return;const id=b.dataset.id;on.has(id)?on.delete(id):on.add(id);renderPrompt()};
 $('#quick').onclick=e=>{const k=e.target.dataset.pre;if(k!==undefined){on=new Set(PRE[+k]);renderPrompt()}};
+$('#fieldRun').onclick=async()=>{const T=L();let p=T.frText.replace(/{biz}/g,S.biz).replace(/{tech}/g,S.tech).replace(/{phone}/g,S.phone);if(S.teach!==false)p+='\n\n'+T.teachLine;
+  try{await navigator.clipboard.writeText(p);$('#frMsg').textContent=T.frMsg}
+  catch(_){$('#prompt').textContent=p;const r=document.createRange();r.selectNodeContents($('#prompt'));const sl=getSelection();sl.removeAllRanges();sl.addRange(r);$('#frMsg').textContent=T.copyFail}};
 $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#prompt').textContent);$('#msg').textContent=L().copied}
   catch(_){const r=document.createRange();r.selectNodeContents($('#prompt'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('#msg').textContent=L().copyFail}};
 $('#q').addEventListener('input',renderList);

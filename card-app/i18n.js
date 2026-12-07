@@ -858,3 +858,169 @@ diag:[
 ['L\'appareil ne reçoit pas d\'adresse (IP/DHCP)',['Vérifiez que le DHCP est activé et a des adresses libres dans la plage.','Donnez à l\'appareil une IP fixe hors de la plage DHCP.','Vérifiez le filtrage MAC sur le routeur — l\'appareil est peut-être bloqué.','Redémarrez l\'appareil et le routeur.']],
 ['Après un changement d\'opérateur',['Notez tous les anciens réglages avant de changer (onglet Restaurer).','Configurez le WAN pour le nouvel opérateur (PPPoE/DHCP, identifiant/mot de passe).','Reprenez le même nom de réseau et mot de passe pour que les appareils se reconnectent seuls.','Rétablissez les IP fixes et redirections de ports des caméras et appareils.','Repassez sur tout : TV, caméras, maison connectée.']]]}};
 for(const k in X)Object.assign(window.I18N[k],X[k])})();
+/* כפתור-על: הרצת שטח */
+(function(){const J='{"isp":"","router":"","routerIp":"","subnet":"","dhcp":"","dns":"","ssid24":"","ssid5":"","ch24":"","ch5":"","devices":[{"n":"","ip":"","mac":"","con":"wire|w5|w24|mesh"}],"pf":[{"name":"","ext":"","ip":"","int":"","proto":"TCP"}],"cameras":{"brand":"","model":"","firmware":"","channels":0,"app":"","serial":"","ports":"","exposed":"","recording":"","retentionDays":0}}';
+const X={
+he:{frBtn:'🚀 הרצת שטח — העתק הכל',frLead:'כפתור אחד מעתיק פרומפט‑על. מדביקים ב‑Claude Code במחשב שמחובר לרשת הלקוח — הוא עושה את כל הסבב לבד, עוצר לאישור אחד, ומחזיר JSON לייבוא + כרטיס.',frMsg:'הועתק. פותחים Claude Code במחשב ומדביקים.',
+frText:`אני טכנאי בבית של לקוח ובעל הבית אישר לי לעבוד על הרשת והמכשירים. המחשב הזה מחובר לרשת של הלקוח. דבר איתי בעברית פשוטה וקצרה. זו הרצת שטח אחת — עבוד כמה שיותר לבד ועצור אותי רק כשחייבים.
+
+כללי ברזל, תמיד:
+- אסור לראות, לבקש או לשמור סיסמאות. אני מקליד אותן בעצמי.
+- אסור איפוס למפעל, שינוי הגדרות ספק (PPPoE/VLAN), פתיחת פורטים, או חסימת/ניתוק מכשירים — בלי אישור מפורש שלי.
+- לא לגעת בדוד, בשעונים, ובמה שאתה לא בטוח מה הוא עושה.
+- כלים: platform-tools הרשמי של גוגל וכלי סריקה סטנדרטיים בלבד.
+- לפני כל שינוי לרשום מה היה קודם, כדי שאפשר יהיה להחזיר.
+
+שלב 1 — סריקה מלאה לבד (בלי לשנות כלום, בלי לשאול):
+- ראוטר: כתובת, יצרן, דגם, ספק, סוג חיבור, ובדיקת CGNAT (100.64–100.127 = CGNAT).
+- טבלת כל המכשירים: שם, יצרן לפי MAC, IP, MAC, וניחוש מה כל מכשיר. לסמן לא מזוהים.
+- בלאגן נסתר: NAT כפול, יותר משרת DHCP אחד, התנגשויות כתובות, Mesh ומגדילים.
+- מהירות קווית ליד הראוטר (הורדה/העלאה/פינג), והשוואה לחבילה אם אמסור לך מה היא.
+- טלוויזיות וסטרימרים: לזהות ולבדוק עומס פרסומות ואפליקציות מיותרות (בלי לשנות עדיין).
+- מצלמות: למצוא DVR/NVR ומצלמות IP (MAC, ONVIF, פורטים 80/443/554/8000/37777/34567), דגם וכמות ערוצים. בלי לנחש סיסמאות.
+
+שלב 2 — תן לי תוכנית אחת:
+- מה מצאת בקצרה, ומה אתה מציע לתקן — רשימה ממוספרת עם סיכון ותועלת לכל פעולה.
+- אני אאשר "1,3,5" או "הכל". רק מה שאישרתי — תבצע.
+
+שלב 3 — ביצוע מה שאישרתי:
+- ניקוי טלוויזיה/סטרימר ב‑ADB (לרשום מה הושבת ואיך מחזירים).
+- תיקוני רשת שאישרתי (NAT כפול, ערוצים, IP קבועים, DHCP).
+- מצלמות: להשיג גישה בלי איפוס ולחבר לאפליקציה בטלפון של הלקוח. איפוס רק אם אין ברירה ובאישור מפורש.
+
+שלב 4 — סיום:
+- בכל מכשיר ADB: לכבות ניפוי באגים ולסגור את החיבור.
+- לתת לי בלוק JSON אחד בדיוק בפורמט הזה (בלי סיסמאות, בלי הסבר בתוכו) כדי לייבא לאפליקציה:
+${J}
+- ואז קובץ HTML מסודר להדפסה לכרטיס רשת: {biz}, {tech}, {phone}, תאריך, בלי שם/כתובת לקוח, עם שדות ריקים לסיסמאות.`},
+en:{frBtn:'🚀 Field run — copy everything',frLead:'One button copies one master prompt. Paste it into Claude Code on the computer on the customer\'s network — it runs the whole visit on its own, stops for one approval, and returns JSON to import + a card.',frMsg:'Copied. Open Claude Code on the computer and paste.',
+frText:`I'm a technician at a customer's home and the homeowner has authorised me to work on the network and devices. This computer is on the customer's network. Talk to me in short, simple English. This is one field run — work as independently as you can and only stop me when you must.
+
+Iron rules, always:
+- Never see, ask for or store passwords. I type them myself.
+- No factory reset, no ISP setting changes (PPPoE/VLAN), no opening ports, no blocking/disconnecting devices — without my explicit OK.
+- Don't touch the water heater, timers, or anything you're unsure about.
+- Tools: official Google platform-tools and standard scanning tools only.
+- Before any change, record what it was, so it can be undone.
+
+Step 1 — full scan on your own (change nothing, don't ask):
+- Router: address, maker, model, ISP, connection type, and CGNAT check (100.64–100.127 = CGNAT).
+- Table of every device: name, maker by MAC, IP, MAC, and a guess what each is. Flag unknowns.
+- Hidden mess: double NAT, more than one DHCP server, address conflicts, Mesh and extenders.
+- Wired speed next to the router (down/up/ping), compared to the plan if I give it.
+- TVs and streamers: identify and check ad/app clutter (don't change yet).
+- Cameras: find DVR/NVR and IP cameras (MAC, ONVIF, ports 80/443/554/8000/37777/34567), model and channel count. Don't guess passwords.
+
+Step 2 — give me one plan:
+- What you found, briefly, and what you propose to fix — a numbered list with risk and benefit per action.
+- I'll approve "1,3,5" or "all". Do only what I approved.
+
+Step 3 — carry out what I approved:
+- TV/streamer cleanup over ADB (record what was disabled and how to undo it).
+- Network fixes I approved (double NAT, channels, static IPs, DHCP).
+- Cameras: get access without a reset and add to the customer's phone app. Reset only if unavoidable and with my explicit OK.
+
+Step 4 — finish:
+- On every ADB device: turn debugging off and close the connection.
+- Give me exactly one JSON block in this format (no passwords, no explanation inside) to import into the app:
+${J}
+- Then a tidy printable HTML network card: {biz}, {tech}, {phone}, date, no customer name/address, with blank password fields.`},
+ru:{frBtn:'🚀 Выезд — скопировать всё',frLead:'Одна кнопка копирует главный промпт. Вставьте его в Claude Code на компьютере в сети клиента — он проведёт весь выезд сам, остановится на одно подтверждение и вернёт JSON для импорта + карточку.',frMsg:'Скопировано. Откройте Claude Code на компьютере и вставьте.',
+frText:`Я техник в доме клиента, и хозяин разрешил мне работать с сетью и устройствами. Этот компьютер в сети клиента. Говори со мной коротко и простым русским. Это один выезд — работай максимально самостоятельно и останавливай меня только при необходимости.
+
+Железные правила, всегда:
+- Нельзя видеть, спрашивать или хранить пароли. Я ввожу их сам.
+- Без сброса к заводским, без изменения настроек провайдера (PPPoE/VLAN), без открытия портов, без блокировки/отключения устройств — без моего явного согласия.
+- Не трогай бойлер, таймеры и то, в чём не уверен.
+- Инструменты: только официальные platform-tools от Google и стандартные сканеры.
+- Перед любым изменением записывай, как было, чтобы можно было откатить.
+
+Шаг 1 — полное сканирование сам (ничего не меняй, не спрашивай):
+- Роутер: адрес, производитель, модель, провайдер, тип подключения и проверка CGNAT (100.64–100.127 = CGNAT).
+- Таблица всех устройств: имя, производитель по MAC, IP, MAC и догадка, что это. Отметь неизвестные.
+- Скрытый беспорядок: двойной NAT, больше одного DHCP, конфликты адресов, Mesh и репитеры.
+- Скорость по кабелю у роутера (приём/отдача/пинг), сравни с тарифом, если я его назову.
+- ТВ и приставки: определи и проверь мусор из рекламы/приложений (пока не меняй).
+- Камеры: найди регистратор и IP-камеры (MAC, ONVIF, порты 80/443/554/8000/37777/34567), модель и число каналов. Пароли не угадывай.
+
+Шаг 2 — дай мне один план:
+- Что нашёл, кратко, и что предлагаешь исправить — нумерованный список с риском и пользой на каждое действие.
+- Я подтвержу «1,3,5» или «всё». Делай только подтверждённое.
+
+Шаг 3 — выполни подтверждённое:
+- Чистка ТВ/приставки через ADB (запиши, что отключено и как вернуть).
+- Сетевые исправления, которые я одобрил (двойной NAT, каналы, статические IP, DHCP).
+- Камеры: получи доступ без сброса и добавь в приложение на телефоне клиента. Сброс только при безвыходности и с моего явного согласия.
+
+Шаг 4 — завершение:
+- На каждом ADB-устройстве: выключи отладку и закрой соединение.
+- Дай ровно один блок JSON в этом формате (без паролей, без пояснений внутри) для импорта в приложение:
+${J}
+- Затем аккуратную печатную HTML-карточку сети: {biz}, {tech}, {phone}, дата, без имени/адреса клиента, с пустыми полями для паролей.`},
+es:{frBtn:'🚀 Visita — copiar todo',frLead:'Un botón copia un prompt maestro. Pégalo en Claude Code en el ordenador de la red del cliente — hace toda la visita solo, se detiene para una aprobación y devuelve un JSON para importar + una ficha.',frMsg:'Copiado. Abre Claude Code en el ordenador y pega.',
+frText:`Soy técnico en casa de un cliente y el propietario me ha autorizado a trabajar en la red y los equipos. Este ordenador está en la red del cliente. Háblame en español sencillo y breve. Es una sola visita — trabaja con la mayor autonomía posible y deténme solo cuando sea imprescindible.
+
+Reglas de hierro, siempre:
+- Nunca ver, pedir ni guardar contraseñas. Las escribo yo.
+- Sin reset de fábrica, sin cambiar ajustes del proveedor (PPPoE/VLAN), sin abrir puertos, sin bloquear/desconectar equipos — sin mi OK explícito.
+- No toques el termo, los temporizadores ni nada de lo que no estés seguro.
+- Herramientas: solo platform-tools oficiales de Google y escáneres estándar.
+- Antes de cualquier cambio, anota cómo estaba, para poder deshacerlo.
+
+Paso 1 — escaneo completo por tu cuenta (no cambies nada, no preguntes):
+- Router: dirección, fabricante, modelo, proveedor, tipo de conexión y comprobación de CGNAT (100.64–100.127 = CGNAT).
+- Tabla de todos los equipos: nombre, fabricante por MAC, IP, MAC y una suposición de qué es cada uno. Marca los desconocidos.
+- Lío oculto: doble NAT, más de un DHCP, conflictos de direcciones, Mesh y repetidores.
+- Velocidad por cable junto al router (bajada/subida/ping), comparada con la tarifa si te la doy.
+- TV y streamers: identifícalos y revisa el exceso de anuncios/apps (no cambies aún).
+- Cámaras: encuentra DVR/NVR y cámaras IP (MAC, ONVIF, puertos 80/443/554/8000/37777/34567), modelo y número de canales. No adivines contraseñas.
+
+Paso 2 — dame un plan:
+- Lo que encontraste, breve, y lo que propones arreglar — lista numerada con riesgo y beneficio por acción.
+- Aprobaré "1,3,5" o "todo". Haz solo lo aprobado.
+
+Paso 3 — ejecuta lo aprobado:
+- Limpieza de TV/streamer por ADB (anota qué se desactivó y cómo deshacerlo).
+- Arreglos de red aprobados (doble NAT, canales, IP fijas, DHCP).
+- Cámaras: consigue acceso sin reset y añádelas a la app del móvil del cliente. Reset solo si no hay otra y con mi OK explícito.
+
+Paso 4 — cierre:
+- En cada equipo con ADB: apaga la depuración y cierra la conexión.
+- Dame exactamente un bloque JSON con este formato (sin contraseñas, sin explicación dentro) para importar en la app:
+${J}
+- Luego una ficha de red HTML imprimible y ordenada: {biz}, {tech}, {phone}, fecha, sin nombre/dirección del cliente, con campos vacíos para contraseñas.`},
+fr:{frBtn:'🚀 Intervention — tout copier',frLead:'Un bouton copie un prompt maître. Collez-le dans Claude Code sur l\'ordinateur du réseau client — il fait toute l\'intervention seul, s\'arrête pour une validation et renvoie un JSON à importer + une fiche.',frMsg:'Copié. Ouvrez Claude Code sur l\'ordinateur et collez.',
+frText:`Je suis technicien chez un client et le propriétaire m'a autorisé à travailler sur le réseau et les appareils. Cet ordinateur est sur le réseau du client. Parle-moi en français simple et bref. C'est une seule intervention — travaille le plus possible seul et ne m'arrête que lorsque c'est indispensable.
+
+Règles d'or, toujours :
+- Jamais voir, demander ou stocker de mots de passe. Je les tape moi-même.
+- Pas de reset usine, pas de changement des réglages opérateur (PPPoE/VLAN), pas d'ouverture de ports, pas de blocage/déconnexion d'appareils — sans mon accord explicite.
+- Ne touche pas au chauffe-eau, aux minuteries, ni à ce dont tu n'es pas sûr.
+- Outils : uniquement les platform-tools officiels de Google et des scanners standard.
+- Avant tout changement, note l'état d'origine, pour pouvoir revenir en arrière.
+
+Étape 1 — scan complet tout seul (ne change rien, ne demande pas) :
+- Box : adresse, fabricant, modèle, opérateur, type de connexion, et test CGNAT (100.64–100.127 = CGNAT).
+- Tableau de tous les appareils : nom, fabricant par MAC, IP, MAC, et une supposition de ce que c'est. Marque les inconnus.
+- Désordre caché : double NAT, plus d'un DHCP, conflits d'adresses, Mesh et répéteurs.
+- Débit filaire près de la box (descente/montée/ping), comparé à l'offre si je te la donne.
+- TV et box TV : identifie-les et vérifie l'excès de pubs/applis (ne change pas encore).
+- Caméras : trouve l'enregistreur et les caméras IP (MAC, ONVIF, ports 80/443/554/8000/37777/34567), modèle et nombre de voies. Ne devine pas les mots de passe.
+
+Étape 2 — donne-moi un plan :
+- Ce que tu as trouvé, brièvement, et ce que tu proposes de corriger — liste numérotée avec risque et bénéfice par action.
+- Je validerai « 1,3,5 » ou « tout ». Ne fais que ce que j'ai validé.
+
+Étape 3 — exécute ce que j'ai validé :
+- Nettoyage TV/box TV via ADB (note ce qui a été désactivé et comment le rétablir).
+- Corrections réseau validées (double NAT, canaux, IP fixes, DHCP).
+- Caméras : obtiens l'accès sans reset et ajoute-les à l'appli du téléphone du client. Reset seulement si inévitable et avec mon accord explicite.
+
+Étape 4 — fin :
+- Sur chaque appareil ADB : coupe le débogage et ferme la connexion.
+- Donne-moi exactement un bloc JSON à ce format (sans mots de passe, sans explication dedans) à importer dans l'appli :
+${J}
+- Puis une fiche réseau HTML imprimable et soignée : {biz}, {tech}, {phone}, date, sans nom/adresse du client, avec des champs vides pour les mots de passe.`}};
+for(const k in X)Object.assign(window.I18N[k],X[k])})();
+/* מפריד "או בחר ידנית" */
+(function(){const X={he:{orPick:'או בחר מצבים ידנית'},en:{orPick:'or pick modes manually'},ru:{orPick:'или выберите режимы вручную'},es:{orPick:'o elige modos a mano'},fr:{orPick:'ou choisissez les modes à la main'}};for(const k in X)Object.assign(window.I18N[k],X[k])})();
