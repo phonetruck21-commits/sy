@@ -1,0 +1,67 @@
+name: PC Optimizer (Windows build, tests, read-only smoke test, packages)
+
+on:
+  push:
+    paths: ["pc-optimizer/**", ".github/workflows/pc-optimizer.yml"]
+  pull_request:
+    paths: ["pc-optimizer/**", ".github/workflows/pc-optimizer.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: pwsh
+    working-directory: pc-optimizer
+
+jobs:
+  windows:
+    # Real Windows runner: the only place the WPF UI and the WMI/registry collectors can actually run.
+    # The smoke test is READ-ONLY: a Quick scan + rendering every page. No fix is ever applied in CI.
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress -y
+      - name: Build, test, publish, package, smoke test
+        run: ./build/build.ps1 -Smoke
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: pc-optimizer/artifacts/test-results
+      - name: Upload smoke-test screenshots and reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-test
+          path: pc-optimizer/artifacts/smoke
+      - name: Upload portable packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: portable
+          path: pc-optimizer/artifacts/portable/*.zip
+      - name: Upload installers
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer
+          path: |
+            pc-optimizer/artifacts/installer/*.exe
+            pc-optimizer/artifacts/SHA256SUMS.txt
+
+  linux-unit-tests:
+    # Fast cross-platform check of the pure logic (rules, score, allow-list, redaction, reports, history).
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - run: dotnet test tests/SY.Optimizer.Tests -c Release
