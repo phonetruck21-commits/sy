@@ -1,0 +1,25 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(nmap:*)",
+      "Bash(arp:*)",
+      "Bash(arp-scan:*)",
+      "Bash(ping:*)",
+      "Bash(ip:*)",
+      "Bash(ipconfig:*)",
+      "Bash(ifconfig:*)",
+      "Bash(netstat:*)",
+      "Bash(nslookup:*)",
+      "Bash(dig:*)",
+      "Bash(tracert:*)",
+      "Bash(traceroute:*)",
+      "Bash(speedtest:*)",
+      "Bash(iperf3:*)",
+      "Bash(adb devices)",
+      "Bash(adb shell pm list *)",
+      "Bash(adb shell dumpsys *)",
+      "Bash(adb shell getprop *)",
+      "Bash(curl -s -m*)"
+    ]
+  }
+}
