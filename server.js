@@ -16,6 +16,7 @@ try { process.loadEnvFile(path.join(__dirname, '.env')); } catch (e) { /* אין
 
 const { STORE_CONFIG, PRODUCTS } = require('./js/products.js');
 const mall = require('./mall.js'); // מתחם הקניות: חנויות של עסקים במנוי חודשי
+const pricing = require('./pricing.js').init(PRODUCTS); // מחיר מכירה = מחיר ספק + תוספת גורפת
 
 const {
   PAYPAL_CLIENT_ID = '',
@@ -105,6 +106,7 @@ function buildOrder(items, delivery, coupon) {
     const product = PRODUCTS.find((p) => p.id === id) || mall.findProduct(id);
     const q = Number(qty);
     if (!product) throw httpError(400, `מוצר לא קיים: ${id}`);
+    if (!product.mall && pricing.blocked()) throw httpError(503, 'המחירים בעדכון. נסו שוב בעוד כמה דקות');
     if (product.demo) throw httpError(400, `"${product.name}" הוא מוצר מחנות לדוגמה ואי אפשר לקנות אותו`);
     if (!Number.isInteger(q) || q < 1 || q > 99) throw httpError(400, `כמות לא תקינה: ${id}`);
     let variant = null;
@@ -116,7 +118,7 @@ function buildOrder(items, delivery, coupon) {
   });
   if (lines.length > 50) throw httpError(400, 'יותר מדי פריטים בסל');
   if (!lines.length) throw httpError(400, 'הסל ריק');
-  const itemsTotal = lines.reduce((sum, l) => sum + l.product.price * l.qty, 0);
+  const itemsTotal = lines.reduce((sum, l) => sum + pricing.priceOf(l.product, l.variant) * l.qty, 0);
   const rate = COUPONS[String(coupon || '').toUpperCase()] || 0;
   const discount = Math.round(itemsTotal * rate); // אותו עיגול כמו בדפדפן
   const shipping = shippingFor(itemsTotal);
@@ -155,7 +157,7 @@ function buildOrder(items, delivery, coupon) {
           name: (l.variant ? `${l.product.name} – ${l.variant.label}` : l.product.name).slice(0, 127),
           sku: (l.variant ? `${l.product.id}-${l.variant.id}` : l.product.id).slice(0, 127),
           quantity: String(l.qty),
-          unit_amount: { currency_code: CURRENCY, value: money(l.product.price) },
+          unit_amount: { currency_code: CURRENCY, value: money(pricing.priceOf(l.product, l.variant)) },
           category: 'PHYSICAL_GOODS',
         })),
       }],
@@ -181,8 +183,10 @@ setInterval(() => { const old = Date.now() - 3600e3; pending.forEach((v, k) => {
 const app = express();
 app.set('trust proxy', 1);
 app.use(mall.init({ paypal, env: PAYPAL_ENV })); // לפני מפענח ה-JSON הכללי (תמונות מוצרים גדולות יותר)
+app.use(pricing.router(express)); // /js/prices.js ו-/api/prices (מחירי מכירה), /api/admin/pricing (ניהול)
 app.use(express.json({ limit: '20kb' }));
 
+app.get('/admin/pricing', (req, res) => res.sendFile(path.join(__dirname, 'admin-pricing.html')));
 // מגישים רק את קבצי האתר – לא את .env, server.js או data/
 app.use('/js', express.static(path.join(__dirname, 'js')));
 app.use('/css', express.static(path.join(__dirname, 'css')));

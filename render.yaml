@@ -19,5 +19,7 @@ services:
         sync: false
       - key: ANTHROPIC_API_KEY
         sync: false
+      - key: ADMIN_TOKEN
+        sync: false           # קוד מנהל לעמוד /admin/pricing (לפחות 12 תווים)
       - key: PAYPAL_WEBHOOK_ID
         sync: false           # מתחם הקניות: עדכוני מנויים מ-PayPal

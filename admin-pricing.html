@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>S.Y · ניהול מחירים</title>
+  <link rel="icon" href="/assets/brand/favicon.png">
+  <link rel="stylesheet" href="/css/merchant.css">
+  <style>
+    .markup-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+    .markup-row label { min-width: 200px; }
+    .big { font-size: 28px; font-weight: 900; }
+    .price-table input { width: 110px; min-height: 40px; padding: 6px 8px; }
+    .price-table td.sale { font-weight: 700; color: var(--yellow); white-space: nowrap; }
+    .price-table tr.variant td:first-child { padding-inline-start: 28px; color: var(--muted); }
+    .report { margin: 12px 0; padding: 12px 14px; border-radius: 12px; line-height: 1.7; }
+    .report.ok { background: rgba(60, 207, 142, .1); border: 1px solid rgba(60, 207, 142, .4); color: var(--ok); }
+    .report.bad { background: rgba(255, 122, 122, .08); border: 1px solid rgba(255, 122, 122, .4); color: #ffd0d0; }
+    .report ul { margin: 6px 0 0; padding-inline-start: 20px; max-height: 260px; overflow: auto; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .actions .btn-primary { width: auto; }
+    textarea { width: 100%; direction: ltr; font-family: ui-monospace, monospace; }
+    .table-wrap { overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/"><img src="/assets/brand/sy.webp" alt="" width="40" height="40"><span><b>S.Y</b> ADMIN</span></a>
+    <nav><a href="/">לחנות</a></nav>
+  </header>
+
+  <main id="login">
+    <section class="hero small-hero">
+      <p class="eyebrow">אזור מנהל</p>
+      <h1>ניהול מחירים</h1>
+      <form id="login-form" class="grid one" style="max-width:420px">
+        <label>קוד מנהל<input name="token" type="password" autocomplete="current-password" required dir="ltr"></label>
+        <button class="btn-primary" type="submit">כניסה</button>
+        <p class="err" id="login-err" role="alert"></p>
+      </form>
+    </section>
+  </main>
+
+  <main id="app" hidden>
+    <section class="hero small-hero">
+      <p class="eyebrow">מנוע התמחור</p>
+      <h1>מחיר מכירה = מחיר ספק + <span id="h-markup">350</span> ₪</h1>
+      <p class="status" id="pub-status"></p>
+      <p class="hint">מחירי הספק והתוספת נשמרים רק בשרת. לקוחות, החנות הווירטואלית ומוכר ה-AI רואים רק את מחיר המכירה הסופי.</p>
+    </section>
+
+    <section class="card">
+      <h2>התוספת הגורפת</h2>
+      <div class="markup-row">
+        <label>תוספת לכל מוצר (₪)<input id="markup" type="number" min="0" max="10000" step="1" inputmode="numeric" dir="ltr"></label>
+        <button class="btn-primary" type="button" id="markup-save">עדכון התוספת ופרסום</button>
+      </div>
+      <p class="hint" style="margin-top:10px">הכפתור בודק את כל המחירים ומפרסם רק אם הכל תקין. אם משהו לא תקין, שום מחיר לא משתנה.</p>
+    </section>
+
+    <section class="card">
+      <h2>מחירי ספק</h2>
+      <p class="hint">לכל מוצר מחיר ספק אחד. אם לצבע, דגם או נפח מסוים יש מחיר ספק אחר, ממלאים אותו בשורה שלו. שורה ריקה של גרסה מקבלת את מחיר המוצר.</p>
+      <div class="table-wrap">
+        <table class="price-table">
+          <thead><tr><th>מוצר / גרסה</th><th>מחיר ספק (₪)</th><th>מחיר מכירה</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <details class="contract">
+        <summary>ייבוא רשימת ספק (CSV)</summary>
+        <div class="contract-body">
+          <p>שורה לכל פריט: <code dir="ltr">מזהה-מוצר,מחיר</code> או <code dir="ltr">מזהה-מוצר,גרסה,מחיר</code></p>
+          <textarea id="csv" rows="8" placeholder="nova-x-pro,3940&#10;nova-x-pro,desert,3990&#10;charger-45,59"></textarea>
+          <div class="actions"><button class="btn" type="button" id="csv-load">טעינה לטבלה</button></div>
+        </div>
+      </details>
+      <div id="report" aria-live="polite"></div>
+      <div class="actions">
+        <button class="btn" type="button" id="check">בדיקת תקינות</button>
+        <button class="btn-primary" type="button" id="publish">בדיקה ופרסום המחירים</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>היסטוריית פרסומים</h2>
+      <ul id="history" class="hint"></ul>
+    </section>
+  </main>
+  <script src="/js/admin-pricing.js"></script>
+</body>
+</html>

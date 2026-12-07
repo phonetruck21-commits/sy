@@ -12,6 +12,8 @@
   const fmt = (n) => `${Number(n).toLocaleString('he-IL')} ${CFG.currency}`;
   const inVR = () => { const s = $('a-scene'); return !!(s && s.is('vr-mode')); };
   const findProduct = (id) => window.PRODUCTS.find((p) => p.id === id);
+  // מחיר לגרסה שנבחרה (צבע/דגם/נפח) – מגיע מהשרת ב-js/prices.js; אחרת מחיר המוצר
+  const priceOf = (p, variant) => { const v = typeof variant === 'string' ? (p.variants || []).find((x) => x.id === variant) : variant; return v && v.price != null ? v.price : p.price; };
   const categoryName = (id) => (window.CATEGORIES.find((c) => c.id === id) || {}).name || '';
 
   /* צבעים וגופנים של ממשק התלת-ממד */
@@ -76,7 +78,7 @@
     lines() {
       return Object.entries(this.items).map(([key, qty]) => {
         const r = this.resolve(key);
-        return r && { key, qty, product: r.product, variant: r.variant, subtotal: r.product.price * qty };
+        return r && { key, qty, product: r.product, variant: r.variant, subtotal: priceOf(r.product, r.variant) * qty };
       }).filter(Boolean);
     },
     count() { return Object.values(this.items).reduce((a, b) => a + b, 0); },
@@ -913,12 +915,13 @@
     Panel.open(`product:${id}`, (L) => {
       L.text(categoryName(p.category), { size: 0.019, color: UI.muted, weight: 500, letterSpacing: 0.12, gap: 0.006 });
       L.text(p.name, { size: 0.046, family: SERIF, weight: 500, lineHeight: 1.2, gap: 0.01 });
-      const sale = p.oldPrice && p.oldPrice > p.price;
-      const pr = L.text(fmt(p.price), { size: 0.03, weight: 500, color: sale ? UI.sale : UI.ink, inline: true });
+      const now = priceOf(p, entry.variant);
+      const sale = p.oldPrice && p.oldPrice > now;
+      const pr = L.text(fmt(now), { size: 0.03, weight: 500, color: sale ? UI.sale : UI.ink, inline: true });
       if (sale) {
-        const pw = measure(fmt(p.price), { size: 0.03, weight: 500 }).width;
+        const pw = measure(fmt(now), { size: 0.03, weight: 500 }).width;
         L.text(fmt(p.oldPrice), { size: 0.022, color: UI.faint, strike: true, width: 0.2, x: L.inner / 2 - pw - 0.02 - 0.1, inline: true });
-        L.text(`חוסכים ${fmt(p.oldPrice - p.price)}`, { size: 0.02, color: UI.sale, width: 0.2, x: -L.inner / 2 + 0.1, align: 'left', inline: true });
+        L.text(`חוסכים ${fmt(p.oldPrice - now)}`, { size: 0.02, color: UI.sale, width: 0.2, x: -L.inner / 2 + 0.1, align: 'left', inline: true });
       }
       L.y -= pr.h + 0.014;
       L.divider(0.024);
@@ -941,7 +944,7 @@
 
       L.divider(0.024);
       L.stepper(pick.qty, (q) => { pick.qty = Math.max(1, Math.min(9, q)); openProduct(id, true); }, { label: 'כמות' });
-      L.button(`הוספה לסל  ·  ${fmt(p.price * pick.qty)}`, () => addToCart(entry));
+      L.button(`הוספה לסל  ·  ${fmt(now * pick.qty)}`, () => addToCart(entry));
       if (Cart.count()) L.button(`לסל הקניות (${Cart.count()})`, () => openCart(), { primary: false });
     }, {
       width: 0.6,
@@ -1464,9 +1467,10 @@
       el.append(h('p', 'eyebrow', categoryName(p.category)));
       const title = h('h2', '', p.name); title.id = 'sheet-name'; el.append(title);
       const price = h('p', 'sheet-price');
-      const sale = p.oldPrice && p.oldPrice > p.price;
-      price.append(h('span', sale ? 'now sale' : 'now', fmt(p.price)));
-      if (sale) { price.append(h('s', 'was', fmt(p.oldPrice))); price.append(h('span', 'save', `חוסכים ${fmt(p.oldPrice - p.price)}`)); }
+      const now = priceOf(p, entry.variant);
+      const sale = p.oldPrice && p.oldPrice > now;
+      price.append(h('span', sale ? 'now sale' : 'now', fmt(now)));
+      if (sale) { price.append(h('s', 'was', fmt(p.oldPrice))); price.append(h('span', 'save', `חוסכים ${fmt(p.oldPrice - now)}`)); }
       el.append(price);
       el.append(h('p', 'sheet-desc', p.description));
 
@@ -1496,7 +1500,7 @@
       plus.addEventListener('click', () => { pick.qty = Math.min(9, pick.qty + 1); this.open(id); });
       minus.addEventListener('click', () => { pick.qty = Math.max(1, pick.qty - 1); this.open(id); });
       step.append(plus, out, minus);
-      const add = h('button', 'btn-buy', `הוספה לסל · ${fmt(p.price * pick.qty)}`); add.type = 'button';
+      const add = h('button', 'btn-buy', `הוספה לסל · ${fmt(now * pick.qty)}`); add.type = 'button';
       add.addEventListener('click', () => addToCart(entry));
       buy.append(step, add);
       el.append(buy);
@@ -1767,5 +1771,5 @@
     },
   });
 
-  window.VRStore = { Shelf, Cart, Panel, Checkout, Products, openProduct, openCart, confirmOrder, Inspect, addToCart, Nav, Sheet, CartDrawer, Catalog, Layout, toast, fmt, UI, FONT, entity, inVR, Delivery };
+  window.VRStore = { priceOf, Shelf, Cart, Panel, Checkout, Products, openProduct, openCart, confirmOrder, Inspect, addToCart, Nav, Sheet, CartDrawer, Catalog, Layout, toast, fmt, UI, FONT, entity, inVR, Delivery };
 })();
