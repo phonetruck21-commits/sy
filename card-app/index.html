@@ -104,7 +104,7 @@ details ul{margin:8px 0 0;padding-inline-start:20px}
 .bar{flex-wrap:wrap}@media(max-width:600px){.langs{width:100%;margin:0}.langs button{flex:1}}
 .restore{margin-top:22px;border:2px solid var(--yel);border-radius:14px;padding:4px 14px 10px}.restore h2{margin-top:10px}
 #fCats button[aria-pressed=true]{background:var(--blue);color:#fff;border-style:solid}.fst{font-size:12px;padding:1px 8px;border-radius:99px;background:var(--soft);white-space:nowrap}#fList li{align-items:flex-start}#fList small{display:block}
-.gl{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px}.gl b{display:block;font-size:16px}.gl p{margin:4px 0 0;color:var(--ink)}.gl .w{color:var(--mute);font-size:14px}.gl .w b{display:inline;color:var(--blue);font-size:14px}.mc{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}.mc b{display:block;font-size:14px;color:var(--mute);font-weight:500;margin-bottom:6px}.mc .cmd{display:flex;gap:8px;align-items:center}.mc code{flex:1;direction:ltr;text-align:left;background:var(--soft);padding:8px 10px;border-radius:8px;font-size:14px;overflow-x:auto;white-space:nowrap}.mc button{flex:none;min-height:40px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;cursor:pointer}
+.gl{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px}.gl b{display:block;font-size:16px}.gl p{margin:4px 0 0;color:var(--ink)}.gl .w{color:var(--mute);font-size:14px}.gl .w b{display:inline;color:var(--blue);font-size:14px}.mc{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}.mc b{display:block;font-size:14px;color:var(--mute);font-weight:500;margin-bottom:6px}.mc .cmd{display:flex;gap:8px;align-items:center}.mc code{flex:1;direction:ltr;text-align:left;background:var(--soft);padding:8px 10px;border-radius:8px;font-size:14px;overflow-x:auto;white-space:nowrap}.mc button{flex:none;min-height:40px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;cursor:pointer}.dg{border:1px solid var(--line);border-radius:12px;margin-bottom:8px;overflow:hidden}.dg>summary{list-style:none;cursor:pointer;padding:13px 14px;font-weight:600;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:8px}.dg>summary::-webkit-details-marker{display:none}.dg>summary::after{content:"+";color:var(--mute);font-weight:400;font-size:20px}.dg[open]>summary::after{content:"\2212"}.dg[open]>summary{border-bottom:1px solid var(--line)}.dg ol{margin:0;padding:12px 14px;padding-inline-start:30px;line-height:1.55}.dg li{margin-bottom:7px}
 .chk{display:flex;gap:10px;align-items:center;color:var(--ink);font-size:16px;min-height:44px}.chk input{width:22px;min-height:22px;margin:0}
 </style>
 </head>
@@ -198,6 +198,10 @@ details ul{margin:8px 0 0;padding-inline-start:20px}
   <div class="acts"><button class="btn pri" id="fSend" data-t="fSend"></button><span class="status" id="fMsg"></span></div>
   <h2 data-t="fList"></h2><ul class="jobs" id="fList"></ul><p class="empty" id="fNone" data-t="fNone"></p>
 </section>
+<section class="pane" id="v-diag" hidden>
+  <h2 data-t="dH"></h2><p class="lead" data-t="dLead"></p>
+  <div id="diagList"></div>
+</section>
 <section class="pane" id="v-monitor" hidden>
   <h2 data-t="monH"></h2><p class="lead" data-t="monLead"></p>
   <h2 data-t="monGearH" style="font-size:17px"></h2><ul id="monGear" style="padding-inline-start:20px;line-height:1.6"></ul>
@@ -276,10 +280,11 @@ function renderPrompt(){const T=L();
   const parts=IDS.filter(id=>on.has(id));
   $('#prompt').textContent=[T.head+(S.teach!==false?'\n\n'+T.teachLine:''),...parts.map((id,i)=>`${T.step} ${i+1}: `+T.M[id][2].replace('{biz}',S.biz).replace('{tech}',S.tech).replace('{phone}',S.phone)),T.tail].join('\n\n');
   $('#msg').textContent=parts.length?T.nSel(parts.length):T.selOne;ls('pt-modes',[...on])}
-function show(v){view=v;const T=L(),names=['prompt','jobs','edit','card','monitor','faults','learn','set'];
-  $('#tabs').innerHTML=names.map((k,i)=>`<button role="tab" data-v="${k}" aria-selected="${k===v}"${(k==='edit'||k==='card')&&!cur?' disabled':''}>${k==='faults'?T.tabF:k==='learn'?T.tabL:k==='monitor'?T.tabMon:k==='set'?T.tabs[4]:T.tabs[i]}</button>`).join('');
+function show(v){view=v;const T=L(),names=['prompt','diag','jobs','edit','card','monitor','faults','learn','set'];
+  const LBL={prompt:T.tabs[0],jobs:T.tabs[1],edit:T.tabs[2],card:T.tabs[3],set:T.tabs[4],diag:T.tabD,monitor:T.tabMon,faults:T.tabF,learn:T.tabL};
+  $('#tabs').innerHTML=names.map(k=>`<button role="tab" data-v="${k}" aria-selected="${k===v}"${(k==='edit'||k==='card')&&!cur?' disabled':''}>${LBL[k]}</button>`).join('');
   for(const k of names)$('#v-'+k).hidden=k!==v;
-  if(v==='faults')renderFaults();if(v==='learn')renderLearn();if(v==='monitor')renderMon();if(v==='card')$('#card').innerHTML=card(cur,logoData);if(v==='jobs')renderList();if(v==='edit')rows()}
+  if(v==='faults')renderFaults();if(v==='learn')renderLearn();if(v==='monitor')renderMon();if(v==='diag')renderDiag();if(v==='card')$('#card').innerHTML=card(cur,logoData);if(v==='jobs')renderList();if(v==='edit')rows()}
 const cname=j=>[j.cFirst,j.cLast].filter(Boolean).join(' ');
 function renderList(){const T=L(),q=($('#q').value||'').trim().toLowerCase(),dq=q.replace(/\D/g,'');
   const s=[...jobs].sort((a,b)=>(b.updated||0)-(a.updated||0)).filter(j=>!q||[cname(j),j.cId,j.place,j.isp].join(' ').toLowerCase().includes(q)||(dq&&String(j.cPhone||'').replace(/\D/g,'').includes(dq)));
@@ -358,6 +363,7 @@ function renderLearn(){const T=L(),g=(window.GLOSS&&(GLOSS[S.lang]||GLOSS.he))||
   const items=g.filter(x=>!q||(x[0]+x[1]+x[2]).toLowerCase().includes(q));
   $('#glList').innerHTML=items.map(x=>`<div class="gl"><b>${esc(x[0])}</b><p>${esc(x[1])}</p><p class="w"><b>${T.glWhen}:</b> ${esc(x[2])}</p></div>`).join('')}
 $('#glQ').addEventListener('input',renderLearn);
+function renderDiag(){const T=L();$('#diagList').innerHTML=T.diag.map(c=>`<details class="dg"><summary>${esc(c[0])}</summary><ol>${c[1].map(x=>`<li>${esc(x)}</li>`).join('')}</ol></details>`).join('')}
 function renderMon(){const T=L();$('#monGear').innerHTML=T.monGear.map(x=>`<li>${esc(x)}</li>`).join('');
   $('#monCmds').innerHTML=T.mon.map((m,i)=>`<div class="mc"><b>${esc(m[0])}</b><div class="cmd"><code>${esc(m[1])}</code><button data-mc="${i}">${T.mcopy}</button></div></div>`).join('')}
 $('#monCmds').addEventListener('click',async e=>{const i=e.target.dataset.mc;if(i===undefined)return;const T=L();
