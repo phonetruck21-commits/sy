@@ -1706,19 +1706,43 @@
     const Amb = window.StoreFX.Ambience;
     Amb.onChange((on) => { const b = $('#hud-sound'); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'השתקת צלילי הרקע' : 'הפעלת צלילי הרקע'); b.textContent = on ? '🔊' : '🔇'; });
     $('#hud-sound').addEventListener('click', () => Amb.toggle());
-    const enter = (vr) => {
+    const enter = (vr, then) => {
       Sound.unlock();
       Amb.start();
       $('#intro').hidden = true;
       document.body.classList.add('in-store');
       if (vr) { scene.enterVR(); return; }
+      if (then === 'ask') { setTimeout(() => $('#zones-seller').click(), 400); return; }
       // מגיעים לרחבת הקניון: בתחילת רחוב הבסטות, עם המשאית בסוף הרחוב
-      setTimeout(() => Nav.go('outside', { walk: true, speed: 2.2 }), 350);
+      setTimeout(() => Nav.go('outside', { walk: true, speed: 2.2 }).then(() => Guide.show()), 350);
+    };
+    /* הסבר קצר בכניסה הראשונה: מה עושים כאן */
+    const Guide = {
+      show() {
+        try { if (localStorage.getItem('sy-guide-seen')) return; } catch (e) { /* */ }
+        if (inVR() || $('#guide')) return;
+        const touch = matchMedia('(pointer: coarse)').matches;
+        const g = h('div', 'guide'); g.id = 'guide'; g.setAttribute('role', 'dialog'); g.setAttribute('aria-labelledby', 'guide-t');
+        const t = h('h2', '', 'איך מסתובבים כאן?'); t.id = 'guide-t';
+        const ul = h('ul');
+        [['👆', touch ? 'גוררים את המסך כדי להסתכל מסביב' : 'גוררים עם העכבר כדי להסתכל מסביב'],
+          ['🕹️', touch ? 'הג׳ויסטיק בצד – כדי ללכת' : 'החיצים או W A S D – כדי ללכת'],
+          ['🛍️', 'לוחצים על מוצר או על בסטה – רואים פרטים וקונים'],
+          ['🧭', 'הכפתורים למטה לוקחים אתכם ישר לכל מקום']].forEach(([i, x]) => { const li = h('li'); li.append(h('span', 'gi', i), h('span', '', x)); ul.append(li); });
+        const ok = h('button', 'btn-primary', 'יאללה, הבנתי'); ok.type = 'button';
+        const close = () => { g.remove(); try { localStorage.setItem('sy-guide-seen', '1'); } catch (e) { /* */ } };
+        ok.addEventListener('click', close);
+        g.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+        g.append(t, ul, ok);
+        document.body.append(g);
+        ok.focus();
+      },
     };
     // טופס הפרופיל במסך הכניסה: שם, דמות וחיית מחמד
     const S = window.StoreSocial;
     $('#profile').addEventListener('submit', (e) => { e.preventDefault(); if (S.readProfile(true)) { S.start(); enter(false); } });
     $('#intro-vr').addEventListener('click', () => { if (S.readProfile(true)) { S.start(); enter(true); } });
+    $('#intro-ask').addEventListener('click', () => { if (S.readProfile(true)) { S.start(); enter(false, 'ask'); } });
     if (navigator.xr && navigator.xr.isSessionSupported) {
       navigator.xr.isSessionSupported('immersive-vr').then((ok) => { $('#intro-vr').hidden = !ok; $('#hud-vr').hidden = !ok; }).catch(() => {});
     }

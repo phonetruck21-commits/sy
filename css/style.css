@@ -1057,3 +1057,45 @@ body.explore #joystick { display: block !important; bottom: calc(40px + env(safe
 #lift-fade b { font-size: clamp(26px, 5vw, 40px); font-weight: 900; }
 #lift-fade small { font-size: 17px; color: #c9d2e3; }
 body.a11y-still #lift-fade { transition: none; }
+
+/* ===== מסך כניסה מזמין: בהיר, ברור, שלוש בחירות פשוטות ===== */
+#intro {
+  background: linear-gradient(180deg, rgba(255, 250, 240, .55) 0%, rgba(255, 248, 236, .82) 45%, #fff8ec 78%), url("../assets/sky/plaza-4k.webp") 30% 38% / cover no-repeat;
+  color: #1d1c1a;
+}
+#intro .intro-inner { max-width: 560px; padding-block: 28px 24px; }
+#intro .intro-logo { margin: 0 0 12px; }
+#intro .intro-logo img { width: 84px; height: 84px; border-radius: 22px; filter: none; box-shadow: 0 10px 30px rgba(0, 0, 0, .18); }
+#intro h1.intro-hello { margin: 0; text-align: center; font-size: clamp(28px, 7vw, 42px); font-weight: 900; line-height: 1.2; color: #14213d; font-style: normal; letter-spacing: 0; direction: rtl; }
+#intro .intro-lede { margin: 10px auto 22px; text-align: center; font-size: 18px; line-height: 1.6; color: #3a3d46; max-width: 34ch; }
+.intro-choices { display: grid; gap: 12px; }
+.choice { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 76px; padding: 14px 16px; border-radius: 18px; border: 1px solid #e6dccb; background: #ffffff; color: #1d1c1a; font: inherit; text-align: start; cursor: pointer; box-shadow: 0 6px 20px rgba(60, 40, 10, .08); transition: transform .15s ease, box-shadow .15s ease; }
+.choice:hover { transform: translateY(-1px); box-shadow: 0 10px 26px rgba(60, 40, 10, .14); }
+.choice:focus-visible { outline: 3px solid #1e6bff; outline-offset: 3px; }
+.choice-ic { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 14px; background: #fff3cf; font-size: 28px; }
+.choice-t { display: grid; gap: 2px; }
+.choice-t b { font-size: 19px; font-weight: 800; }
+.choice-t small { font-size: 15px; color: #5b5f69; }
+.choice-main { background: #ffd21f; border-color: #f0c000; }
+.choice-main .choice-ic { background: rgba(255, 255, 255, .6); }
+.choice-main .choice-t small { color: #3d3420; }
+#intro .pf-more { margin-top: 16px; border-radius: 14px; background: rgba(255, 255, 255, .7); border: 1px solid #eadfcc; }
+#intro .pf-more > summary { cursor: pointer; padding: 14px 16px; font-size: 15px; color: #3a3d46; }
+#intro .pf-more[open] { padding: 0 14px 14px; }
+#intro .pf-more[open] > summary { padding-inline: 2px; }
+#intro .pf-more legend, #intro .pf-more label, #intro .pf-hint { color: #3a3d46; }
+#intro .pf-more input[type="text"] { background: #fff; color: #1d1c1a; border-color: #d9cdb8; }
+#intro .intro-contact { margin-top: 16px; color: #5b5f69; }
+#intro .intro-load { margin-top: 14px; }
+#intro .intro-track { background: #e8dfcf; }
+#intro #intro-bar { background: #1e6bff; }
+#intro #intro-progress { color: #5b5f69; text-align: center; }
+#intro .intro-actions { display: none; }
+
+/* הסבר קצר בכניסה הראשונה */
+.guide { position: fixed; inset-inline: 16px; bottom: max(110px, 14vh); margin-inline: auto; max-width: 420px; z-index: 40; padding: 18px 18px 16px; border-radius: 20px; background: #fffdf8; color: #1d1c1a; box-shadow: 0 18px 50px rgba(0, 0, 0, .35); }
+.guide h2 { margin: 0 0 10px; font-size: 20px; }
+.guide ul { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 10px; }
+.guide li { display: flex; align-items: center; gap: 12px; font-size: 16px; line-height: 1.4; }
+.guide .gi { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: #fff3cf; font-size: 20px; }
+.guide .btn-primary { width: 100%; min-height: 50px; border: 0; border-radius: 12px; background: #ffd21f; color: #14213d; font: inherit; font-weight: 800; font-size: 17px; cursor: pointer; }

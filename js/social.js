@@ -110,7 +110,8 @@
           return v.set(eye.x + fwd.x * 1.5 - fwd.z * 0.85, y, eye.z + fwd.z * 1.5 + fwd.x * 0.85);
         }, { offset: 0.15 });
       }
-      this.view = V().inVR() ? 'first' : 'third';
+      // מתחילים במבט מהעיניים – רואים את הקניון ולא את הגב של הדמות; 'לראות את עצמי' בכפתור
+      this.view = 'first';
       this.viewNow = this.view;
       this.boom = 0;
       this.setupUI();

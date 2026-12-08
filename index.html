@@ -68,48 +68,44 @@
   <!-- מסך פתיחה -->
   <section id="intro" aria-labelledby="intro-title">
     <div class="intro-inner">
-      <div class="intro-logo" data-logo="300" data-kind="badge"></div>
-      <p class="intro-eyebrow">מעבדה ניידת וירטואלית</p>
-      <h1 id="intro-title" class="brand-name"><span class="y">S.Y</span> PHONE <span class="y">TRUCK</span></h1>
-      <p class="intro-tagline brand-tagline">פתרונות טכנולוגיים חכמים</p>
-      <p class="intro-contact"><a href="tel:0525466304">052-546-6304</a> · <a href="https://phonetruck.co.il" target="_blank" rel="noopener">phonetruck.co.il</a></p>
-      <p class="intro-lede">טלפונים ואביזרים במשאית שלנו ברחבה – מסתובבים, מנסים, שואלים את המוכרת וקונים עם משלוח עד הבית.</p>
+      <div class="intro-logo" data-logo="96" data-kind="mark"></div>
+      <h1 id="intro-title" class="intro-hello">ברוכים הבאים לקניון של <span dir="ltr">S.Y</span></h1>
+      <p class="intro-lede">טלפונים, אביזרים ובסטות של עסקים – קונים מהבית, עם משלוח עד הדלת.</p>
 
-      <div class="creator">
       <form id="profile" class="profile" novalidate>
-        <fieldset class="pf-row">
-          <legend>בחרו את הדמות שלכם</legend>
-          <div class="avatar-grid" id="pf-avatars" role="radiogroup"></div>
-          <p class="pf-hint" id="pf-kid-note" hidden>במצב ילדים: שולחים לכולם רק משפטים מוכנים ואמוג׳י, ורואים הודעות חופשיות רק מהמשפחה והחברים בקבוצה.</p>
-        </fieldset>
-        <div class="pf-row">
-          <label for="pf-name">איך לקרוא לך?</label>
-          <input id="pf-name" name="name" type="text" maxlength="16" autocomplete="nickname" placeholder="כינוי (לא חובה)">
-          <p class="pf-hint">יופיע מעל הדמות שלך. אפשר להשאיר ריק.</p>
+        <div class="intro-choices" role="group" aria-label="מה תרצו לעשות?">
+          <button id="intro-easy" class="choice" type="button"><span class="choice-ic" aria-hidden="true">🛍️</span><span class="choice-t"><b>לקנות עכשיו</b><small>כל המוצרים ברשימה פשוטה</small></span></button>
+          <button id="intro-enter" class="choice choice-main" type="submit"><span class="choice-ic" aria-hidden="true">🚶</span><span class="choice-t"><b>לטייל בקניון</b><small>להסתובב בין הבסטות ובמשאית</small></span></button>
+          <button id="intro-ask" class="choice" type="button"><span class="choice-ic" aria-hidden="true">💬</span><span class="choice-t"><b>לשאול את המוכרת</b><small>עוזרת לבחור את המוצר המתאים</small></span></button>
+          <button id="intro-vr" class="choice" type="button" hidden><span class="choice-ic" aria-hidden="true">🥽</span><span class="choice-t"><b>כניסה עם משקף VR</b><small>Quest ומשקפים דומים</small></span></button>
         </div>
-        <fieldset class="pf-row">
-          <legend>חיית מחמד שתבוא איתך</legend>
-          <div class="pf-choices">
-            <label class="chip"><input type="radio" name="pet" value="beagle" checked><span>ביגל</span></label>
-            <label class="chip"><input type="radio" name="pet" value="shepherd"><span>רועה גרמני</span></label>
-            <label class="chip"><input type="radio" name="pet" value="none"><span>בלי</span></label>
+        <details class="pf-more">
+          <summary>התאמה אישית (לא חובה): דמות, כינוי וחיית מחמד</summary>
+          <fieldset class="pf-row">
+            <legend>הדמות שלכם בקניון</legend>
+            <div class="avatar-grid" id="pf-avatars" role="radiogroup"></div>
+            <p class="pf-hint" id="pf-kid-note" hidden>במצב ילדים: שולחים לכולם רק משפטים מוכנים ואמוג׳י, ורואים הודעות חופשיות רק מהמשפחה והחברים בקבוצה.</p>
+          </fieldset>
+          <div class="pf-row">
+            <label for="pf-name">איך לקרוא לך?</label>
+            <input id="pf-name" name="name" type="text" maxlength="16" autocomplete="nickname" placeholder="כינוי (לא חובה)">
+            <p class="pf-hint">יופיע מעל הדמות שלך. אפשר להשאיר ריק.</p>
           </div>
-        </fieldset>
-        <div class="intro-actions">
-          <button id="intro-vr" class="btn" type="button" hidden>כניסה עם משקף VR</button>
-          <button id="intro-enter" class="btn btn-primary" type="submit">כניסה לחנות ←</button>
-          <button id="intro-easy" class="btn" type="button">♿ קנייה נגישה (בלי תלת-ממד)</button>
-        </div>
+          <fieldset class="pf-row">
+            <legend>חיית מחמד שתבוא איתך</legend>
+            <div class="pf-choices">
+              <label class="chip"><input type="radio" name="pet" value="none" checked><span>בלי</span></label>
+              <label class="chip"><input type="radio" name="pet" value="beagle"><span>ביגל</span></label>
+              <label class="chip"><input type="radio" name="pet" value="shepherd"><span>רועה גרמני</span></label>
+            </div>
+          </fieldset>
+        </details>
       </form>
-      </div>
+      <p class="intro-contact"><a href="tel:0525466304">052-546-6304</a> · <a href="https://phonetruck.co.il" target="_blank" rel="noopener">phonetruck.co.il</a></p>
       <div class="intro-load" aria-live="polite">
         <div class="intro-track"><div id="intro-bar"></div></div>
         <p id="intro-progress">טוען את המוצרים…</p>
       </div>
-      <dl class="intro-controls">
-        <div><dt>במשקף</dt><dd>כוונו על העיגולים הכחולים ברצפה כדי לעבור אזור. ההדק בוחר, Grip מרים מוצר ביד.</dd></div>
-        <div><dt>במחשב ובנייד</dt><dd>עוברים בין האזורים בסרגל למטה. הצ׳אט ורשימת המבקרים נמצאים בצד. לחיצה על מוצר מקרבת אותו, וגרירה מסובבת אותו.</dd></div>
-      </dl>
     </div>
   </section>
 
