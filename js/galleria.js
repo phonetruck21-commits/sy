@@ -562,7 +562,10 @@
       rig.setAttribute('position', `${ENTRY.x} 0 ${ENTRY.z}`);
       rig.setAttribute('thumbstick-move', { minX: -G.X + 0.6, maxX: G.X - 0.6, minZ: -66, maxZ: G.Z1 - 0.6 });
       const go = () => {
-        build(this.el);
+        // &blockout=1: נפחי ה-Blockout מבלנדר (blender/sy_galleria_blockout.py) במקום הגימור – לבדיקת התמצאות
+        if (/[?&]blockout=1\b/.test(location.search) && THREE.GLTFLoader) {
+          new THREE.GLTFLoader().load('assets/models/mall/galleria_blockout.glb', (gl) => { gl.scene.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); this.el.object3D.add(gl.scene); });
+        } else build(this.el);
         this.dust = lighting(sceneEl, this.el);
         sceneEl.addEventListener('enter-vr', () => { if (this.dust) this.dust.visible = false; });
         sceneEl.addEventListener('exit-vr', () => { if (this.dust) this.dust.visible = true; });

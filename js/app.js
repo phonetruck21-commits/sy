@@ -1583,7 +1583,8 @@
       const ul = h('ul', 'cart-lines');
       lines.forEach((l) => {
         const li = h('li');
-        li.append(thumbImg(Products[l.product.id] || { thumb: l.product.image || l.product.thumb }, 'thumb'));
+        if (!Products[l.product.id] && !l.product.image && l.product.emoji) li.append(h('span', 'thumb thumb-emoji', l.product.emoji)); // מוצר בסטה בלי תמונה
+        else li.append(thumbImg(Products[l.product.id] || { thumb: l.product.image || l.product.thumb }, 'thumb'));
         const info = h('div', 'info');
         info.append(h('p', 'name', l.product.name));
         if (l.variant) info.append(h('p', 'sub', l.variant.label));

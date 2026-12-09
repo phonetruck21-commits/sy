@@ -1127,3 +1127,6 @@ body.a11y-still #lift-fade { transition: none; }
 .sc-back { display: block; width: 100%; min-height: 44px; border: 1px solid var(--line, #e5e3de); border-radius: 12px; background: #fff; font: inherit; font-size: 15px; cursor: pointer; color: var(--ink, #10141d); }
 .co-demo-note { margin: 0 0 10px; padding: 10px 12px; border-radius: 10px; background: #fff6cc; color: #5a4a00; font-size: 14px; line-height: 1.5; }
 .co-demo-pay { width: 100%; }
+
+.thumb-emoji { display: grid; place-items: center; font-size: 34px; background: #f3f2ee; }
+@media (max-width: 600px) { #near-chip { top: calc(118px + env(safe-area-inset-top)); } }
