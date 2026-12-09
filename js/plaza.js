@@ -403,7 +403,8 @@
       if (window.StoreCity) { window.StoreCity.build(g, this.el.sceneEl); OBST.push(...window.StoreCity.obstacles); }
       // ברחבה המצולמת: בלי אביזרי צעצוע (גינת כלבים, מגלשה, בלונים, בועות) – רק אנשים וכלבים אמיתיים
       if (!window.StoreCity || window.StoreCity.mode !== 'photo') { dogPark(g); kidsZone(g); meetingSpot(g); birds(g); bubbles(g); }
-      strollers(g); locals(g); mallShoppers(g);
+      // בקניון המקורה הקהל מגיע מ-js/crowd.js
+      if (!(window.StoreWorld && window.StoreWorld.galleria)) { strollers(g); locals(g); mallShoppers(g); }
       this.el.setObject3D('mesh', g);
       this.t = 0;
     },

@@ -500,6 +500,7 @@
     redrawers: [],
     obstacles: OBST,
     build(g, sceneEl) {
+      if (window.StoreWorld && window.StoreWorld.galleria) return; // הקניון המקורה בונה שמיים ותאורה משלו (js/galleria.js)
       if (City.mode === 'photo') { photoPlaza(g, sceneEl); return; }
       ground(g); neighborhood(g); streetLife(g);
       sky(sceneEl);

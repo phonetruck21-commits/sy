@@ -89,8 +89,8 @@
         L.button('+', () => this.product(id, Math.min(99, qty + 1)), { primary: false, h: 0.06, w, x: L.inner / 2 - w / 2, inline: true });
         L.text(`כמות ${qty}`, { size: 0.026, weight: 500, width: 0.2, x: L.inner / 2 - w - 0.13, inline: true, align: 'center' });
         L.button('−', () => this.product(id, Math.max(1, qty - 1)), { primary: false, h: 0.06, w, x: L.inner / 2 - w - 0.26 - w / 2 });
-        if (p.demo) L.text('זוהי חנות לדוגמה – המוצרים לא למכירה', { size: 0.022, color: UI.sale, gap: 0.01 });
-        else L.button(`הוספה לסל · ${fmt(p.price * qty)}`, () => { Cart.add(p, null, qty); V().toast(`נוסף לסל: ${p.name}`); this.product(id, 1); }, { h: 0.075 });
+        if (p.demo && !(window.StoreWorld && window.StoreWorld.galleria)) L.text('זוהי חנות לדוגמה – המוצרים לא למכירה', { size: 0.022, color: UI.sale, gap: 0.01 });
+        else L.button(`הוספה לסל${p.demo ? ' (הדגמה)' : ''} · ${fmt(p.price * qty)}`, () => { Cart.add(p, null, qty); V().toast(`נוסף לסל: ${p.name}`); this.product(id, 1); }, { h: 0.075 });
         if (Cart.count()) L.button(`לסל הקניות (${Cart.count()})`, () => V().openCart(), { primary: false, h: 0.06 });
         const more = (st.products || []).filter((x) => x.id !== id).slice(0, 4);
         if (more.length) {

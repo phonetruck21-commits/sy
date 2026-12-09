@@ -3,9 +3,11 @@
 (function () {
   const $ = (s) => document.querySelector(s);
   const HALL = { x: 0, z: -60, lx: 15, lz: 6, h: 5 };
-  const LIFT_UP = { x: 13.9, z: 8.1 };            // מעלית ברחבה, בסוף רחוב הבסטות
+  const GAL = window.StoreWorld && window.StoreWorld.galleria;
+  // מעלית ברחבה, בסוף רחוב הבסטות (בקניון המקורה: בקיר הימני, בין עמדות חנות הדגל לבסטות)
+  const LIFT_UP = GAL ? { x: 8.7, z: 8.4 } : { x: 13.9, z: 8.1 };
   const ARRIVE = {
-    0: { x: 12.4, z: 8.1, yaw: Math.PI / 2, pitch: 0.02 },     // יוצאים מהמעלית ומסתכלים לאורך הרחוב
+    0: { x: LIFT_UP.x - 1.5, z: LIFT_UP.z, yaw: Math.PI / 2, pitch: 0.02 }, // יוצאים מהמעלית ומסתכלים לאורך הרחוב
     1: { x: -12.3, z: -60, yaw: -Math.PI / 2, pitch: 0.0 },    // יוצאים לאולם ומסתכלים לאורכו
   };
   const floorOf = (z) => (z < -40 ? 1 : 0);

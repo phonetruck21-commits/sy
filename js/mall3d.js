@@ -18,7 +18,14 @@
   // קומה 1: אולם סגור ב-(0, 0, -60), שורה A פונה ל-+z ושורה B ל-‎-z
   const F1_X = { 1: -8, 2: -4.8, 3: -1.6, 4: 1.6, 5: 4.8, 6: 8 };
   const isF1 = (id) => id[0] === 'A' || id[0] === 'B';
+  // הקניון המקורה (?world=galleria): הבסטות בשתי שורות לאורך השדרה, פונות אל המעבר.
+  // F1–F3: עמדות הדגמה של חנות הדגל, מול המשאית
+  const GAL = !!(window.StoreWorld && window.StoreWorld.galleria);
+  const GZ = { 1: 12.2, 2: 15.6, 3: 19.0, 4: 22.4 };
+  const GF = { F1: { x: -7, z: 4.8 }, F2: { x: 7, z: 4.8 }, F3: { x: -7, z: 8.2 } };
   const slotPose = (id) => {
+    if (GAL && id[0] === 'F') { const f = GF[id]; return { x: f.x, z: f.z, ry: f.x < 0 ? Math.PI / 2 : -Math.PI / 2, side: 1, flagship: true }; }
+    if (GAL && !isF1(id)) { const l = id[0] === 'L'; return { x: l ? -7 : 7, z: GZ[id[1]], ry: l ? Math.PI / 2 : -Math.PI / 2, side: 1 }; }
     if (isF1(id)) { const a = id[0] === 'A'; return { x: F1_X[id[1]], z: -60 + (a ? -3 : 3), ry: a ? 0 : Math.PI, side: a ? 1 : -1, floor: 1 }; }
     const near = id[0] === 'L';
     return { x: STALL_X[id[1]], z: ROW_Z[id[0]], ry: near ? 0 : Math.PI, side: near ? 1 : -1 };
@@ -41,6 +48,23 @@
     s.status = 'open';
     s.store = { ...d, demo: true, products: d.products.map(([id, name, price, description, emoji]) => ({ id: `m.${d.id}.${id}`, name, price, description, emoji })) };
   });
+
+  // עמדות ההדגמה של חנות הדגל (רק בקניון המקורה) – מסומנות "הדגמה" בכל מקום
+  const PODS_RAW = [
+    { id: 'demo-cell', slot: 'F1', name: 'סלולר ואביזרים', tagline: 'עמדת הדגמה · חנות הדגל S.Y', color: '#1e6bff', products: [['p1', 'מטען מהיר 25W', 79, 'מטען קיר USB-C עם טעינה מהירה.', '🔌'], ['p2', 'אוזניות אלחוטיות', 199, 'ביטול רעשים, עד 24 שעות עם הנרתיק.', '🎧'], ['p3', 'מגן מסך זכוכית', 49, 'זכוכית מחוסמת 9H, התקנה במקום.', '📱'], ['p4', 'מעמד לרכב', 69, 'תפס מגנטי לפתח המזגן.', '🚗']] },
+    { id: 'demo-pc', slot: 'F2', name: 'מחשבים וגיימינג', tagline: 'עמדת הדגמה · חנות הדגל S.Y', color: '#7b3fe4', products: [['p1', 'עכבר גיימינג', 149, 'חיישן 16K DPI ותאורה מתכווננת.', '🖱️'], ['p2', 'מקלדת מכנית', 299, 'מתגים שקטים, עברית/אנגלית.', '⌨️'], ['p3', 'בקר אלחוטי', 229, 'בלוטות׳, למחשב ולטלפון.', '🎮'], ['p4', 'אוזניות גיימינג', 249, 'מיקרופון נשלף, סראונד.', '🎧']] },
+    { id: 'demo-vr', slot: 'F3', name: 'אזור VR', tagline: 'עמדת הדגמה · חנות הדגל S.Y', color: '#00a6a6', products: [['p1', 'רצועת ראש נוחה', 129, 'מפזרת משקל, למשקפי Quest.', '🥽'], ['p2', 'ידיות לבקרים', 99, 'אחיזה בטוחה עם רצועות.', '🕹️'], ['p3', 'נרתיק נשיאה', 149, 'קשיח, עם מקום לבקרים ולכבל.', '🧳']] },
+  ];
+  // בקניון המקורה: בסטות פנויות ברחוב מתמלאות בחנויות לדוגמה (R4 נשאר פנוי – "להשכרה"). שוכר אמיתי תמיד קודם
+  const FILL = [
+    { id: 'demo-watch', slot: 'L1', name: 'שעונים ותכשיטים', tagline: 'מתנות קטנות שנשארות', color: '#b8860b', products: [['p1', 'שעון יד קלאסי', 349, 'רצועת עור, עמיד במים.', '⌚'], ['p2', 'צמיד כסף', 189, 'כסף 925, סגירה מגנטית.', '📿'], ['p3', 'עגילי זירקון', 129, 'צמד עגילים נוצצים.', '💎']] },
+    { id: 'demo-bakery', slot: 'L4', name: 'מאפיית הגלריה', tagline: 'אפוי הבוקר', color: '#c8692b', products: [['p1', 'קרואסון חמאה', 14, 'בצק עלים בחמאה אמיתית.', '🥐'], ['p2', 'עוגיות שוקולד', 39, 'קופסה של 12 עוגיות.', '🍪'], ['p3', 'מארז קאפקייקס', 59, '6 קאפקייקס בטעמים.', '🧁']] },
+    { id: 'demo-sport', slot: 'R1', name: 'ספורט ופנאי', tagline: 'לזוז בכיף', color: '#e63946', products: [['p1', 'כדורגל מקצועי', 99, 'מידה 5, תפרים ידניים.', '⚽'], ['p2', 'בקבוק ספורט', 59, 'נירוסטה, שומר קור 24 שעות.', '🥤'], ['p3', 'מזרן יוגה', 129, 'עובי 6 מ״מ, נגד החלקה.', '🧘']] },
+    { id: 'demo-books', slot: 'R3', name: 'ספרים ומשחקים', tagline: 'לערבים משפחתיים', color: '#3d5a80', products: [['p1', 'ספר מתכונים', 89, 'מטבח ביתי ב-100 מתכונים.', '📖'], ['p2', 'משחק קופסה', 149, 'לכל המשפחה, מגיל 8.', '🎲'], ['p3', 'פאזל 1000 חלקים', 79, 'נוף ים תיכוני.', '🧩']] },
+  ];
+  const asSlot = (d) => ({ id: d.slot, status: 'open', store: { ...d, demo: true, plan: 'kiosk', products: d.products.map(([id, name, price, description, emoji]) => ({ id: `m.${d.id}.${id}`, name, price, description, emoji })) } });
+  const FILLS = Object.fromEntries(FILL.map((d) => [d.slot, asSlot(d)]));
+  const PODS = PODS_RAW.map(asSlot);
 
   /* ---------- טקסטורות מצוירות ---------- */
   function canvasTex(w, hgt, draw) {
@@ -253,7 +277,7 @@
       const list = window.PRODUCTS;
       this.stores.forEach((st) => st.products.forEach((p) => {
         if (list.some((x) => x.id === p.id)) return;
-        list.push({ id: p.id, name: p.name, price: p.price, description: p.description || '', category: 'mall', display: 'none', image: p.image || null, emoji: p.emoji || null, store: st.name, storeId: st.id, demo: !!st.demo, mall: true });
+        list.push({ id: p.id, name: GAL && st.demo ? `${p.name} (הדגמה)` : p.name, price: p.price, description: p.description || '', category: 'mall', display: 'none', image: p.image || null, emoji: p.emoji || null, store: st.name, storeId: st.id, demo: !!st.demo, mall: true });
       }));
       const C = V() && V().Cart;
       if (C) C.listeners.forEach((fn) => fn());
@@ -282,8 +306,9 @@
       minus.addEventListener('click', () => { this.qty = Math.max(1, this.qty - 1); q.textContent = this.qty; add.textContent = addLabel(); });
       plus.addEventListener('click', () => { this.qty = Math.min(99, this.qty + 1); q.textContent = this.qty; add.textContent = addLabel(); });
       qtyBox.append(plus, q, minus);
-      const addLabel = () => (p.demo ? 'חנות לדוגמה – לא למכירה' : `הוספה לסל · ${fmt(p.price * this.qty)}`);
-      const add = h('button', 'ms-add', addLabel()); add.type = 'button'; add.disabled = p.demo;
+      const sell = !p.demo || GAL; // בקניון המקורה אפשר להוסיף גם מוצרי הדגמה (קנייה לדוגמה, בלי חיוב)
+      const addLabel = () => (!sell ? 'חנות לדוגמה – לא למכירה' : `הוספה לסל${p.demo ? ' (הדגמה)' : ''} · ${fmt(p.price * this.qty)}`);
+      const add = h('button', 'ms-add', addLabel()); add.type = 'button'; add.disabled = !sell;
       add.addEventListener('click', () => {
         V().Cart.add(p, null, this.qty);
         V().toast && V().toast(`נוסף לסל: ${p.name}`);
@@ -297,7 +322,7 @@
         b.addEventListener('click', () => this.open(x.id));
         more.append(b);
       });
-      el.append(close, pic, eyebrow, h('h2', null, p.name), h('p', 'ms-price', fmt(p.price)), h('p', 'ms-desc', p.description || ''), h('div', 'ms-row'), add);
+      el.append(close, pic, eyebrow, h('h2', null, p.name), h('p', 'ms-price', fmt(p.price)), h('p', 'ms-stock', p.demo ? '✓ זמין · מוצר הדגמה – הקנייה לדוגמה, ללא חיוב' : '✓ במלאי · משלוח עד הבית'), h('p', 'ms-desc', p.description || ''), h('div', 'ms-row'), add);
       el.querySelector('.ms-row').append(h('span', null, 'כמות'), qtyBox);
       if (more.children.length) el.append(h('p', 'ms-sub', `עוד מ${p.store}`), more);
       el.append(h('p', 'ms-note', 'משלוח עד הבית דרך קופת המתחם · תשלום מאובטח ב-PayPal'));
@@ -343,7 +368,7 @@
       (Mall.data ? Mall.data.slots : []).forEach((s) => {
         const b = h('button', 'dir-item'); b.type = 'button';
         const sw = h('i'); sw.style.background = s.store ? s.store.color : 'transparent'; if (!s.store) sw.className = 'free';
-        const floorName = isF1(s.id) ? 'קומה 1' : 'רחבה';
+        const floorName = isF1(s.id) ? 'קומה 1' : GAL ? (s.id[0] === 'F' ? 'חנות הדגל' : 'הגלריה') : 'רחבה';
         const txt = h('span'); txt.append(h('b', null, s.store ? s.store.name : 'מקום פנוי להשכרה'), h('small', null, `${floorName} · ${s.store ? (s.store.tagline || '') : 'פתחו כאן בסטה במנוי חודשי'}`));
         b.append(sw, txt);
         b.addEventListener('click', () => { this.close(); go(s.id); });
@@ -359,19 +384,21 @@
     const p = slotPose(slotId);
     const slot = Mall.data && Mall.data.slots.find((x) => x.id === slotId);
     setTimeout(() => {
-      if (!V().Shelf) return;
+      if (!V().Shelf || GAL) return; // בקניון המקורה: תווית הבסטה וקטלוג הבסטה במקום הפס
       if (slot && slot.store) V().Shelf.show(slot.store.name, slot.store.products.map((x) => Mall.product(x.id)).filter(Boolean));
       else V().Shelf.show('', []);
     }, 50);
     // עומדים במעבר מול הבסטה ומסתכלים עליה (מעבר בין קומות – במעלית)
-    const near = slotId[0] === 'L' || slotId[0] === 'A';
-    V().Nav.go({ x: p.x, z: near ? p.z + 2.0 : p.z - 2.0, yaw: near ? 0 : Math.PI, pitch: -0.12 });
+    // 2 מטר מול חזית הבסטה (החזית פונה ל-+z המקומי), במבט אליה
+    const dd = GAL ? 2.5 : 2.0;
+    V().Nav.go({ x: p.x + Math.sin(p.ry) * dd, z: p.z + Math.cos(p.ry) * dd, yaw: p.ry, pitch: GAL ? -0.06 : -0.12 });
   }
 
   AFRAME.registerComponent('mall', {
     tick(t, dt) { const s = Math.min(dt, 50) / 1000; vendors.forEach((v) => v.update(s, 0)); },
     init() {
       const build = (data) => {
+        if (GAL) data = { ...data, slots: [...PODS, ...data.slots.filter((x) => x.id[0] !== 'F').map((x) => (x.status !== 'open' && FILLS[x.id] ? FILLS[x.id] : x))] };
         Mall.register(data);
         data.slots.forEach((s) => buildSlot(this.el, s, data.plans));
       };
@@ -385,5 +412,5 @@
     },
   });
 
-  window.StoreMall = { Mall, Sheet, Directory, Rent, go, slotPose, isF1 };
+  window.StoreMall = { Mall, Sheet, Directory, Rent, go, slotPose, isF1, GAL };
 })();
