@@ -5,9 +5,10 @@
   const HALL = { x: 0, z: -60, lx: 15, lz: 6, h: 5 };
   const GAL = window.StoreWorld && window.StoreWorld.galleria;
   // מעלית ברחבה, בסוף רחוב הבסטות (בקניון המקורה: בקיר הימני, בין עמדות חנות הדגל לבסטות)
-  const LIFT_UP = GAL ? { x: 8.7, z: 8.4 } : { x: 13.9, z: 8.1 };
+  // בקניון המקורה אין מעלית: מדרגות נעות בצד ימין של הכניסה עולות לקומה 1 (js/galleria.js)
+  const LIFT_UP = GAL ? { x: 7.1, z: 33.0 } : { x: 13.9, z: 8.1 };
   const ARRIVE = {
-    0: { x: LIFT_UP.x - 1.5, z: LIFT_UP.z, yaw: Math.PI / 2, pitch: 0.02 }, // יוצאים מהמעלית ומסתכלים לאורך הרחוב
+    0: GAL ? { x: 5.4, z: 31.6, yaw: 0.25, pitch: 0.02 } : { x: LIFT_UP.x - 1.5, z: LIFT_UP.z, yaw: Math.PI / 2, pitch: 0.02 }, // יוצאים ומסתכלים לאורך הרחוב
     1: { x: -12.3, z: -60, yaw: -Math.PI / 2, pitch: 0.0 },    // יוצאים לאולם ומסתכלים לאורכו
   };
   const floorOf = (z) => (z < -40 ? 1 : 0);
@@ -181,6 +182,8 @@
     el.querySelector('b').textContent = to ? 'קומה 1' : 'קומת קרקע · רחבת הבסטות';
     el.querySelector('small').textContent = to ? 'אולם הבסטות · 12 דוכנים' : 'רחוב הבסטות ומשאית S.Y';
     const still = document.body.classList.contains('a11y-still');
+    // בקניון המקורה: קודם עולים במדרגות הנעות (רואים את הקומה מתקרבת), ואז מעבר רך לאולם
+    if (GAL && to === 1 && window.StoreGalleria && !still) await window.StoreGalleria.escalate();
     el.classList.add('on');
     await wait(still ? 150 : 520);
     jump(ARRIVE[to]);
@@ -195,7 +198,7 @@
     cam.object3D.position.x = 0; cam.object3D.position.z = 0;
     const lc = cam.components['look-controls'];
     if (lc) { lc.yawObject.rotation.y = v.yaw; lc.pitchObject.rotation.x = v.pitch; }
-    const w = $('#rig').components.walker; if (w) w.last = null;
+    const w = $('#rig').components.walker; if (w) { w.last = null; w.rideY = null; w.flying = false; }
   }
   function camFloor() { const p = new THREE.Vector3(); $('#camera').object3D.getWorldPosition(p); return floorOf(p.z); }
 
@@ -213,7 +216,7 @@
       if (riding) return Promise.resolve();
       riding = true;
       // קודם הולכים אל המעלית, אחר כך "נוסעים", ובקומה השנייה ממשיכים ליעד
-      const toLift = from === 0 ? { x: LIFT_UP.x - 1.3, z: LIFT_UP.z, yaw: -Math.PI / 2, pitch: 0 } : { x: HALL.x - HALL.lx + 1.4, z: HALL.z, yaw: Math.PI / 2, pitch: 0 };
+      const toLift = from === 0 ? (GAL ? { x: LIFT_UP.x, z: LIFT_UP.z, yaw: 0, pitch: 0.05 } : { x: LIFT_UP.x - 1.3, z: LIFT_UP.z, yaw: -Math.PI / 2, pitch: 0 }) : { x: HALL.x - HALL.lx + 1.4, z: HALL.z, yaw: Math.PI / 2, pitch: 0 };
       return orig(toLift, { speed: 3.2 })
         .then(() => ride(to))
         .then(() => { riding = false; return orig(id, opts); })
@@ -233,7 +236,7 @@
         const obst = (window.StorePlaza && window.StorePlaza.obstacles) || [];
         return !obst.some(([ox, oz, r]) => oz < -40 && Math.hypot(x - ox, z - oz) < r - 0.15);
       }
-      if (Math.hypot(x - (LIFT_UP.x + 0.4), z - LIFT_UP.z) < 1.0) return false;
+      if (!GAL && Math.hypot(x - (LIFT_UP.x + 0.4), z - LIFT_UP.z) < 1.0) return false;
       return orig(x, z);
     };
     const rig = $('#rig');
@@ -253,11 +256,11 @@
       this.el.setObject3D('mesh', root);
       const start = () => {
         loadHall(root);
-        liftBooth(root);
+        if (!GAL) liftBooth(root);
         shoppers(root);
         patchNav(); patchWalk();
         // מעליות: לחיצה על הדלתות
-        hotspot(scene, { x: LIFT_UP.x - 1.0, y: 1.3, z: LIFT_UP.z }, -90, 1.6, 2.6, 'מעלית לקומה 1', () => window.VRStore.Nav.go('floor1'));
+        if (!GAL) hotspot(scene, { x: LIFT_UP.x - 1.0, y: 1.3, z: LIFT_UP.z }, -90, 1.6, 2.6, 'מעלית לקומה 1', () => window.VRStore.Nav.go('floor1'));
         hotspot(scene, { x: HALL.x - HALL.lx + 0.25, y: 1.3, z: HALL.z }, 90, 4.4, 2.6, 'מעלית לרחבה', () => window.VRStore.Nav.go('outside'));
       };
       if (document.body.classList.contains('store-ready')) start();

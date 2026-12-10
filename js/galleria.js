@@ -155,10 +155,9 @@
         x.fillStyle = '#7b654a'; x.fillRect(24, H * yy, Wd - 48, 8);
         for (let k = 0; k < 9; k++) { x.fillStyle = pal[(k + r) % 3]; const hh = 30 + ((k * 37 + i * 11) % 40); x.fillRect(36 + k * 50, H * yy - hh, 34, hh); }
       });
-      x.fillStyle = 'rgba(255,255,255,0.92)'; x.fillRect(Wd / 2 - 110, H * 0.66, 220, 120);
-      x.direction = 'rtl'; x.textAlign = 'center'; x.textBaseline = 'middle';
-      x.fillStyle = '#10141d'; x.font = `800 40px ${FONT}`; x.fillText('להשכרה', Wd / 2, H * 0.66 + 42);
-      x.font = `400 22px ${FONT}`; x.fillText('S.Y MALL · 052-546-6304', Wd / 2, H * 0.66 + 88);
+      // שולחן תצוגה נמוך בחלון – בלי טקסט, כדי שהשלטים היחידים בשדרה יהיו של הבסטות ושל חנות הדגל
+      x.fillStyle = '#8a7457'; x.fillRect(Wd * 0.25, H * 0.74, Wd * 0.5, 14);
+      x.fillStyle = 'rgba(0,0,0,0.12)'; x.fillRect(Wd * 0.27, H * 0.74 + 14, Wd * 0.46, 60);
     });
   }
   function glowTex() {
@@ -197,8 +196,7 @@
     // קירות צד: חזיתות חנויות בקומת הקרקע ובקומת הגלריה
     const UNIT_W = 5, units = Math.floor(LZ / UNIT_W);
     const winMats = [0, 1, 2].map((i) => new THREE.MeshBasicMaterial({ map: shopWindow(i), toneMapped: false, color: '#e9e3d8' }));
-    const BAND = ['S.Y MALL', 'להשכרה', 'בקרוב', 'S.Y MALL', 'להשכרה'];
-    const bandMats = BAND.map((t, i) => new THREE.MeshBasicMaterial({ map: bandSign(t, t === 'S.Y MALL' ? 'מקום לחנות שלכם' : '', i), toneMapped: false, color: '#d8d2c6' }));
+    const bandMats = [m.dark];
     [-1, 1].forEach((side) => {
       const wx = side * G.X;
       // הקיר עצמו (טיח) מאחורי החזיתות
@@ -218,7 +216,7 @@
           bx(m.steel, 0.08, 0.08, UNIT_W - 0.7, wx - side * 0.1, 3.02, zc);
           bx(m.steel, 0.08, 0.12, UNIT_W - 0.7, wx - side * 0.1, 0.06, zc);
           bx(m.steel, 0.06, 2.9, 0.06, wx - side * 0.1, 1.55, zc);
-          const band = mesh(new THREE.PlaneGeometry(UNIT_W - 1.2, (UNIT_W - 1.2) / 7.3), bandMats[(k * 2 + (side > 0 ? 1 : 0)) % BAND.length], [wx - side * 0.05, 3.62, zc], [0, -side * Math.PI / 2, 0], false);
+          const band = mesh(new THREE.PlaneGeometry(UNIT_W - 1.2, (UNIT_W - 1.2) / 7.3), bandMats[0], [wx - side * 0.05, 3.62, zc], [0, -side * Math.PI / 2, 0], false);
           g.add(band);
         }
         // קומת הגלריה: חלונות ראווה למעלה
@@ -290,8 +288,8 @@
       bx(m.dark, 4.7, 1.3, 0.06, 0, 5.3, z - 0.04);
       [-1.9, 1.9].forEach((x) => bx(m.chrome, 0.015, 6.6, 0.015, x, 5.9 + 3.3, z - 0.04));
     };
-    hang(25.5, 'S.Y MALL', 'בסטות משני הצדדים · חנות הדגל בהמשך ↑');
-    hang(9.6, 'חנות הדגל S.Y', 'עמדות הדגמה: סלולר · מחשבים וגיימינג · VR');
+    // בלי שלטים תלויים מעל המעבר: מהכניסה רואים שלט אחד ברור – חנות הדגל בקצה – ואת שלטי הבסטות
+    void hang;
 
     // אזור הכניסה: עציצים עם עצי זית, ספסלי עץ ועמדת מדריך
     const tree = (x, z) => {
@@ -310,21 +308,23 @@
       g.add(b);
       OB().push([x, z, 0.85]);
     };
-    tree(-5.2, 27.8); tree(5.2, 27.8);
-    bench(-5.2, 25.6, 0); bench(5.2, 25.6, 0);
+    tree(-6.4, 27.4);
+    bench(-6.4, 25.2, 0);
     // עמדת מדריך (לחיצה פותחת את מדריך המתחם)
-    bx(m.dark, 0.9, 2.1, 0.22, 3.4, 1.05, 29.2);
+    const TOT = { x: -6.6, z: 31.2, ry: Math.PI / 4 }; // בצד שמאל, באלכסון אל הנכנסים – לא באמצע הנוף
+    bx(m.dark, 0.9, 2.1, 0.22, TOT.x, 1.05, TOT.z, 0, TOT.ry, 0);
     const dirTex = canvasTex(360, 840, (x, Wd, H) => {
       x.fillStyle = '#10141d'; x.fillRect(0, 0, Wd, H);
       x.fillStyle = '#ffd21f'; x.fillRect(0, 0, Wd, 120);
       x.direction = 'rtl'; x.textAlign = 'center'; x.textBaseline = 'middle';
       x.fillStyle = '#10141d'; x.font = `800 52px ${FONT}`; x.fillText('מדריך הקניון', Wd / 2, 62);
       x.fillStyle = '#ffffff'; x.font = `500 34px ${FONT}`;
-      ['חנות הדגל S.Y ↑', 'עמדות הדגמה ↑', 'בסטות ← →', 'מעלית לקומה 1 ↗', 'קופה: בסל הקניות'].forEach((t, i) => x.fillText(t, Wd / 2, 200 + i * 88));
+      ['חנות הדגל S.Y ↑', 'עמדות הדגמה ↑', 'בסטות ← →', 'מדרגות נעות לקומה 1 ←', 'קופה: בסל הקניות'].forEach((t, i) => x.fillText(t, Wd / 2, 200 + i * 88));
       x.fillStyle = '#ffd21f'; x.font = `700 36px ${FONT}`; x.fillText('לחצו לרשימת החנויות', Wd / 2, H - 80);
     });
-    g.add(mesh(new THREE.PlaneGeometry(0.8, 1.86), new THREE.MeshBasicMaterial({ map: dirTex, toneMapped: false }), [3.4, 1.07, 29.32], null, false));
-    OB().push([3.4, 29.2, 0.7]);
+    g.add(mesh(new THREE.PlaneGeometry(0.8, 1.86), new THREE.MeshBasicMaterial({ map: dirTex, toneMapped: false }), [TOT.x + Math.sin(TOT.ry) * 0.12, 1.07, TOT.z + Math.cos(TOT.ry) * 0.12], [0, TOT.ry, 0], false));
+    OB().push([TOT.x, TOT.z, 0.7]);
+    escalators(g, m);
 
     // אור ממוקד: "בריכות" אור חם על הרצפה מול כל בסטה, ומעל המשאית
     const glow = glowTex();
@@ -340,6 +340,76 @@
     flush(g);
     root.object3D.add(g);
     return g;
+  }
+
+  /* ---------- מדרגות נעות לקומה 1 (צד ימין של הכניסה) ----------
+   * שתי מדרגות צמודות: עלייה (x=7.1) וירידה (x=8.1), מ-z=32.2 בקרקע עד z=24 בגובה המרפסת,
+   * עם רציפים שטוחים בקצוות, מעקי זכוכית, מאחזי יד שחורים ומדרגות שזזות */
+  const ESC = { up: 7.1, down: 8.1, w: 0.9, zb: 32.2, zt: 24.0, flat: 1.0 };
+  ESC.rise = G.DECK; ESC.run = ESC.zb - ESC.zt; ESC.ang = Math.atan2(ESC.rise, ESC.run); ESC.len = Math.hypot(ESC.rise, ESC.run);
+  const escY = (z) => (z >= ESC.zb ? 0 : z <= ESC.zt ? ESC.rise : ((ESC.zb - z) / ESC.run) * ESC.rise);
+  const stepTex = [];
+  function escalators(g, m) {
+    const mkStep = () => { const t = canvasTex(64, 256, (x, Wd, H) => { x.fillStyle = '#5b6069'; x.fillRect(0, 0, Wd, H); for (let y = 0; y < H; y += 32) { x.fillStyle = '#3a3e45'; x.fillRect(0, y, Wd, 5); x.fillStyle = '#7a8089'; x.fillRect(0, y + 5, Wd, 2); } for (let xx = 2; xx < Wd; xx += 6) { x.fillStyle = 'rgba(0,0,0,0.25)'; x.fillRect(xx, 0, 1.5, H); } }); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, ESC.len / 3.2); stepTex.push(t); return t; };
+    const rubber = new THREE.MeshStandardMaterial({ color: '#16181c', roughness: 0.5 });
+    const side = new THREE.MeshStandardMaterial({ color: '#c3c7cd', roughness: 0.3, metalness: 0.85 });
+    const midZ = (ESC.zb + ESC.zt) / 2, midY = ESC.rise / 2;
+    [ESC.up, ESC.down].forEach((x, k) => {
+      const steps = new THREE.MeshStandardMaterial({ map: mkStep(), roughness: 0.55, metalness: 0.6 });
+      steps.userData.dir = k ? -1 : 1;
+      // מסלול משופע + רציפים
+      const ramp = mesh(new THREE.BoxGeometry(ESC.w - 0.1, 0.06, ESC.len), steps, [x, midY + 0.04, midZ], [ESC.ang, 0, 0]); g.add(ramp);
+      [[ESC.zb + ESC.flat / 2, 0.03], [ESC.zt - ESC.flat / 2, ESC.rise + 0.03]].forEach(([z, y]) => bx(m.chrome, ESC.w - 0.1, 0.05, ESC.flat, x, y, z));
+      // גוף המדרגות (פלדה מוברשת) מתחת למסלול
+      g.add(mesh(new THREE.BoxGeometry(ESC.w + 0.1, 0.9, ESC.len), side, [x, midY - 0.45, midZ], [ESC.ang, 0, 0]));
+      // מעקי זכוכית ומאחזי יד
+      [-1, 1].forEach((sd) => {
+        const gx = x + sd * (ESC.w / 2);
+        g.add(mesh(new THREE.BoxGeometry(0.012, 0.9, ESC.len), m.rail, [gx, midY + 0.55, midZ], [ESC.ang, 0, 0], false));
+        g.add(mesh(new THREE.BoxGeometry(0.07, 0.06, ESC.len + 0.2), rubber, [gx, midY + 1.02, midZ], [ESC.ang, 0, 0]));
+        bx(rubber, 0.07, 0.06, ESC.flat, gx, 1.02, ESC.zb + ESC.flat / 2);
+        bx(rubber, 0.07, 0.06, ESC.flat, gx, ESC.rise + 1.02, ESC.zt - ESC.flat / 2);
+        bx(m.chrome, 0.05, 1.0, ESC.flat, gx, 0.5, ESC.zb + ESC.flat / 2);
+      });
+      for (let z = ESC.zt + 0.6; z < ESC.zb - 0.3; z += 0.9) OB().push([x, z, 0.65]);
+      OB().push([x, ESC.zb + 0.2, 0.3]);
+    });
+    // רציף עליון שמחבר אל מרפסת הגלריה, ועמוד תמיכה
+    bx(m.white, 2.3, 0.42, 1.6, 7.6, G.DECK - 0.21, ESC.zt - 0.8);
+    bx(m.chrome, 0.05, 1.05, 1.6, 6.5, G.DECK + 0.55, ESC.zt - 0.8);
+    g.add(mesh(new THREE.CylinderGeometry(0.14, 0.14, G.DECK - 0.42, 16), m.steel, [7.6, (G.DECK - 0.42) / 2, ESC.zt - 0.8]));
+    OB().push([7.6, ESC.zt - 0.8, 0.4]);
+    // שלט קטן וברור בתחתית: לאן זה מוביל
+    const sign = canvasTex(700, 300, (x, Wd, H) => {
+      x.fillStyle = '#10141d'; x.fillRect(0, 0, Wd, H); x.fillStyle = '#ffd21f'; x.fillRect(0, H - 18, Wd, 18);
+      x.direction = 'rtl'; x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.fillStyle = '#ffd21f'; x.font = `900 96px ${FONT}`; x.fillText('↑ קומה 1', Wd / 2, 100);
+      x.fillStyle = '#ffffff'; x.font = `500 46px ${FONT}`; x.fillText('מדרגות נעות · 12 בסטות', Wd / 2, 205);
+    });
+    const sm = new THREE.MeshBasicMaterial({ map: sign, toneMapped: false });
+    g.add(mesh(new THREE.PlaneGeometry(1.4, 0.6), sm, [ESC.up - 0.95, 2.05, ESC.zb + 0.9], [0, -0.35, 0], false));
+    bx(m.steel, 0.06, 1.8, 0.06, ESC.up - 0.95, 0.9, ESC.zb + 0.86);
+    OB().push([ESC.up - 0.95, ESC.zb + 0.86, 0.3]);
+  }
+  // נסיעה במדרגות: המצלמה עולה לאורך המדרגה עד הרציף העליון (כ-5 שניות), ואז מעבר רך לקומה 1
+  function escalate() {
+    const rig = $('#rig'), walker = rig.components.walker, o = rig.object3D;
+    const cam = $('#camera').object3D, lc = $('#camera').components['look-controls'];
+    o.position.x = ESC.up; o.position.z = ESC.zb + 0.5; cam.position.x = 0; cam.position.z = 0;
+    walker.flying = true;
+    if (lc) { lc.yawObject.rotation.y = 0; lc.pitchObject.rotation.x = 0.12; }
+    const z0 = o.position.z, z1 = ESC.zt - 0.6, dur = 5200;
+    return new Promise((res) => {
+      const t0 = performance.now();
+      const step = () => {
+        const k = Math.min(1, (performance.now() - t0) / dur);
+        const e = k < 0.08 ? k * k / 0.16 : k > 0.92 ? 1 - (1 - k) * (1 - k) / 0.16 - 0.0 : k; // התחלה וסוף רכים
+        o.position.z = z0 + (z1 - z0) * Math.min(1, Math.max(0, e));
+        walker.rideY = escY(o.position.z);
+        if (k < 1) requestAnimationFrame(step); else res();
+      };
+      requestAnimationFrame(step);
+    });
   }
 
   /* ---------- אור: שמש נמוכה דרך הגג, שמיים, השתקפויות ואלומות ---------- */
@@ -427,7 +497,7 @@
     },
     spots() {
       const data = SM() && SM().Mall.data;
-      const list = [{ key: 'truck', name: 'חנות הדגל S.Y Phone Truck', sub: 'טלפונים · טאבלטים · שעונים · אביזרים · מעבדה ניידת', color: '#ffd21f', x: 0, z: 4.4, r: 2.6, label: 'לקטלוג חנות הדגל', act: () => Catalog.truck() }];
+      const list = [{ key: 'esc', name: 'מדרגות נעות לקומה 1', sub: 'עוד 12 בסטות בקומה העליונה', color: '#ffd21f', x: 5.9, z: 32.6, r: 2.0, label: 'עלייה לקומה 1', act: () => V().Nav.go('floor1') }, { key: 'truck', name: 'חנות הדגל S.Y Phone Truck', sub: 'טלפונים · טאבלטים · שעונים · אביזרים · מעבדה ניידת', color: '#ffd21f', x: 0, z: 4.4, r: 2.6, label: 'לקטלוג חנות הדגל', act: () => Catalog.truck() }];
       (data ? data.slots : []).forEach((s) => {
         const p = SM().slotPose(s.id);
         const st = s.status === 'open' ? s.store : null;
@@ -581,9 +651,10 @@
     tick(t, dt) {
       const s = Math.min(dt, 50) / 1000;
       if (this.ready) Near.tick(s);
+      stepTex.forEach((tx, i) => { tx.offset.y = (tx.offset.y + s * 0.5 * (i ? -1 : 1)) % 1; });
       if (this.dust && this.dust.visible) { this.dust.rotation.y = Math.sin(t / 9000) * 0.02; this.dust.position.y = Math.sin(t / 4000) * 0.08; }
     },
   });
 
-  window.StoreGalleria = { G, ENTRY, Near, Catalog };
+  window.StoreGalleria = { G, ENTRY, Near, Catalog, ESC, escY, escalate };
 })();

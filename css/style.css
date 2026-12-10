@@ -1130,3 +1130,4 @@ body.a11y-still #lift-fade { transition: none; }
 
 .thumb-emoji { display: grid; place-items: center; font-size: 34px; background: #f3f2ee; }
 @media (max-width: 600px) { #near-chip { top: calc(118px + env(safe-area-inset-top)); } }
+

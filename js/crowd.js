@@ -116,6 +116,7 @@
   AFRAME.registerComponent('crowd', {
     init() {
       this.agents = [];
+      this.riders = [];
       this.me = new THREE.Vector3();
       const vr = /OculusBrowser|Quest/i.test(navigator.userAgent);
       this.count = vr ? 6 : W.low ? 7 : 12;
@@ -130,6 +131,16 @@
           g.add(person.object);
           this.agents.push(new Agent(person, i, S));
         }
+        // רוכבים על המדרגות הנעות: עולים/יורדים, נעלמים בקצה וחוזרים אחרי כמה שניות
+        const GA = window.StoreGalleria;
+        if (GA && GA.ESC) {
+          const n = W.low ? 1 : 2;
+          for (let i = 0; i < n; i++) {
+            const up = i === 0, person = C.person({ avatar: ['Female_Adult_17', 'Male_Adult_16'][i], idle: 'look' });
+            g.add(person.object);
+            this.riders.push({ person, up, x: up ? GA.ESC.up : GA.ESC.down, t: i * 4, z: 0, wait: i * 3 });
+          }
+        }
         this.el.object3D.add(g);
       };
       const wait = setInterval(() => { if (document.body.classList.contains('store-ready') && window.StoreMall) { clearInterval(wait); start(); } }, 300);
@@ -138,10 +149,21 @@
       scene.addEventListener('exit-vr', () => this.agents.forEach((a) => { a.p.object.visible = true; }));
     },
     tick(t, dt) {
-      if (!this.agents.length) return;
+      if (!this.agents.length && !this.riders.length) return;
       const s = Math.min(dt, 50) / 1000;
       $('#camera').object3D.getWorldPosition(this.me);
       for (const a of this.agents) if (a.p.object.visible) a.update(s, this.agents, this.me);
+      const GA = window.StoreGalleria;
+      for (const r of this.riders) {
+        const o = r.person.object, E = GA.ESC;
+        if (r.wait > 0) { r.wait -= s; o.visible = false; if (r.wait <= 0) r.z = r.up ? E.zb + 0.7 : E.zt - 0.7; continue; }
+        o.visible = !this.el.sceneEl.is('vr-mode') || this.riders.indexOf(r) === 0;
+        r.z += (r.up ? -1 : 1) * 0.55 * s;
+        o.position.set(r.x, GA.escY(r.z), r.z);
+        o.rotation.y = r.up ? Math.PI : 0;
+        r.person.update(s, 0);
+        if ((r.up && r.z < E.zt - 0.8) || (!r.up && r.z > E.zb + 0.8)) r.wait = 3 + Math.random() * 4;
+      }
     },
   });
 })();
