@@ -1027,8 +1027,7 @@ body.explore #joystick { display: block !important; bottom: calc(40px + env(safe
 
 @media (max-width: 700px) {
   /* כפתור הנגישות: קטן יותר, בפינה, לא על הטקסט */
-  #a11y-btn { width: 44px; height: 44px; top: calc(70px + env(safe-area-inset-top, 0px)); transform: none; left: auto; right: max(12px, env(safe-area-inset-right, 0px)); }
-  body:not(.in-store) #a11y-btn { top: calc(12px + env(safe-area-inset-top, 0px)); }
+  #a11y-btn { width: 48px; height: 48px; }
   #a11y-btn svg { width: 24px; height: 24px; }
   /* סרגל עליון: כפתורים קומפקטיים */
   #hud { padding-top: calc(8px + env(safe-area-inset-top, 0px)); gap: 6px; }
@@ -1131,3 +1130,23 @@ body.a11y-still #lift-fade { transition: none; }
 .thumb-emoji { display: grid; place-items: center; font-size: 34px; background: #f3f2ee; }
 @media (max-width: 600px) { #near-chip { top: calc(118px + env(safe-area-inset-top)); } }
 
+
+/* כפתור הנגישות: צף בפינה השמאלית התחתונה בכל המסכים */
+#a11y-btn { top: auto !important; right: auto !important; transform: none !important;
+  left: max(16px, env(safe-area-inset-left, 0px)) !important;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important; }
+/* בתוך הקניון: מעל סרגל האזורים */
+body.in-store #a11y-btn { bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important; }
+/* טלפון בתוך הקניון: מעל הג'ויסטיק */
+@media (pointer: coarse) { body.in-store #a11y-btn { bottom: calc(262px + env(safe-area-inset-bottom, 0px)) !important; } }
+@media (pointer: coarse) { body.in-store.shelf-open #a11y-btn { bottom: calc(150px + env(safe-area-inset-bottom, 0px)) !important; } }
+body.sheet-open #a11y-btn { display: none !important; }
+/* תפריט הנגישות נפתח מהפינה השמאלית התחתונה */
+@media (min-width: 701px) { #a11y-menu { right: auto; left: max(16px, env(safe-area-inset-left, 0px)); top: auto; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); max-height: calc(100vh - 120px); } }
+/* הדף נגלל רק למטה – בלי גלילה הצידה */
+html, body { overflow-x: hidden; }
+#easy-shop { overflow-x: hidden; overscroll-behavior-x: none; }
+#easy-shop * { max-width: 100%; }
+#easy-shop { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+/* הכותרת לא נדבקת – כל הדף נגלל יחד (בטלפון היא תפסה את רוב המסך) */
+@media (max-width: 900px), (max-height: 700px) { .easy-head { position: static; } }
