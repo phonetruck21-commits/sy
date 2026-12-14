@@ -185,6 +185,8 @@ app.set('trust proxy', 1);
 app.use(mall.init({ paypal, env: PAYPAL_ENV })); // לפני מפענח ה-JSON הכללי (תמונות מוצרים גדולות יותר)
 app.use(pricing.router(express)); // /js/prices.js ו-/api/prices (מחירי מכירה), /api/admin/pricing (ניהול)
 app.use(express.json({ limit: '20kb' }));
+const shop = require('./shopify.js')({ PRODUCTS, httpError }); // Shopify = החנות הראשית (כשמוגדר)
+app.use(shop.router(express));
 
 app.get('/admin/pricing', (req, res) => res.sendFile(path.join(__dirname, 'admin-pricing.html')));
 // מגישים רק את קבצי האתר – לא את .env, server.js או data/
@@ -197,7 +199,7 @@ app.get('/healthz', (req, res) => res.send('ok')); // בדיקת תקינות ל
 
 // ה-Client ID ציבורי (נדרש בדפדפן), ה-Secret נשאר בשרת
 app.get('/api/config', (req, res) => {
-  res.json({ clientId: PAYPAL_CLIENT_ID, currency: CURRENCY, env: PAYPAL_ENV });
+  res.json({ clientId: PAYPAL_CLIENT_ID, currency: CURRENCY, env: PAYPAL_ENV, shopify: shop.enabled });
 });
 
 // יצירת הזמנה ב-PayPal

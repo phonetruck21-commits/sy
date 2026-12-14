@@ -1178,3 +1178,10 @@ html, body { overflow-x: hidden; }
 .rd-foot { margin: 10px 0 0; font-size: 12px; opacity: .65; }
 body.explore #hud-radio { display: none !important; }
 @media (max-width: 700px) { #hud-radio { min-height: 40px; padding: 0 10px; font-size: 13px; } #hud-radio .rd-lbl { display: none; } #radio-panel { top: calc(60px + env(safe-area-inset-top, 0px)); } }
+
+/* קופה של Shopify */
+.co-shopify { width: 100%; min-height: 54px; border: 0; border-radius: 12px; background: #0b0f1a; color: #fff; font: inherit; font-size: 17px; font-weight: 800; cursor: pointer; }
+.co-shopify:hover { background: #1557d6; }
+.co-shopify:disabled { opacity: .6; cursor: wait; }
+.co-shopify:focus-visible { outline: 4px solid var(--yellow); outline-offset: 2px; }
+.co-shopify-note { margin: 8px 0 0; font-size: 13px; color: var(--muted); text-align: center; }

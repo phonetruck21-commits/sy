@@ -234,6 +234,34 @@
       $('#co-pay').hidden = false;
       $('#co-address').textContent = Delivery.summary();
       $('#paypal-buttons').innerHTML = '';
+      this.status('טוען את הקופה…');
+      if (!this.cfg) { this.cfg = api('api/config').catch(() => ({})); }
+      this.cfg.then((cfg) => {
+        const own = Cart.lines().every((l) => !l.product.mall && !l.product.demo && /^[\w-]+$/.test(l.product.id));
+        if (cfg && cfg.shopify && own) this.shopify(); else this.paypal();
+      });
+    },
+
+    /* Shopify: הקונה עובר לקופה המאובטחת של Shopify (תשלום, חשבונית, הזמנה ומלאי שם) */
+    shopify() {
+      this.status('');
+      const box = $('#paypal-buttons');
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'co-shopify';
+      b.textContent = `לתשלום מאובטח · ${fmt(Cart.grandTotal())}`;
+      const note = document.createElement('p'); note.className = 'co-shopify-note';
+      note.textContent = 'תועברו לקופה המאובטחת של החנות: כרטיס אשראי, Apple Pay, Google Pay ועוד.';
+      b.addEventListener('click', () => {
+        b.disabled = true; this.status('מכין את הקופה…');
+        api('api/shopify/checkout', { items: Cart.items, delivery: { ...Delivery.data, slotLabel: Delivery.slotLabel() }, coupon: Cart.coupon })
+          .then((r) => { try { sessionStorage.setItem('sy-shopify-pending', '1'); } catch (e) { /* ignore */ } location.href = r.url; })
+          .catch((err) => { b.disabled = false; this.status((err && err.message) || 'לא הצלחנו לפתוח את הקופה. נסו שוב.', 'error'); });
+      });
+      box.append(b, note);
+      setTimeout(() => b.focus(), 50);
+    },
+
+    paypal() {
       this.status('טוען את PayPal…');
       this.loadPayPal().then((paypal) => {
         this.status('');
