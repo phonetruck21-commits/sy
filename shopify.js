@@ -6,7 +6,7 @@
  *   התשלום, החשבונית, ההזמנה והמלאי מנוהלים ב-Shopify.
  *
  * הגדרות בשרת בלבד (Render → Environment, או .env):
- *   SHOPIFY_STORE_DOMAIN       למשל syphonetruck.myshopify.com
+ *   SHOPIFY_STORE_DOMAIN       הכתובת שמסתיימת ב-.myshopify.com (לא הדומיין הציבורי)
  *   SHOPIFY_STOREFRONT_TOKEN   מפתח Storefront API (Shopify → Settings → Apps → Develop apps / אפליקציית Headless)
  * בלי שתי ההגדרות – הקופה נשארת PayPal כמו קודם.
  */
